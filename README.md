@@ -18,3 +18,7 @@
 ## 單元：APQP 先期產品品質規劃
 
 `APQP/index.html`，案例為車用手機無線充電座，也使用 `FMEA/共用/case.css`。
+
+## 單元：SPC 統計製程管制
+
+`SPC/index.html`，案例為洋芋片充填重量，含管制圖判讀練習、製程能力模擬與 X̄-R 計算表，也使用 `FMEA/共用/case.css`。

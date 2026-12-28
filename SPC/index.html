@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPC 教學</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../FMEA/共用/case.css">
+<style>
+:root{--hero:#0f5c4d;--on:#fff;--deep:#08372e;--bg:light-dark(#fff,#0b1f1a);--ink:light-dark(#10302a,#e4f5ef);--soft:light-dark(#e3f3ee,#14332b);--line:light-dark(#b5d3ca,#37594f);--mk:light-dark(#0f6b5a,#5fd0b8);--dim:light-dark(#55706a,#9dbab2)}
+.hero .in{display:block}.hero dl div{grid-template-columns:7.2em minmax(0,1fr)}
+.hero .btn[aria-pressed=true]{background:#ffd23f;border-color:#ffd23f;color:#08372e}
+.panel{background:var(--bg);color:var(--ink);border-radius:12px;padding:14px 12px 8px}
+.chart{position:relative}.chart svg{display:block;width:100%}
+.chart text{fill:var(--ink);font-size:13px}.chart .dim{fill:var(--dim)}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:6px;padding:3px 9px;font-size:14px;white-space:nowrap;transform:translateX(-50%)}
+.cap{margin:0 0 4px;font-size:15px;font-weight:700}
+.key{font-size:14px;margin:6px 0 0}
+.picks{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.btn[aria-pressed=true]{background:#17694f;border-color:#17694f;color:#fff}
+.answer{border-top:4px solid var(--ink);padding-top:14px;margin-top:22px;min-height:8em}
+.answer b{font-size:28px;line-height:1.35;display:block}
+.fb{min-height:3.4em;margin-top:14px}
+.formula{font-size:19px;font-weight:700;margin:0 0 6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px;margin:20px 0}
+.stats b{display:block;font-size:28px;line-height:1.3}
+.charts{display:grid;gap:22px;margin:20px 0}
+.spec{display:flex;flex-wrap:wrap;gap:10px 24px;margin:18px 0}
+.spec input,#sheet input[type=text]{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px;min-height:44px;width:80px}
+#sheet{min-width:1080px}#sheet input.memo{width:100%;min-width:190px}
+#sheet input[type=checkbox]{width:24px;height:24px;margin:10px;accent-color:#17694f}
+#sheet [aria-invalid=true],.spec [aria-invalid=true]{border:2px solid var(--red)}
+#sheet .v{padding-top:14px;white-space:nowrap}
+.xb{display:inline-block;line-height:.8;border-top:.07em solid}
+.bad{color:var(--red);font-weight:900}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td,.stack th{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l)"：";font-weight:700}}
+@media print{#sheet input[type=text]{font-size:9px;border:0;padding:1px;min-height:0;width:40px}#sheet input[type=checkbox]{width:10px;height:10px;margin:2px}.charts,.stats{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><div class="in"><a href="../index.html">品質管理教學</a><a href="#what">認識 SPC</a><a href="#limit">兩種界限</a><a href="#pick">選管制圖</a><a href="#read">判讀練習</a><a href="#make">建立步驟</a><a href="#cpk">製程能力</a><a href="#work">計算表</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+
+<header class="hero"><div class="in">
+  <h1>SPC：讓數據告訴你，<br>製程什麼時候不對勁</h1>
+  <p>洋芋片工廠每小時抽 5 包秤重，把平均重量畫成一點。點選四種情況，看管制圖怎麼提醒你。</p>
+  <div class="picks" id="h-pick" role="group" aria-label="選擇製程情況"></div>
+  <div class="panel"><p class="cap">每小時平均重量（公克）</p><div class="chart" id="h-chart"></div><p class="key">● 正常的點　<span class="bad">◆</span> 需要調查的點　虛線是管制界限</p></div>
+  <dl aria-live="polite"><div><dt>圖上看到什麼</dt><dd id="h-see"></dd></div><div><dt>可能的原因</dt><dd id="h-why"></dd></div><div><dt>該怎麼做</dt><dd id="h-do"></dd></div></dl>
+</div></header>
+
+<main>
+<section id="what"><div class="in">
+  <h2>SPC 是用統計方法監看製程</h2>
+  <p>SPC（Statistical Process Control，統計製程管制）在生產途中定期抽樣，用管制圖（Control Chart）判斷製程有沒有改變。目的是<strong>在做出不良品之前就發現異常</strong>，而不是做完才挑出來。</p>
+  <p>管制圖由美國貝爾實驗室的休哈特（Walter Shewhart）在 1924 年提出。他的重點是：每個製程都有變異，但變異分成兩種，處理方法完全不同。</p>
+  <div class="two">
+    <div><h3>共同原因（Common Cause）</h3><p>製程本來就有的小波動，例如每片洋芋片大小略有不同、機器的輕微震動。</p><p><strong>怎麼處理：</strong>不要逐點調整。想變得更好，要改善整個系統，例如換更精準的充填機。</p></div>
+    <div><h3>特殊原因（Special Cause）</h3><p>平常沒有、突然加入的因素，例如落料口卡住、換錯原料、設定被改掉。</p><p><strong>怎麼處理：</strong>立刻找出來並排除，再防止它重複發生。</p></div>
+  </div>
+  <p style="margin-top:26px">生活例子：上學平常要 20 到 25 分鐘，這是共同原因。今天花了 50 分鐘，因為路上有車禍，這是特殊原因。</p>
+</div></section>
+
+<section id="limit" class="soft"><div class="in">
+  <h2>管制界限和規格界限，不是同一件事</h2>
+  <p>這是學 SPC 最容易混淆的地方。</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>比較</th><th>管制界限（UCL、LCL）</th><th>規格界限（USL、LSL）</th></tr></thead><tbody>
+    <tr><th scope="row">誰決定的</th><td>製程的實際數據算出來的</td><td>客戶或設計訂出來的</td></tr>
+    <tr><th scope="row">回答的問題</th><td>製程穩不穩定？</td><td>產品合不合格？</td></tr>
+    <tr><th scope="row">比較的對象</th><td>每組的統計量，例如 5 包的平均</td><td>每一包的重量</td></tr>
+    <tr><th scope="row">超出代表</th><td>製程可能變了，要找原因</td><td>這包是不良品</td></tr>
+  </tbody></table></div>
+  <h3 style="margin-top:34px">穩定不等於合格，四種情況都可能發生</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>製程狀態</th><th>符合規格</th><th>不符合規格</th></tr></thead><tbody>
+    <tr><th scope="row">穩定</th><td>最理想。繼續監看，持續改善。</td><td>穩定地做出不良品。要改善系統或重新對準目標。</td></tr>
+    <tr><th scope="row">不穩定</th><td>現在只是運氣好。先找出特殊原因。</td><td>最危險。先隔離產品，再找出特殊原因。</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section id="pick"><div class="in">
+  <h2>該用哪一種管制圖？</h2>
+  <p>回答問題，找到適合的圖。先分清楚：你的數據是<strong>量出來的</strong>（重量、長度、溫度），還是<strong>數出來的</strong>（幾件不良、幾個刮痕）。</p>
+  <div id="tree"></div>
+  <div class="answer" id="t-ans" aria-live="polite"></div>
+  <details><summary>一次看完七種常用管制圖</summary><div class="scroll"><table class="stack"><thead><tr><th>管制圖</th><th>數據</th><th>什麼時候用</th><th>例子</th></tr></thead><tbody id="t-all"></tbody></table></div></details>
+</div></section>
+
+<section id="read" class="soft"><div class="in">
+  <h2>判讀練習：這張圖有沒有異常？</h2>
+  <p>本單元使用四條常見規則。它們的共同想法是：製程穩定時，這種圖形很少碰巧出現。</p>
+  <ol class="steps">
+    <li><h3>超出界限</h3><p>任何 1 點落在管制界限外。</p></li>
+    <li><h3>連續同側</h3><p>連續 9 點都在中心線的同一側，平均可能已經移動。</p></li>
+    <li><h3>連續升降</h3><p>連續 6 點一路上升或一路下降，常見於磨耗或溫度漂移。</p></li>
+    <li><h3>上下交替</h3><p>連續 14 點一上一下，可能是兩台機器輪流，或是過度調整。</p></li>
+  </ol>
+  <p class="note">不同手冊和公司採用的點數不完全一樣，例如同側規則也有人用 7 點或 8 點。工作時請依公司規定。</p>
+  <div class="answer"><p id="r-no" class="note" style="margin:0 0 8px"></p><div class="chart" id="r-chart"></div><div class="picks" id="r-pick"></div><p class="fb" id="r-fb" aria-live="polite"></p><button class="btn main" id="r-next">下一題</button></div>
+</div></section>
+
+<section id="make"><div class="in">
+  <h2>七個步驟建立 <span class="xb">X</span>-R 管制圖</h2>
+  <p><span class="xb">X</span>-R 圖是最常用的入門管制圖。<span class="xb">X</span>（唸作 X bar）看<strong>平均有沒有偏</strong>，R（全距，最大減最小）看<strong>變異有沒有變大</strong>。</p>
+  <ol class="steps">
+    <li><h3>選出要管的特性</h3><p>挑對客戶重要、又量得到的。這裡選每包重量。FMEA 找出的高風險項目是很好的來源。</p></li>
+    <li><h3>確認量測可靠</h3><p>先做量測系統分析（MSA）。秤不準，後面的圖全部不能信。</p></li>
+    <li><h3>決定怎麼抽樣</h3><p>每小時連續取 5 包當一組。同一組的條件要盡量相同，才看得出組和組之間的改變。</p></li>
+    <li><h3>收集 20 到 25 組</h3><p>數據太少，算出來的界限不可靠。過程中發生的事要記在備註。</p></li>
+    <li><h3>計算中心線和界限</h3><p>用下方公式計算。界限大約在中心線上下 3 個標準差。</p></li>
+    <li><h3>處理異常點</h3><p>先看 R 圖，再看 <span class="xb">X</span> 圖。查到特殊原因並排除後，才能剔除那一組，重新計算。</p></li>
+    <li><h3>固定界限，持續監看</h3><p>把界限延伸到之後的生產。製程真的改變時才重算，不要每天更新。</p></li>
+  </ol>
+  <div class="two">
+    <div><h3><span class="xb">X</span> 圖</h3><p class="formula">界限 = 總平均 ± A₂ × 平均全距</p><p id="ex-x"></p></div>
+    <div><h3>R 圖</h3><p class="formula">上限 = D₄ × 平均全距<br>下限 = D₃ × 平均全距</p><p id="ex-r"></p></div>
+  </div>
+  <details><summary>查係數表（每組 2 到 10 個樣本）</summary><div class="scroll"><table id="ctable"></table></div></details>
+</div></section>
+
+<section id="cpk" class="soft"><div class="in">
+  <h2>製程能力 Cpk：穩定之後，夠不夠好？</h2>
+  <p>假設規格是 60 ± 2 公克。拉動滑桿，看重量分布和規格的關係。Cp 只看「夠不夠集中」，Cpk 還會看「有沒有對準中間」。</p>
+  <div class="row"><button class="btn" data-c="60,0.4">集中又對準</button><button class="btn" data-c="61.2,0.4">集中但偏了</button><button class="btn" data-c="60,0.9">對準但太散</button></div>
+  <div class="calc">
+    <div>
+      <div class="chart" id="c-chart"></div>
+      <label for="c-m">平均重量<output id="o-m" for="c-m"></output></label><input type="range" id="c-m" min="58.5" max="61.5" step="0.1" value="60">
+      <label for="c-s">標準差（分散程度）<output id="o-s" for="c-s"></output></label><input type="range" id="c-s" min="0.3" max="1.2" step="0.05" value="0.4">
+    </div>
+    <div class="res" aria-live="polite">Cpk<div class="big" id="c-k"></div><p id="c-t"></p>Cp<div class="big" style="font-size:36px" id="c-p"></div><p>規格寬度 ÷ 6 個標準差</p><strong>預估不合格</strong><p id="c-n"></p></div>
+  </div>
+  <div class="two">
+    <div><h3>Cpk 怎麼算</h3><p>平均到上、下規格的距離，取<strong>比較近</strong>的那一邊，除以 3 個標準差。常見要求是至少 1.33，重要特性常要求 1.67，實際以客戶規定為準。</p></div>
+    <div><h3>Cpk 和 Ppk 差在哪</h3><p>Cpk 用組內變異估計，看製程的潛力。Ppk 用全部數據的變異，看實際表現。兩者差很多，通常代表組和組之間不穩定。</p></div>
+  </div>
+  <p style="margin-top:22px"><strong>前提：</strong>製程要先穩定，數據也要大致呈常態分布（鐘形），這些數字才有意義。</p>
+</div></section>
+
+<section id="work"><div class="in">
+  <h2>動手做：<span class="xb">X</span>-R 管制圖計算表</h2>
+  <div class="intro"><p>這是洋芋片重量的示範（虛構資料）。找出異常的那一組，看看備註，再勾選「排除」，觀察界限和 Cpk 怎麼改變。</p><p>也可以換成空白表，輸入自己的數據。從 Excel 複製多格後，點一個數據格直接貼上即可。內容存在這台電腦的瀏覽器裡。</p></div>
+  <div class="spec"><label>規格下限 LSL <input type="text" inputmode="decimal" id="w-lsl"></label><label>規格上限 USL <input type="text" inputmode="decimal" id="w-usl"></label></div>
+  <p id="w-msg" aria-live="polite" style="font-size:19px;font-weight:700"></p>
+  <div class="stats" id="w-stats"></div>
+  <div class="charts"><div><p class="cap"><span class="xb">X</span> 圖：每組平均</p><div class="chart" id="w-x"></div></div><div><p class="cap">R 圖：每組全距</p><div class="chart" id="w-r"></div></div></div>
+  <p class="note">● 正常　<span class="bad">◆</span> 需要調查　○ 已排除，不列入計算</p>
+  <div class="row"><button class="btn main" id="b-add">新增一組</button><button class="btn" id="b-undo">復原</button><button class="btn" id="b-blank">換成空白表</button><button class="btn" id="b-demo">載入示範</button><button class="btn" id="b-csv">下載 CSV</button><button class="btn" id="b-print">列印</button></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="數據表，可左右捲動"><table id="sheet"><thead></thead><tbody></tbody></table></div>
+</div></section>
+
+<section id="trap" class="soft"><div class="in">
+  <h2>SPC 常見的錯誤</h2>
+  <ul class="gap">
+    <li><h3>把規格界限畫在 <span class="xb">X</span> 圖上當管制界限</h3>平均值的波動比單一產品小。用規格判斷，等到警報出現時，可能早就做出不良品。</li>
+    <li><h3>每次有小波動就調機器</h3>這叫過度調整（Tampering）。把共同原因當成特殊原因處理，變異反而更大。</li>
+    <li><h3>點超出界限，直接刪掉重算</h3>沒有查到原因就刪除，等於把警報關掉。</li>
+    <li><h3>只看 <span class="xb">X</span> 圖，不看 R 圖</h3>平均正常，但變異變大，一樣會做出不良品。而且 R 圖不穩定時，<span class="xb">X</span> 圖的界限也不能信。</li>
+    <li><h3>圖畫了，沒有人反應</h3>要先寫好異常處理程序（OCAP）：誰負責、先查什麼、產品怎麼隔離。</li>
+    <li><h3>製程還不穩定就報 Cpk</h3>製程一直在變，算出來的數字無法預測之後的表現。</li>
+  </ul>
+</div></section>
+
+<section id="quiz"><div class="in" style="max-width:900px"><h2>測驗：八題確認學會了</h2><div id="qs"></div><p id="q-score" aria-live="polite" style="font-weight:900;font-size:22px"></p><button class="btn" id="q-reset">重新作答</button></div></section>
+</main>
+
+<footer><div class="in"><p><a href="../index.html">回到品質管理教學</a></p>
+<p>案例與數字皆為教學用虛構資料。正式使用請以公司程序與客戶要求為準。</p>
+<p>延伸閱讀：<a href="https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc3.htm">NIST 工程統計手冊：管制圖</a>；<a href="https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm">NIST：製程能力</a>；<a href="https://asq.org/quality-resources/control-chart">ASQ：Control Chart</a>。相關單元：<a href="../APQP/index.html">APQP</a>、<a href="../FMEA/index.html">FMEA</a>。</p></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sum=a=>a.reduce((x,y)=>x+y,0), mean=a=>sum(a)/a.length;
+
+/* ── 判讀規則：回傳 [{r:規則編號, at:[點的位置]}] ── */
+const RULE=['沒有異常','超出界限','連續同側','連續升降','上下交替'];
+const detect=(v,cl,u,l)=>{
+ const out=[],E=1e-9;
+ v.forEach((x,i)=>{if(x>u+E||x<l-E)out.push({r:1,at:[i]})});
+ const sg=x=>Math.abs(x)<E?0:Math.sign(x), side=i=>sg(v[i]-cl), df=i=>sg(v[i]-v[i-1]), n=v.length;
+ const add=(r,s,e,min)=>{if(e-s>=min)out.push({r,at:Array.from({length:e-s},(_,k)=>s+k)})};
+ for(let s=0,i=1;i<=n;i++)if(i===n||side(i)!==side(s)){if(side(s))add(2,s,i,9);s=i}
+ const seq=(r,min,k)=>{for(let s=0,i=1;i<=n;i++)if(i===n||!df(i)||(i-1>s&&df(i)!==k*df(i-1))){add(r,s,i,min);s=i<n&&df(i)?i-1:i}};
+ seq(3,6,1);seq(4,14,-1);
+ return out};
+
+/* ── 管制圖：依容器實際寬度繪製 ── */
+const charts=new Map();
+const paint=el=>{const o=charts.get(el),W=el.clientWidth;if(!o||!W)return;
+ if(!o.v.length){el.innerHTML='<p class="note">輸入至少兩組完整數據，就會畫出管制圖。</p>';return}
+ const H=o.h||230,L=10,R=96,T=26,B=24,all=[...o.v,o.u,o.l];
+ let lo=o.min??Math.min(...all),hi=o.max??Math.max(...all);const pad=(hi-lo||1)*.08;lo-=pad;hi+=pad;
+ const n=o.v.length,X=i=>L+8+(n>1?i*(W-L-R-16)/(n-1):0),Y=y=>T+(hi-y)/(hi-lo)*(H-T-B),d=o.dec??2;
+ const line=(y,t,dash)=>`<path d="M${L} ${Y(y)}H${W-R}" stroke="var(--dim)" stroke-width="1.5"${dash?' stroke-dasharray="6 5"':''}/><text x="${W-R+6}" y="${Y(y)+4}">${t} ${y.toFixed(d)}</text>`;
+ const step=n>12&&W<620?5:n>30?5:1;
+ el.innerHTML=`<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.name)}。上限 ${o.u.toFixed(d)}，中心 ${o.cl.toFixed(d)}，下限 ${o.l.toFixed(d)}。各點依序為 ${o.v.map(x=>x.toFixed(d)).join('、')}">`
+ +line(o.u,'上限',1)+line(o.cl,'中心')+line(o.l,'下限',1)
+ +`<polyline points="${o.v.map((y,i)=>X(i)+','+Y(y)).join(' ')}" fill="none" stroke="var(--mk)" stroke-width="2" stroke-linejoin="round"/>`
+ +o.v.map((y,i)=>{const x=X(i),z=Y(y);return o.skip?.has(i)?`<circle cx="${x}" cy="${z}" r="5" fill="var(--bg)" stroke="var(--dim)" stroke-width="2"/>`:o.bad?.has(i)?`<path d="M${x} ${z-8}l8 8-8 8-8-8z" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>`:`<circle cx="${x}" cy="${z}" r="5" fill="var(--mk)" stroke="var(--bg)" stroke-width="2"/>`}).join('')
+ +o.v.map((_,i)=>{const k=o.names?.[i]??i+1;return i===0||(i+1)%step===0?`<text class="dim" x="${X(i)}" y="${H-5}" text-anchor="middle">${k}</text>`:''}).join('')+'</svg>';
+ const svg=el.firstChild;
+ svg.onpointermove=svg.onpointerdown=e=>{const px=e.clientX-svg.getBoundingClientRect().left;let i=Math.round((px-X(0))/((X(n-1)-X(0))/(n-1||1)||1));i=Math.max(0,Math.min(n-1,i));
+  let t=el.querySelector('.tip');if(!t){t=document.createElement('div');t.className='tip';el.append(t)}
+  t.textContent=`第 ${o.names?.[i]??i+1} 組：${o.v[i].toFixed(d)}`;t.style.left=Math.max(70,Math.min(W-70,X(i)))+'px';t.style.top=Math.max(0,Y(o.v[i])-40)+'px'};
+ svg.onpointerleave=()=>el.querySelector('.tip')?.remove()};
+const ro=new ResizeObserver(es=>es.forEach(e=>{const w=e.target.clientWidth;if(w!==e.target._w){e.target._w=w;(e.target.id==='c-chart'?curve:paint)(e.target)}}));
+const chart=(id,o)=>{const el=$(id);charts.set(el,o);paint(el);ro.observe(el)};
+
+/* ── 首屏四種情況：z 為離中心線幾個標準誤 ── */
+const g=z=>z.map(x=>60+x*.224);
+const HS=[
+ ['製程穩定',[.4,-.8,1.1,-.3,-1.2,.6,1.5,-.2,.9,-1.6,-.5,.3,-.9,1.2,.1,-.7,.8,1.3,-.4,.2],'點隨機分布在中心線兩側，全部在界限內，沒有特別的圖形。','只有共同原因，例如洋芋片大小本來就略有不同。','不要調機器，繼續按計畫抽樣。'],
+ ['突然跳出',[.3,-.6,.9,-1.1,.5,-.2,1.2,-.7,.4,-.9,.6,4.1,.2,-.8,1,-.3,.7,-1.2,.5,-.1],'第 12 組突然超出上限，之後又恢復正常。','一次性的事件，例如落料口卡住後一次掉下太多。','隔離那一小時的產品，查清楚當時發生什麼事，並防止再發生。'],
+ ['慢慢偏移',[.5,-.7,.8,-.4,.3,-.9,.6,-.5,.2,-.6,.4,-1.3,-.8,-.3,.2,.7,1.2,1.7,2.2,2.7],'從第 12 組開始一路上升。雖然還沒超出界限，已經可以判定異常。','逐漸變化的因素，例如閘門磨耗、秤的零點漂移、油溫慢慢改變。','趁還沒做出不良品，安排檢查和保養。這就是 SPC 的價值。'],
+ ['整體移位',[.4,-.8,.7,-.3,-1.1,.9,-.5,.2,-.6,-.2,1.1,.6,1.6,.9,1.4,.5,1.8,1,.7,1.3],'第 11 組之後全部在中心線上方，製程平均已經移動。','某個條件換了，例如換班、換原料批號、設定值被改過。','比對第 10 組和第 11 組之間改了什麼。']
+];
+$('#h-pick').innerHTML=HS.map((s,i)=>`<button class="btn" data-i="${i}">${s[0]}</button>`).join('');
+const hero=i=>{const s=HS[i],v=g(s[1]),u=60.67,l=59.33;$$('#h-pick button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ chart('#h-chart',{v,cl:60,u,l,min:59.2,max:60.95,bad:new Set(detect(v,60,u,l).flatMap(x=>x.at)),name:s[0]+'的管制圖',h:250});
+ $('#h-see').textContent=s[2];$('#h-why').textContent=s[3];$('#h-do').textContent=s[4]};
+$('#h-pick').onclick=e=>{const b=e.target.closest('button');if(b)hero(+b.dataset.i)};
+hero(2);
+
+/* ── 選圖 ── */
+const C={
+ imr:['I-MR 個別值與移動全距圖','量出來的','每次只有 1 個數據','每批油炸油只測一次酸價'],
+ xr:['<span class="xb">X</span>-R 平均數與全距圖','量出來的','每組約 2 到 8 個','每小時秤 5 包洋芋片'],
+ xs:['<span class="xb">X</span>-S 平均數與標準差圖','量出來的','每組約 9 個以上','自動秤每次記錄 20 包'],
+ np:['np 不良數圖','數出來的（不良品）','每次檢查數量相同','每天查 200 包，幾包封口不良'],
+ p:['p 不良率圖','數出來的（不良品）','每次檢查數量可以不同','每天產量不同，封口不良占幾 %'],
+ c:['c 缺點數圖','數出來的（缺點）','每次檢查的範圍相同','每 100 片洋芋片有幾個焦斑'],
+ u:['u 單位缺點數圖','數出來的（缺點）','每次檢查的範圍可以不同','抽查片數不同，平均每 100 片有幾個焦斑']
+};
+const TR={q:'你的數據是哪一種？',o:[['量出來的數值',{q:'每次抽幾個樣本？',o:[['1 個','imr'],['2 到 8 個','xr'],['9 個以上','xs']]}],['數出來的個數',{q:'你在數什麼？',o:[['不良品：一件只分好或壞',{q:'每次檢查的數量一樣嗎？',o:[['一樣','np'],['不一樣','p']]}],['缺點：一件可以有好幾個',{q:'每次檢查的範圍一樣嗎？',o:[['一樣','c'],['不一樣','u']]}]]}]]};
+let path=[];
+const tree=()=>{let n=TR,h='';for(let k=0;;k++){if(typeof n==='string'){const c=C[n];$('#t-ans').innerHTML=`建議使用<b>${c[0]}</b><p>適用：${c[2]}。</p><p>例子：${c[3]}。</p>`;break}
+  h+=`<h3 style="margin-top:18px">${k+1}. ${n.q}</h3><div class="picks">${n.o.map((o,j)=>`<button class="btn" data-k="${k}" data-j="${j}" aria-pressed="${path[k]===j}">${o[0]}</button>`).join('')}</div>`;
+  if(path[k]==null){$('#t-ans').innerHTML='<p>選完之後，這裡會顯示建議的管制圖。</p>';break}n=n.o[path[k]][1]}$('#tree').innerHTML=h};
+$('#tree').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k,j=+b.dataset.j;path=[...path.slice(0,k),j];tree();$(`#tree [data-k="${k}"][data-j="${j}"]`).focus()};
+tree();
+$('#t-all').innerHTML=Object.values(C).map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<th scope="row">${c}</th>`).join('')}</tr>`).join('');
+$$('.stack').forEach(t=>t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.l=t.rows[0].cells[i].textContent)));
+
+/* ── 判讀練習：[z 值, 正確規則, 解說] ── */
+const PR=[
+ [[.5,-.9,1.2,.3,-.6,-1.4,.8,3.6,-.2,.7,-1,.4,-.5,1.1,-.8,.2],1,'第 8 點超過上限。一點就足夠判定異常。'],
+ [[-.4,.9,-1.1,.6,1.3,-.7,-.2,1.6,.4,-1.5,.8,-.3,-.9,.5,1,-.6],0,'點隨機散布在兩側，也都在界限內。這時最好的動作就是不要動它。'],
+ [[.7,-.5,1,-1.2,.3,-.4,-1.1,-.6,-1.5,-.3,-.9,-1.3,-.5,-.8,.6,-.2],2,'第 6 到第 14 點連續 9 點在中心線下方，平均可能已經下移。'],
+ [[-.6,.8,-.3,1.1,-.9,2.1,1.6,1,.5,-.1,-.8,-1.4,.3,-.7,.9,-.2],3,'第 6 到第 12 點一路下降，還沒超出界限就能提早發現。'],
+ [[.6,-.8,1.2,.4,-1.1,.9,2.7,-.4,.5,-1.3,.7,-.2,-1.6,1,.3,-.5],0,'第 7 點很接近上限，但沒有超過。單獨一點還不構成異常，繼續觀察即可。'],
+ [[.9,-1,1.2,-.8,1.1,-1.3,.7,-.9,1.4,-.6,1,-1.2,.8,-1.1,1.3,-.7],4,'每一點都一上一下，太規律了。檢查是不是兩台機器或兩個人輪流的數據混在一起。'],
+ [[.4,-.7,.9,-.3,1.2,-1.1,.5,.8,-.6,1.4,-3.5,.2,-.9,.7,-.4,1],1,'第 11 點低於下限。往下超出也要調查，可能是漏料，也可能是秤出了問題。']
+];
+let ri=0,rs=0,rd=false;
+$('#r-pick').innerHTML=RULE.map((r,i)=>`<button class="btn" data-n="${i}">${r}</button>`).join('');
+const rhead=()=>$('#r-no').textContent=`第 ${ri+1} / ${PR.length} 題，目前答對 ${rs} 題`;
+const rchart=bad=>chart('#r-chart',{v:g(PR[ri][0]),cl:60,u:60.67,l:59.33,min:59.2,max:60.85,bad,name:`練習題第 ${ri+1} 題的管制圖`});
+const rdraw=()=>{rd=false;rhead();rchart();$('#r-fb').textContent='';$('#r-next').disabled=true;$('#r-next').textContent=ri===PR.length-1?'看結果':'下一題';$$('#r-pick button').forEach(b=>{b.disabled=false;b.classList.remove('main')})};
+$('#r-pick').onclick=e=>{const b=e.target.closest('button');if(!b||rd)return;rd=true;const a=PR[ri][1],ok=+b.dataset.n===a;if(ok)rs++;rhead();rchart(new Set(detect(g(PR[ri][0]),60,60.67,59.33).flatMap(x=>x.at)));
+ $('#r-fb').textContent=(ok?'答對了。':`不對，答案是「${RULE[a]}」。`)+PR[ri][2];$$('#r-pick button').forEach(x=>{x.disabled=+x.dataset.n!==a;x.classList.toggle('main',+x.dataset.n===a)});$('#r-next').disabled=false};
+$('#r-next').onclick=()=>{if(ri<0){ri=rs=0;rdraw();return}if(ri<PR.length-1){ri++;rdraw();return}
+ $('#r-no').textContent='練習完成';$('#r-fb').textContent=`答對 ${rs} / ${PR.length} 題。`+(rs===PR.length?'全部正確！':'可以對照上面的四條規則，再做一次。');$$('#r-pick button').forEach(b=>{b.disabled=true;b.classList.remove('main')});$('#r-next').textContent='再做一次';ri=-1};
+rdraw();
+
+/* ── 係數：n, A2, D3, D4, d2 ── */
+const K=[[2,1.880,0,3.267,1.128],[3,1.023,0,2.574,1.693],[4,.729,0,2.282,2.059],[5,.577,0,2.114,2.326],[6,.483,0,2.004,2.534],[7,.419,.076,1.924,2.704],[8,.373,.136,1.864,2.847],[9,.337,.184,1.816,2.970],[10,.308,.223,1.777,3.078]];
+$('#ctable').innerHTML=`<thead><tr><th>每組樣本數 n</th><th>A₂</th><th>D₃</th><th>D₄</th><th>d₂</th></tr></thead><tbody>${K.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c?c.toFixed(3):'0'}</td>`:`<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody>`;
+const N=5,[,A2,D3,D4,d2]=K.find(r=>r[0]===N);
+
+/* ── 製程能力 ── */
+const LS=58,US=62;
+const Phi=z=>{const t=1/(1+.2316419*Math.abs(z)),p=Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>0?1-p:p};
+const grade=k=>k<1?'能力不足，會持續出現不良品。':k<1.33?'勉強可用，一有變動就容易超出規格。':k<1.67?'良好，達到常見的 1.33 要求。':'很好，達到重要特性常見的 1.67 要求。';
+const capa=(m,s,l,u)=>[(u-l)/(6*s),Math.min(u-m,m-l)/(3*s)];
+function curve(){const el=$('#c-chart'),W=el.clientWidth;if(!W)return;const m=+$('#c-m').value,s=+$('#c-s').value,H=230,lo=56,hi=64,X=x=>(x-lo)/(hi-lo)*W,Y=y=>H-26-y*(H-62)/1.33;
+ const f=x=>Math.exp(-(((x-m)/s)**2)/2)/(s*Math.sqrt(2*Math.PI));
+ const area=(a,b,c)=>{let p=`M${X(a)} ${Y(0)}`;for(let i=0;i<=80;i++){const x=a+(b-a)*i/80;p+=`L${X(x).toFixed(1)} ${Y(f(x)).toFixed(1)}`}return `<path d="${p}L${X(b)} ${Y(0)}Z" fill="${c}"/>`};
+ el.innerHTML=`<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="重量分布圖，平均 ${m.toFixed(1)}，標準差 ${s.toFixed(2)}，規格 58 到 62">${area(LS,US,'var(--mk)')}${area(lo,LS,'var(--red)')}${area(US,hi,'var(--red)')}<path d="M0 ${Y(0)}H${W}" stroke="var(--dim)"/>${[[LS,'規格下限'],[US,'規格上限']].map(a=>`<path d="M${X(a[0])} 22V${Y(0)}" stroke="var(--ink)" stroke-width="2"/><text x="${X(a[0])}" y="14" text-anchor="middle">${a[1]}</text>`).join('')}${[57,58,59,60,61,62,63].map(x=>`<text class="dim" x="${X(x)}" y="${H-7}" text-anchor="middle">${x}</text>`).join('')}</svg>`}
+const cap=()=>{const m=+$('#c-m').value,s=+$('#c-s').value,[p,k]=capa(m,s,LS,US),n=(Phi((LS-m)/s)+Phi((m-US)/s))*1e6;
+ $('#o-m').textContent=m.toFixed(1)+' g';$('#o-s').textContent=s.toFixed(2)+' g';$('#c-k').textContent=k.toFixed(2);$('#c-p').textContent=p.toFixed(2);$('#c-t').textContent=grade(+k.toFixed(2));
+ $('#c-n').textContent=n<1?'每百萬包不到 1 包':`每百萬包約 ${Math.round(n).toLocaleString('zh-TW')} 包`;curve()};
+$('#c-m').oninput=$('#c-s').oninput=cap;
+$$('[data-c]').forEach(b=>b.onclick=()=>{const [m,s]=b.dataset.c.split(',');$('#c-m').value=m;$('#c-s').value=s;cap()});
+cap();ro.observe($('#c-chart'));
+
+/* ── 計算表 ── */
+const KEY='qm-spc-v1';
+const DEMO=[[60.1,60,59.5,59.5,59.6],
+ [59.5,59.6,60.1,60.6,59.6],
+ [60.1,59.7,60.7,59.6,60.2],
+ [60.4,60,59.5,59.4,60.3],
+ [60.1,59.5,60.2,59.8,60],
+ [60,60.4,59.7,60.5,59.7],
+ [60.7,59.8,59.6,60.3,59.7],
+ [60.2,61,59.4,60.3,60.2],
+ [60.7,60.3,59.7,59.6,59.7],
+ [60.3,60.3,60,59.8,60.5],
+ [59.6,59.5,60.3,60.3,60.2],
+ [59.5,60.6,59.4,61.1,60.5],
+ [61.4,61.1,60.9,61.7,61.9],
+ [60.2,59.7,60.5,60,59.5],
+ [60.5,59.8,59.7,59.5,59.8],
+ [60.1,60.1,60.8,59.8,59.6],
+ [59.1,60.5,60.4,60.5,60.9],
+ [60.4,60,59.6,60.7,60],
+ [59.3,59.6,59.8,59.4,59.6],
+ [60.5,60,60.1,60.2,59.7],
+ [59.8,59.9,60.4,59.8,60.2],
+ [60.3,59.4,60.4,60.8,59.9]];
+const NOTE={12:'補料時閘門卡住，已排除'};
+const demo=()=>({lsl:'58',usl:'62',rows:DEMO.map((x,i)=>({x:x.map(v=>v.toFixed(1)),skip:false,note:NOTE[i]||''}))});
+const empty=()=>({x:Array(N).fill(''),skip:false,note:''});
+const num=s=>{s=String(s).trim();return s===''?NaN:Number(s)};
+const calc=st=>{const all=st.rows.map((r,i)=>({i,x:r.x.map(num),skip:r.skip})).filter(r=>r.x.every(Number.isFinite)).map(r=>({...r,m:mean(r.x),R:Math.max(...r.x)-Math.min(...r.x)}));
+ const use=all.filter(r=>!r.skip);if(use.length<2)return {all,use};
+ const xb=mean(use.map(r=>r.m)),rb=mean(use.map(r=>r.R)),lim={xu:xb+A2*rb,xl:xb-A2*rb,ru:D4*rb,rl:D3*rb},bad={};
+ const mark=(a,k)=>a.forEach(h=>h.at.forEach(p=>{const id=use[p].i;(bad[id]??={x:new Set(),r:new Set()})[k].add(h.r)}));
+ mark(detect(use.map(r=>r.m),xb,lim.xu,lim.xl),'x');mark(detect(use.map(r=>r.R),rb,lim.ru,lim.rl),'r');
+ const flat=use.flatMap(r=>r.x),mm=mean(flat),sd=Math.sqrt(sum(flat.map(v=>(v-mm)**2))/(flat.length-1));
+ return {all,use,xb,rb,...lim,bad,sw:rb/d2,sd}};
+{const c=calc(demo());if(c.rb){$('#ex-x').textContent=`示範數據：${c.xb.toFixed(2)} ± ${A2} × ${c.rb.toFixed(2)}，得到上限 ${c.xu.toFixed(2)}、下限 ${c.xl.toFixed(2)}。`;$('#ex-r').textContent=`示範數據：${D4} × ${c.rb.toFixed(2)} = ${c.ru.toFixed(2)}；每組 5 個時 D₃ 是 0，所以下限是 0。`}}
+let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(!st||!Array.isArray(st.rows)||!st.rows.length||!st.rows.every(r=>Array.isArray(r?.x)&&r.x.length===N))st=demo();
+let undo=[],editing=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const snap=()=>{undo.push(JSON.stringify(st));if(undo.length>30)undo.shift()};
+const verdict=(c,i)=>{const r=c.all.find(a=>a.i===i);if(!r)return st.rows[i].x.some(v=>String(v).trim())?'數據不完整':'–';if(r.skip)return '已排除';const b=c.bad?.[i];if(!b)return c.xb==null?'–':'正常';
+ return [...[...b.x].map(k=>'平均'+RULE[k]),...[...b.r].map(k=>'全距'+RULE[k])].join('、')};
+const totals=()=>{const c=calc(st),ok=c.xb!=null,l=num(st.lsl),u=num(st.usl),nb=ok?Object.keys(c.bad).length:0;
+ st.rows.forEach((r,i)=>{const a=c.all.find(z=>z.i===i);$('#m-'+i).textContent=a?a.m.toFixed(2):'–';$('#g-'+i).textContent=a?a.R.toFixed(2):'–';const v=$('#v-'+i);v.textContent=verdict(c,i);v.className=c.bad?.[i]&&!r.skip?'bad':'';
+  r.x.forEach((s,j)=>$(`#c-${i}-${j}`).setAttribute('aria-invalid',String(s).trim()!==''&&!Number.isFinite(num(s))))});
+ const sp=Number.isFinite(l)&&Number.isFinite(u)&&u>l;
+ $('#w-lsl').setAttribute('aria-invalid',!sp&&st.lsl!=='');$('#w-usl').setAttribute('aria-invalid',!sp&&st.usl!=='');
+ $('#w-msg').textContent=!ok?'至少需要兩組完整數據（每組 5 個）。':(nb?`有 ${nb} 組需要調查。先找出原因，再看製程能力。`:'目前沒有發現異常，製程看起來穩定。')+(c.use.length<20?`目前 ${c.use.length} 組，建議至少 20 組，界限才可靠。`:'');
+ const f=(v,d=2)=>Number.isFinite(v)?v.toFixed(d):'–',can=ok&&sp;
+ $('#w-stats').innerHTML=[['總平均',f(c.xb)],['平均全距',f(c.rb)],['組內標準差',f(c.sw,3)],['Cp',can?f(capa(c.xb,c.sw,l,u)[0]):'–'],['Cpk'+(nb?'（僅供參考）':''),can?f(capa(c.xb,c.sw,l,u)[1]):'–'],['Ppk'+(nb?'（僅供參考）':''),can?f(capa(c.xb,c.sd,l,u)[1]):'–']].map(a=>`<div>${a[0]}<b>${a[1]}</b></div>`).join('');
+ const pos=k=>new Set(c.all.flatMap((r,p)=>c.bad?.[r.i]?.[k].size?[p]:[])),skip=new Set(c.all.flatMap((r,p)=>r.skip?[p]:[])),names=c.all.map(r=>r.i+1);
+ chart('#w-x',ok?{v:c.all.map(r=>r.m),cl:c.xb,u:c.xu,l:c.xl,bad:pos('x'),skip,names,name:'每組平均的管制圖'}:{v:[]});
+ chart('#w-r',ok?{v:c.all.map(r=>r.R),cl:c.rb,u:c.ru,l:c.rl,bad:pos('r'),skip,names,name:'每組全距的管制圖',h:190}:{v:[]});
+ $('#b-undo').disabled=!undo.length};
+const HD=['組別','第 1 包','第 2 包','第 3 包','第 4 包','第 5 包','平均 <span class="xb">X</span>','全距 R','判讀','排除','備註'];
+$('#sheet thead').innerHTML=`<tr>${HD.map(h=>`<th scope="col">${h}</th>`).join('')}<th class="x">刪除</th></tr>`;
+const draw=()=>{$('#w-lsl').value=st.lsl;$('#w-usl').value=st.usl;
+ $('#sheet tbody').innerHTML=st.rows.map((r,i)=>`<tr><th scope="row" class="v">${i+1}</th>${r.x.map((v,j)=>`<td><input type="text" inputmode="decimal" id="c-${i}-${j}" data-i="${i}" data-j="${j}" value="${esc(v)}" aria-label="第 ${i+1} 組第 ${j+1} 包"></td>`).join('')}<td class="v" id="m-${i}"></td><td class="v" id="g-${i}"></td><td class="v"><span id="v-${i}"></span></td><td><input type="checkbox" id="s-${i}" data-i="${i}" data-k="skip"${r.skip?' checked':''} aria-label="排除第 ${i+1} 組"></td><td><input type="text" class="memo" id="n-${i}" data-i="${i}" data-k="note" value="${esc(r.note)}" aria-label="第 ${i+1} 組備註"></td><td class="x"><button class="btn" data-del="${i}" aria-label="刪除第 ${i+1} 組">刪除</button></td></tr>`).join('');totals()};
+const change=f=>{snap();f();editing=null;save();draw()};
+const edit=t=>{if(editing!==t.id){snap();editing=t.id}};
+$('#work').addEventListener('focusin',()=>editing=null);
+$('#sheet').addEventListener('input',e=>{const t=e.target,{i,j,k}=t.dataset;if(i==null)return;if(k==='skip')editing=null;edit(t);
+ if(j!=null)st.rows[i].x[j]=t.value;else st.rows[i][k]=k==='skip'?t.checked:t.value;save();totals()});
+['lsl','usl'].forEach(k=>$('#w-'+k).addEventListener('input',e=>{edit(e.target);st[k]=e.target.value;save();totals()}));
+$('#sheet').addEventListener('paste',e=>{const {i,j}=e.target.dataset;if(j==null)return;const t=e.clipboardData.getData('text').replace(/\r/g,'').replace(/\n+$/,'');if(!/[\t\n]/.test(t))return;e.preventDefault();
+ change(()=>t.split('\n').forEach((l,a)=>{const r=st.rows[+i+a]??=empty();l.split('\t').forEach((v,b)=>{if(+j+b<N)r.x[+j+b]=v.trim()})}));$(`#c-${i}-${j}`).focus()});
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)change(()=>{st.rows.splice(+b.dataset.del,1);if(!st.rows.length)st.rows=[empty()]})});
+$('#b-add').onclick=()=>{change(()=>st.rows.push(empty()));$(`#c-${st.rows.length-1}-0`).focus()};
+$('#b-undo').onclick=()=>{if(undo.length){st=JSON.parse(undo.pop());editing=null;save();draw()}};
+$('#b-blank').onclick=()=>change(()=>st={lsl:'',usl:'',rows:Array.from({length:20},empty)});
+$('#b-demo').onclick=()=>change(()=>st=demo());
+$('#b-print').onclick=()=>print();
+$('#b-csv').onclick=()=>{const c=calc(st),q=v=>{v=String(v);if(/^[=+\-@]/.test(v)&&!Number.isFinite(num(v)))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const out=[HD.map(h=>h.replace(/<.*>/,'X̄')),...st.rows.map((r,i)=>{const a=c.all.find(z=>z.i===i);return [i+1,...r.x,a?a.m.toFixed(3):'',a?a.R.toFixed(3):'',verdict(c,i),r.skip?'是':'',r.note]})];
+ if(c.xb!=null)out.push([],['X̄ 圖','上限',c.xu.toFixed(3),'中心',c.xb.toFixed(3),'下限',c.xl.toFixed(3)],['R 圖','上限',c.ru.toFixed(3),'中心',c.rb.toFixed(3),'下限',c.rl.toFixed(3)]);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+out.map(l=>l.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='SPC管制圖數據.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+draw();
+
+/* ── 測驗 ── */
+const Q=[
+ ['SPC 最主要的目的是什麼？',['在產品做完後挑出不良品','在生產途中及早發現製程改變','證明每件產品都合格'],1,'SPC 看的是製程，重點在預防，不是事後挑選。'],
+ ['管制界限是怎麼來的？',['客戶指定','主管依經驗決定','用製程的實際數據計算'],2,'客戶指定的是規格界限。管制界限反映製程本身的表現。'],
+ ['所有點都在管制界限內，但連續 9 點在中心線上方，代表什麼？',['製程平均可能已經移動，要調查','完全正常','產品全部不合格'],0,'沒有超出界限，也可能因為圖形不隨機而判定異常。'],
+ ['製程只有共同原因的小波動，操作員每次都跟著調機器，結果會怎樣？',['變異變小','變異變大','沒有影響'],1,'這是過度調整，等於自己加入新的變異。'],
+ ['每小時抽 5 包量重量，適合用哪種圖？',['p 圖','c 圖','<span class="xb">X</span>-R 圖'],2,'重量是量出來的數值，每組 5 個，適合 <span class="xb">X</span>-R 圖。'],
+ ['Cp 是 1.67，Cpk 只有 0.67，最可能的問題是？',['製程很集中，但平均偏離中間','製程對準中間，但太分散','量測儀器壞了'],0,'Cp 高代表夠集中。Cpk 低很多，代表沒有對準，先調整平均。'],
+ ['有一點超出上限，第一步應該做什麼？',['刪掉這一點重新計算','隔離可能受影響的產品，並調查原因','放寬管制界限'],1,'查到特殊原因並排除後，才可以在計算界限時剔除它。'],
+ ['為什麼要先確認製程穩定，才計算 Cpk？',['穩定時才能用這個數字預測之後的表現','不穩定時公式算不出來','法律規定'],0,'公式照樣算得出數字，但製程一直在變，這個數字沒有代表性。']
+];
+let ans;
+const score=()=>{const n=Object.keys(ans).length,k=Object.entries(ans).filter(([q,x])=>Q[q][2]===x).length;$('#q-score').textContent=n<Q.length?`已作答 ${n} / ${Q.length} 題`:`答對 ${k} / ${Q.length} 題。${k===Q.length?'全部正確！':'看看解說，再試一次。'}`};
+const quiz=()=>{ans={};$('#qs').innerHTML=Q.map((q,i)=>`<fieldset><legend>${i+1}. ${q[0]}</legend><div>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-a="${j}">${o}</button>`).join('')}</div><p class="why" aria-live="polite"></p></fieldset>`).join('');score()};
+$('#qs').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=+b.dataset.q,a=+b.dataset.a,f=b.closest('fieldset');ans[q]=a;
+ f.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===Q[q][2]){x.classList.add('ok');x.prepend('✓ ')}else if(j===a){x.classList.add('no');x.prepend('✗ ')}});
+ f.querySelector('.why').innerHTML=(a===Q[q][2]?'答對了。':'不對。')+Q[q][3];score()};
+$('#q-reset').onclick=()=>{quiz();$('#quiz').scrollIntoView()};
+quiz();
+}
+</script>
+<!-- 瀏覽人次統計（GoatCounter，不使用 cookie） -->
+<script data-goatcounter="https://brianyehquality-class.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
