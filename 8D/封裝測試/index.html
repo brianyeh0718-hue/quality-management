@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8D 封裝測試廠案例</title>
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../../FMEA/共用/case.css">
+<link rel="stylesheet" href="../共用/8d.css">
+<style>
+:root{--hero:#85370f;--on:#fff6ee;--deep:#43200c;--bg:light-dark(#fff,#1b110a);--ink:light-dark(#38200f,#faebdf);--soft:light-dark(#fbf0e6,#2e1e13);--line:light-dark(#dfc5b0,#604834);--dim:light-dark(#775a45,#cdb29e)}
+.top{grid-template-columns:minmax(0,1fr) minmax(0,420px)}
+.top svg{background:#fff;border-radius:6px}
+.top svg text{font-size:15px;font-weight:700}
+.opts dl{margin-top:10px}.opts dl div{grid-template-columns:8em minmax(0,1fr)}
+#lots td,#lots th{vertical-align:middle}
+#lots .btn{white-space:nowrap}
+#lots tr.miss{outline:3px solid var(--red);outline-offset:-3px}
+@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}.top svg{max-width:none}#lots .btn{margin-top:6px}}
+</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><div class="in"><a href="../../index.html">品質管理教學</a><a href="#what">案例背景</a><a href="#clue">比對線索</a><a href="#trace">批號追溯</a><a href="#contain">隔離處理</a><a href="#fa">選對儀器</a><a href="#root">追問原因</a><a href="#fix">對策強度</a><a href="#verify">驗證效果</a><a href="#work">動手做</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+
+<header class="hero"><div class="in">
+  <div class="top">
+    <div>
+      <h1>封裝測試 8D：<br>出貨時正常，焊上去就壞</h1>
+      <p>一顆控制汽車電動窗的晶片，在封測廠通過了全部測試。客戶把它焊到電路板上，卻有 32 顆斷線。點選步驟，看封測廠怎麼解決。</p>
+    </div>
+    <svg viewBox="0 0 420 230" role="img" aria-label="晶片封裝的剖面圖。右側的黑色封膠和銅導線架分開，出現縫隙，並把金色銲線拉斷。">
+      <path fill="#2f363a" d="M70 46H350L366 122L350 186H70L54 122z"/>
+      <path fill="#c8743c" d="M112 116H56Q34 116 31 146L27 190H8V204H40L47 152Q49 134 62 134H112z"/>
+      <path fill="#c8743c" d="M308 116H364Q386 116 389 146L393 190H412V204H380L373 152Q371 134 358 134H308z"/>
+      <rect x="138" y="146" width="144" height="16" fill="#c8743c"/><rect x="154" y="108" width="112" height="38" fill="#93a8b8"/>
+      <g fill="none" stroke="#f2b632" stroke-width="4" stroke-linecap="round"><path d="M172 106C168 66 112 76 96 114"/><path d="M248 106C252 70 286 68 308 88"/><path d="M322 104L327 113"/></g>
+      <ellipse cx="172" cy="107" rx="8" ry="5" fill="#f2b632"/><ellipse cx="248" cy="107" rx="8" ry="5" fill="#f2b632"/>
+      <path fill="#fff" stroke="#e0263f" stroke-width="3" d="M304 115Q332 106 363 115Q332 118 304 115z"/>
+      <path stroke="#e8405a" stroke-width="2" d="M334 108V34"/>
+      <text x="410" y="26" text-anchor="end" fill="#c41e34">封膠分開，銲線斷掉</text><text x="14" y="26" fill="#38200f">正常</text><path stroke="#9a8878" stroke-width="2" d="M46 32L92 112"/><text x="210" y="222" text-anchor="middle" fill="#38200f">晶片封裝的剖面</text>
+    </svg>
+  </div>
+  <div class="picks" id="h-pick" role="group" aria-label="選擇 8D 步驟"></div>
+  <dl class="line" id="h-line" aria-live="polite"></dl>
+</div></header>
+
+<main>
+<section id="what"><div class="in">
+  <h2>通過測試，為什麼還會壞？</h2>
+  <p>封測廠把晶片接上金屬線，包上黑色樹脂（封膠），再通電測試。測試只能證明<strong>「現在」是好的</strong>。如果封膠黏得不牢，要等客戶用高溫把晶片焊到電路板上（回焊，約 245 到 260℃），才會分開並拉斷銲線。</p>
+  <ol class="flow">
+    <li><b>打線</b>用細金屬線連接晶片和接腳</li>
+    <li class="hot"><b>電漿清洗</b>去除表面髒污，讓封膠黏得牢</li>
+    <li class="hot"><b>等待</b>清洗後要在 4 小時內封膠</li>
+    <li class="hot"><b>封膠</b>包上黑色樹脂保護</li>
+    <li><b>最終測試</b>通電測試，合格才出貨</li>
+    <li><b>客戶回焊</b>高溫焊到電路板上</li>
+  </ol>
+  <div class="two" style="margin-top:34px">
+    <div><h3>什麼是停放時間？</h3>剛洗好的表面，放久了又會氧化、沾上髒污，就像切好的蘋果放久會變色。所以兩站之間會限制等待時間，業界常叫 Q-time（Queue Time）。</div>
+    <div><h3>和 FMEA 的關係</h3>「封膠與內部材料脫層」正是 <a class="in-text" href="../../FMEA/封裝測試/index.html">FMEA 的封裝測試案例</a>裡列過的風險。電漿清洗有做，卻沒有管好清洗之後的等待時間。</div>
+  </div>
+  <p class="note" style="margin-top:26px">還不熟悉 D0 到 D8，可以先看<a class="in-text" href="../index.html#steps">案例一：行李箱輪子鬆脫</a>。</p>
+</div></section>
+
+<section id="clue" class="soft"><div class="in">
+  <h2>比對線索：是晶圓、客戶，還是封膠機？</h2>
+  <p>客戶已經焊接 40,000 顆，其中 32 顆斷線。先用是／非分析（Is / Is Not），比較「有發生」和「沒有發生」的地方。</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>比較項目</th><th>有發生</th><th>沒有發生</th></tr></thead><tbody>
+    <tr><th scope="row">時間點</th><td>客戶回焊之後</td><td>出廠測試、客戶進料檢查</td></tr>
+    <tr><th scope="row">封裝批號</th><td>其中 5 批</td><td>同一批晶圓做成的其他封裝批</td></tr>
+    <tr><th scope="row">封膠日期</th><td>2 月 9 日早上</td><td>其他日期</td></tr>
+    <tr><th scope="row">封膠機</th><td>1 號機和 2 號機都有</td><td>沒有集中在某一台</td></tr>
+  </tbody></table></div>
+  <h3 style="margin-top:32px">換你當偵探：點選一個可能原因，用四條線索檢查它</h3>
+  <div class="picks" id="c-pick" role="group" aria-label="選擇可能原因"></div>
+  <div class="panel" id="c-out" aria-live="polite"></div>
+</div></section>
+
+<section id="trace"><div class="in">
+  <h2>D3：你來圈出要隔離的批號</h2>
+  <p>2 月 8 日 18:00，廠內冷卻水異常，兩台封膠機都停機，隔天 08:00 才恢復。規定是<strong>清洗後 4 小時內要封膠</strong>。看生產紀錄，選出所有應該隔離的批號。</p>
+  <div class="scroll"><table class="stack" id="lots"><thead><tr><th>批號</th><th>清洗完成</th><th>開始封膠</th><th>客戶回報斷線</th><th>你的決定</th></tr></thead><tbody></tbody></table></div>
+  <div class="row"><button class="btn main" id="l-go">檢查答案</button><button class="btn" id="l-reset">重新選擇</button></div>
+  <p class="fb" id="l-fb" aria-live="polite"></p>
+</div></section>
+
+<section id="contain" class="soft"><div class="in">
+  <h2>隔離之後，這些晶片怎麼處理？</h2>
+  <p>可疑的共有 7 批、28,000 顆：20,000 顆已焊在電路板上，4,000 顆在客戶倉庫，4,000 顆在自己的倉庫。先看還沒使用的 8,000 顆，點選做法比較看看。</p>
+  <div class="picks" id="k-pick" role="group" aria-label="選擇處理方式"></div>
+  <div class="panel opts" id="k-out" aria-live="polite"></div>
+  <p style="margin-top:22px">已經焊上去的 20,000 顆，不能由封測廠自己決定。要把風險資料交給客戶，一起評估是否更換電路板，或加做測試。</p>
+</div></section>
+
+<section id="fa"><div class="in">
+  <h2>D4：選對儀器，才看得到問題</h2>
+  <p>不同的儀器看到的東西不一樣。順序仍然是<strong>先做不破壞的檢查，最後才開封</strong>。</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>方法</th><th>看得到什麼</th><th>看不到什麼</th><th>會破壞嗎？</th></tr></thead><tbody>
+    <tr><th scope="row">電性測試</th><td>現在有沒有斷路、短路</td><td>還沒斷，但快要斷的地方</td><td>不會</td></tr>
+    <tr><th scope="row">X 光</th><td>銲線的形狀、明顯的斷線</td><td>很薄的脫層縫隙</td><td>不會</td></tr>
+    <tr><th scope="row">超音波掃描（SAT）</th><td>封膠和內部材料之間的脫層</td><td>細小的銲線裂痕</td><td>通常不會，但晶片要浸在水中</td></tr>
+    <tr><th scope="row">切片或開封</th><td>直接看到裂痕和斷面</td><td>做過的樣品無法恢復原狀</td><td>會</td></tr>
+  </tbody></table></div>
+  <h3 style="margin:36px 0 14px">練習：該用哪一種？</h3>
+  <div id="tool"></div>
+</div></section>
+
+<section id="root" class="soft"><div class="in">
+  <h2>D4：停機只是導火線，不是根本原因</h2>
+  <p>機器總有一天會停機。要追問的是：<strong>停機之後，為什麼有問題的產品還能一路做到出貨？</strong></p>
+  <div class="picks" id="y-pick" role="group" aria-label="選擇追問方向"></div>
+  <ol class="why5" id="y-list"></ol>
+  <div id="y-ask"></div>
+  <p id="y-fb" aria-live="polite"></p>
+  <button class="btn" id="y-reset">重新追問</button>
+</div></section>
+
+<section id="fix"><div class="in">
+  <h2>D5：對策有強有弱</h2>
+  <p>同樣是「避免停放超時」，靠人記得，和讓系統擋住，效果差很多。點選對策，比較它們在半夜、趕貨、換新人的時候還有沒有用。</p>
+  <div class="picks" id="o-pick" role="group" aria-label="選擇對策"></div>
+  <div class="panel opts" id="o-out" aria-live="polite"></div>
+  <p style="margin-top:22px">流出原因也要有對策：發生停機、超時等異常時，系統自動要求<strong>加抽樣品</strong>，先模擬回焊，再用超音波掃描。</p>
+</div></section>
+
+<section id="verify" class="soft"><div class="in">
+  <h2>D6：4 小時這個規定，真的對嗎？</h2>
+  <p>系統擋得住超時還不夠，也要確認「4 小時」本身有根據。團隊把清洗後的樣品放不同的時間再封膠，模擬回焊 3 次，然後用超音波掃描。</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>停放時間</th><th>測試數量</th><th>出現脫層</th></tr></thead><tbody>
+    <tr><th scope="row">2 小時</th><td>100 顆</td><td>0 顆</td></tr>
+    <tr><th scope="row">4 小時</th><td>100 顆</td><td>0 顆</td></tr>
+    <tr><th scope="row">6 小時</th><td>100 顆</td><td>3 顆</td></tr>
+    <tr><th scope="row">8 小時</th><td>100 顆</td><td>9 顆</td></tr>
+    <tr><th scope="row">16 小時</th><td>100 顆</td><td>41 顆</td></tr>
+  </tbody></table></div>
+  <p class="note" style="margin-top:14px">數字是教學用假設值。脫層不一定會馬上斷線，所以客戶端的斷線比例，比這裡的脫層比例低很多。</p>
+  <h3 style="margin:30px 0 14px">練習：你會怎麼解讀這份數據？</h3>
+  <div id="doe"></div>
+</div></section>
+
+<section id="work"><div class="in">
+  <h2>動手做：封裝測試廠的 8D 報告</h2>
+  <div class="intro"><p>這是本案例的示範（虛構資料），<strong>其中有兩格故意沒寫好</strong>。看「檢查」的說明，試著改到全部通過。也可以換成空白報告，寫別的問題，例如銲點脫落或不良品混入良品。內容存在這台電腦的瀏覽器裡。</p></div>
+  <div class="spec"><label>產品名稱<input type="text" id="w-part"></label><label>客戶<input type="text" id="w-cust"></label><label>發生日期<input type="text" id="w-date" style="width:150px"></label></div>
+  <div class="verdict" id="sum" aria-live="polite"></div>
+  <div class="row"><button class="btn" id="b-undo">復原</button><button class="btn" id="b-blank">換成空白報告</button><button class="btn" id="b-demo">載入示範</button><button class="btn" id="b-csv">下載 CSV</button><button class="btn" id="b-print">列印</button></div>
+  <div class="rep" id="rep"></div>
+  <p class="note" style="margin-top:14px">「檢查」只會找出漏填、缺少數字和常見的模糊用語，不能判斷原因是否正確，仍要由團隊驗證。人員請寫職稱，不必寫姓名。正式報告請用客戶指定的格式。</p>
+</div></section>
+
+<section id="trap" class="soft"><div class="in">
+  <h2>封裝測試廠做 8D 常見的錯誤</h2>
+  <ul class="gap">
+    <li><h3>「出廠測試都合格，所以不是我們的問題」</h3>有些缺陷要受熱或使用一段時間後才會出現。出廠合格，不能證明製程沒有問題。</li>
+    <li><h3>只隔離客戶點名的批號</h3>客戶只看得到已經壞掉的。封測廠要用生產紀錄，找出條件相同的所有批號。</li>
+    <li><h3>把可疑品重測一次就出貨</h3>當初就是通過測試才流出去的，用同樣的方法再測，還是抓不到。</li>
+    <li><h3>原因寫「封膠機停機」就結束</h3>修好機器，下次停電或缺料時，在製品還是會放太久。</li>
+    <li><h3>只改這一站的停放時間</h3>黏晶、打線等其他站之間也有等待時間的限制，D7 要一起檢查。</li>
+  </ul>
+</div></section>
+
+<section id="quiz"><div class="in" style="max-width:900px"><h2>測驗：六題確認學會了</h2><div id="qs"></div><p id="q-score" aria-live="polite" style="font-weight:900;font-size:22px"></p><button class="btn" id="q-reset">重新作答</button></div></section>
+</main>
+
+<footer><div class="in"><p><a href="../../index.html">回到品質管理教學</a></p>
+<p>案例與數字皆為教學用虛構資料，不能當作封裝製程或測試標準。正式使用請以客戶要求為準。</p>
+<p>其他案例：<a href="../index.html">案例一：行李箱輪子鬆脫</a>、<a href="../IC設計/index.html">案例二：IC 設計公司</a>。相關單元：<a href="../../FMEA/封裝測試/index.html">FMEA 的封裝測試案例</a>、<a href="../../Control%20Plan/index.html">Control Plan</a>。</p></div></footer>
+
+<script>
+/* 本案例的內容：要改案例或題目，改這裡就好 */
+const CASE={
+ key:'qm-8d-osat-v1', team:'封測廠團隊怎麼做',
+ steps:[
+  ['D0 準備',['這件事有多嚴重？需要開 8D 嗎？','晶片用在汽車上，焊接後才斷線，可能還有沒被發現的。決定立刻開案，並暫停同型號出貨。','開案紀錄與客戶的失效照片']],
+  ['D1 團隊',['誰要一起解決？','由品保主管帶領，找來封膠、清洗、測試、設備、生產管制和系統工程師，並請客戶提供回焊條件。','成員名單與客戶聯絡窗口']],
+  ['D2 描述',['到底發生什麼事？','客戶焊接 40,000 顆，32 顆在回焊後斷線。全部來自 2 月 9 日早上封膠的 5 個批號。','是／非分析表與批號清單']],
+  ['D3 圍堵',['怎麼先保護客戶？','查生產紀錄，找出停放超時的共有 7 批、28,000 顆，比客戶點名的多 2 批。全部隔離，並補送正常批號。','每個地點的批號、數量與處理方式']],
+  ['D4 原因',['為什麼會發生？為什麼沒擋下？','封膠機停機，清洗後的產品最久放了 16 個多小時。系統只記錄時間，不會攔下超時批；抽檢也沒有抽到這些批號。','超時會脫層、未超時不會的對照實驗']],
+  ['D5 選對策',['哪個做法能消除原因？','系統鎖定超時的批號，必須重新清洗或由工程師判定才能放行。異常批自動加抽檢查。','對策比較表與系統測試結果']],
+  ['D6 執行',['真的有效嗎？','上線後連續 30 批都在 4 小時內封膠。每批抽 22 顆模擬回焊再掃描，沒有發現脫層。','停放時間紀錄與掃描影像']],
+  ['D7 預防',['怎麼避免再發生？','更新 PFMEA 和管制計畫，寫明停機時在製品怎麼處理。其他有停放限制的站別，也一起加上系統鎖定。','新版文件與各站檢查結果']],
+  ['D8 肯定',['誰值得感謝？學到什麼？','在全廠分享案例，感謝查出另外 2 批的生產管制人員。客戶確認後結案。','經驗分享紀錄與結案回覆']]
+ ],
+ facts:['回焊後才斷線','集中在 5 個封裝批','都在 2 月 9 日早上封膠','兩台封膠機都有'],
+ suspects:[
+  ['晶圓本身有問題',[[1,'有些晶圓缺陷要受熱後才會失效。'],[0,'同一批晶圓做成的其他封裝批都正常。'],[0,'晶圓早就做好了，和封膠日期無關。'],[1,'晶圓會分到兩台封膠機。']]],
+  ['客戶回焊溫度太高',[[1,'問題確實在回焊後出現。'],[0,'其他批號用同樣的溫度焊接，都正常。'],[0,'客戶的溫度和我們哪一天封膠無關。'],[1,'客戶不會知道是哪一台封膠機做的。']]],
+  ['封膠機的模具異常',[[1,'封膠不良可能在受熱後分開。'],[1,'可能只影響某些批號。'],[1,'可能剛好在那天異常。'],[0,'兩台機器用不同的模具，不太可能同時壞。這條線索讓它往後排。']]],
+  ['清洗後停放太久',[[1,'表面又變髒，封膠黏不牢，受熱後就分開。'],[1,'只有停機時正在等待的批號受影響。'],[1,'這些批號在停機期間等待，恢復後才封膠。'],[1,'兩台機器同時停機，等待的批號之後分到兩台生產。']]]
+ ],
+ confirm:'團隊接著拿新的樣品做實驗：放 16 小時會脫層，放 4 小時以內不會，才確定原因。',
+ why:[
+  [['晶片為什麼會斷線？',['封膠和導線架分開，把銲線拉斷','客戶焊接時太用力','銲線材料太便宜'],0,['超音波掃描看到脫層，切片也看到銲線在同一個位置斷開。','回焊是用熱風加熱，不會用力壓晶片。','其他批號用同樣的銲線，都正常。']],
+   ['封膠為什麼會分開？',['封膠材料過期','表面不夠乾淨，封膠黏不牢','晶片太大'],1,['材料紀錄顯示都在期限內。','斷面上沒有封膠殘留，表示一開始就沒有黏牢。','同尺寸的其他批號沒有問題。']],
+   ['有做電漿清洗，表面為什麼還不乾淨？',['清洗機壞了','操作員沒有洗','洗完後最久放了 16 個多小時，表面又變髒了'],2,['清洗機的參數紀錄正常。','系統裡有完整的清洗紀錄。','規定是 4 小時內封膠，這些批號都超過了。']],
+   ['為什麼會放那麼久？',['封膠機停機時，沒有規定等待中的產品該怎麼辦','生產管制人員不夠積極','冷卻水設備太舊'],0,['停機應變只寫怎麼修機器，沒有寫在製品要怎麼處理。','當班人員沒有可以遵循的規定，換誰都一樣。','設備更新後還是可能停機。要問停機後怎麼處理。']],
+   ['已經超時了，為什麼還能繼續封膠？',['操作員沒有看清楚','系統只記錄停放時間，沒有設定超時就鎖定','當時急著出貨'],1,['一個人一天要處理很多批，靠眼睛看時間並不可靠。','找到制度的漏洞了：規定寫在文件上，卻沒有任何東西會擋下來。','趕貨時更需要系統幫忙擋住。']]],
+  [['最終測試為什麼沒有抓到？',['測試時還沒受過高溫，銲線還連著','測試機壞了','測試員跳過檢查'],0,['電性在當時是正常的，所以全部合格。','校正紀錄和標準品測試都正常。','每一顆都有測試紀錄。']],
+   ['超音波抽檢為什麼也沒發現？',['機器解析度不夠','每天固定抽一批，剛好沒有抽到這些批號','檢驗員看錯影像'],1,['事後用同一台機器掃描模擬回焊後的樣品，看得很清楚。','紀錄顯示那天抽到的是正常批。','那天抽到的影像重新看過，確實正常。']],
+   ['發生停機這麼大的事，為什麼沒有加抽？',['檢驗人力不足','大家沒有想到','抽樣計畫只規定固定頻率，異常事件不會觸發加抽'],2,['加抽 7 批只要多花半天。','靠人想到並不可靠，要寫進規定裡。','找到漏洞了：停機、超時、換料等異常，都應該自動觸發加抽。']]]
+ ],
+ demo:()=>({part:'汽車電動窗控制晶片',cust:'汽車電子廠',date:'3 月 4 日',
+  d0:'晶片用在汽車上，回焊後才斷線，可能還有未被發現的不良品，所以立刻開立 8D，並暫停同型號出貨。',
+  d1:'負責人：品保主管。成員：封膠與清洗工程師（製程調查）、測試工程師（失效分析）、設備工程師（停機紀錄）、生產管制（批號追溯）、系統工程師（鎖定功能）、客服窗口（聯絡客戶）。',
+  d2:'客戶焊接 40,000 顆，其中 32 顆在回焊後斷線。全部來自 2 月 9 日早上封膠的 5 個批號，兩台封膠機都有。同一批晶圓做成的其他封裝批沒有發生。',
+  d3:'依生產紀錄找出停放超過 4 小時的 7 批，共 28,000 顆：已焊接 20,000 顆，由客戶一起評估；客戶倉庫 4,000 顆退回；廠內倉庫 4,000 顆隔離報廢。已補送正常批號。',
+  d4a:'封膠機停機 14 小時，清洗後的產品最久停放 16 個多小時，表面再次髒污，封膠黏不牢。系統只記錄停放時間，沒有設定超時鎖定。實驗中停放 16 小時會脫層，4 小時以內不會。',
+  d4b:'最終測試在回焊之前，銲線還沒斷，所以測不出來。抽樣計畫只有固定頻率，停機後沒有觸發加抽。',
+  d5:'加強宣導清洗後 4 小時內封膠的規定。',
+  d6:'4 月 1 日系統上線。連續 30 批都在 4 小時內封膠，每批抽 22 顆，模擬回焊 3 次後做超音波掃描，660 顆中 0 顆脫層。',
+  d7:'適當更新相關文件。',
+  d8:'在全廠會議分享案例，感謝查出另外 2 批的生產管制人員。客戶已同意結案。'}),
+ quiz:[
+  ['晶片出廠測試合格，客戶回焊後才斷線。比較合理的想法是？',['一定是客戶弄壞的','可能有受熱後才會出現的缺陷，要一起調查','測試機一定壞了'],1,'測試只能證明當時正常。先看事實，不要急著分責任。'],
+  ['客戶回報 5 個批號有問題。封測廠應該隔離哪些？',['只有這 5 批','全廠所有產品','所有條件相同的批號，包括還沒被回報的'],2,'用生產紀錄找出停放超時的全部批號。只隔離 5 批會漏掉，隔離全部又沒有根據。'],
+  ['想在不破壞晶片的情況下，檢查封膠有沒有脫層。最適合用什麼？',['超音波掃描','X 光','電性測試'],0,'超音波碰到縫隙會明顯反射，適合找脫層。X 光很難看到這種薄縫。'],
+  ['下面哪一個最接近根本原因？',['冷卻水異常造成停機','系統沒有鎖定超時的批號','操作員沒有看時間'],1,'停機難以完全避免，人也可能看漏。系統會擋，問題才不會再發生。'],
+  ['下面哪一個對策最強？',['在機台旁貼公告','超時的時候跳出提醒','超時的批號無法在系統開工'],2,'前兩個都還是要靠人注意。鎖定之後，就算忘記也做不下去。'],
+  ['下面哪一項屬於 D7 預防再發？',['檢查其他站別的停放時間，並加上系統鎖定','把可疑的 28,000 顆隔離','補送正常的晶片給客戶'],0,'後兩項是圍堵。D7 要把學到的經驗，用在還沒出事的地方。']
+ ]};
+</script>
+<script src="../共用/8d.js"></script>
+<script>
+{
+const {$,ask,picker}=EightD;
+
+/* ── 批號追溯：[批號, 清洗完成 [日, 時, 分], 開始封膠 [日, 時, 分], 客戶是否回報] ── */
+const LIMIT=4, LOTS=[
+ ['A01',[8,12,30],[8,15,10],0],['A02',[8,14,20],[8,17,30],0],['A03',[8,15,40],[9,8,10],1],['A04',[8,16,30],[9,8,40],1],['A05',[8,17,10],[9,9,20],1],['A06',[8,17,20],[9,9,40],1],
+ ['A07',[8,17,45],[9,10,0],1],['A08',[9,5,20],[9,10,30],0],['A09',[9,5,50],[9,11,0],0],['A10',[9,8,30],[9,11,30],0],['A11',[9,10,20],[9,13,50],0]
+];
+const t2=n=>String(n).padStart(2,'0'), when=t=>`2 月 ${t[0]} 日 ${t2(t[1])}:${t2(t[2])}`, mins=t=>(t[0]*24+t[1])*60+t[2];
+const wait=l=>mins(l[2])-mins(l[1]), over=l=>wait(l)>LIMIT*60, span=m=>`${Math.floor(m/60)} 小時${m%60?` ${m%60} 分`:''}`;
+const LH=['批號','清洗完成','開始封膠','客戶回報斷線','你的決定'];
+let sel;
+const paint=()=>$('#lots').querySelectorAll('button').forEach((b,i)=>{const on=sel.has(i);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ 隔離':'不隔離'});
+const lreset=()=>{sel=new Set();$('#lots tbody').innerHTML=LOTS.map((l,i)=>`<tr>${['th scope="row"','td','td','td','td'].map((g,j)=>`<${g} data-l="${LH[j]}">${[l[0],when(l[1]),when(l[2]),l[3]?'有':'沒有',`<button class="btn" data-i="${i}" aria-label="批號 ${l[0]}"></button>`][j]}</${g.slice(0,2)}>`).join('')}</tr>`).join('');paint();$('#l-fb').textContent='按右邊的按鈕，把批號改成「隔離」。'};
+$('#lots').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);b.closest('tr').classList.remove('miss');paint()};
+$('#l-go').onclick=()=>{const miss=[],extra=[];LOTS.forEach((l,i)=>{const bad=over(l)!==sel.has(i);$('#lots tbody').rows[i].classList.toggle('miss',bad);if(bad)(over(l)?miss:extra).push(l)});
+ const names=a=>a.map(l=>l[0]).join('、'), quiet=miss.length&&miss.every(l=>!l[3]);
+ $('#l-fb').textContent=!miss.length&&!extra.length?'全部正確！超時的共有 7 批。A08 和 A09 停放 5 小時 10 分，雖然客戶還沒有回報，也要隔離。'
+  :(miss.length?`漏掉了 ${miss.length} 批：${names(miss)}。${quiet?'客戶還沒有回報，不代表沒有風險，停放時間一樣超過了。':'算算看清洗完成到開始封膠隔了多久。'}`:'')+(extra.length?`多選了 ${extra.length} 批：${extra.map(l=>`${l[0]}（${span(wait(l))}）`).join('、')}，沒有超過 4 小時。`:'')};
+$('#l-reset').onclick=lreset;lreset();
+
+/* ── 做法比較 ── */
+const compare=(pick,out,labels,O)=>picker(pick,O.map(o=>o[0]),i=>$(out).innerHTML=`<h3>${O[i][2]}</h3><dl>${labels.map((l,j)=>`<div><dt>${l}</dt><dd>${O[i][1][j]}</dd></div>`).join('')}</dl>`,0);
+compare('#k-pick','#k-out',['抓得到問題嗎？','代價','要注意的事'],[
+ ['再做一次電性測試',['抓不到。銲線還沒斷，結果一樣會合格','低','這些晶片當初就是這樣通過測試的'],'看起來有做事，其實沒有擋下風險。'],
+ ['全部用超音波掃描',['只能抓到已經脫層的。黏得不牢但還沒分開的，會漏掉','中等，掃描要花時間','適合用來了解影響範圍，不適合當成放行的唯一依據'],'有幫助，但不能保證剩下的都安全。'],
+ ['全部報廢，補送正常批',['不需要一顆一顆挑，風險全部排除','高，要承擔 8,000 顆的損失','報廢前先留下樣品做失效分析，並做好標示，避免混入良品'],'本案例選這個。用在汽車上，又沒有可靠的方法挑出好壞。']
+]);
+compare('#o-pick','#o-out',['半夜或趕貨時','換了新人時','還可能怎麼失效'],[
+ ['貼公告、開會提醒',['容易忘記','新人可能沒看過','幾週後，大家就習慣了公告的存在'],'最弱：完全靠人記得。'],
+ ['系統跳出警告',['看得到，但可能直接按掉','看得到，但不一定知道該怎麼做','警告太多時，大家會習慣性按「確定」'],'中等：有提醒，但沒有擋下來。'],
+ ['系統鎖定超時的批號',['沒有處理就不能開工','照著系統的指示做即可','有人用特別權限解鎖。要限制權限，並留下紀錄'],'最強：忘記了也做不下去。本案例選這個。']
+]);
+
+const T=['電性測試','X 光','超音波掃描（SAT）','切片'];
+ask($('#tool'),[
+ ['客戶退回一顆疑似斷線的晶片。先用什麼確認真的有斷路？',T,0,'先確認客戶說的現象存在，再往下找位置。'],
+ ['已確認斷路，想在不破壞的情況下看封膠有沒有脫層。',T,2,'超音波遇到縫隙會強烈反射，脫層的位置會顯示出來。'],
+ ['已經做完不破壞的檢查，想直接看銲線斷在哪裡、斷面長什麼樣子。',T,3,'切片會破壞樣品，所以放在最後，並先決定好要切的位置。']
+]);
+ask($('#doe'),[
+ ['停放 5 小時的 A08 和 A09，可以放行嗎？',['可以，5 小時很接近 4 小時','不可以，沒有數據證明 5 小時是安全的','可以，客戶沒有回報問題'],1,'4 小時沒有發現脫層，6 小時就有了。中間沒有測過，不能假設安全。'],
+ ['有人建議把上限放寬到 6 小時，方便排產。你的看法是？',['不同意，6 小時已經出現脫層','同意，100 顆只有 3 顆','同意，但請大家小心'],0,'數據已經顯示有風險。上限還應該比開始出問題的時間更早，留下安全空間。'],
+ ['4 小時測了 100 顆，0 顆脫層。這代表什麼？',['4 小時絕對不會出問題','這次沒有發現問題，還要持續監控','不必再做抽檢了'],1,'樣品有限，0 顆不等於永遠不會發生。所以每批仍要抽樣，並監控停放時間。']
+]);
+}
+</script>
+<!-- 瀏覽人次統計（GoatCounter，不使用 cookie） -->
+<script data-goatcounter="https://brianyehquality-class.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
