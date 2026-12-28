@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PPAP 教學</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../FMEA/共用/case.css">
+<style>
+:root{--hero:#eda63a;--on:#2a1c08;--deep:#3b270a;--bg:light-dark(#fff,#1c150b);--ink:light-dark(#2e2110,#f8eedd);--soft:light-dark(#fbf0dc,#2f2414);--line:light-dark(#dcc9a6,#59472c)}
+.hero .in{display:block}.hero dl div{grid-template-columns:7.2em minmax(0,1fr)}
+.hero .btn{background:transparent;color:var(--on);border-color:var(--on)}
+.hero .btn[aria-pressed=true]{background:var(--deep);color:#fff}
+.picks{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.files{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.files li{border:2px solid var(--on);border-radius:4px 12px 6px 6px;padding:9px 11px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;line-height:1.35;font-size:16px;font-weight:700}
+.files span{font-size:14px;font-weight:700}
+.files .S{background:#fff}.files .S span{color:#a5152a}
+.files .R{background:transparent;border-style:dashed}
+.files .C{background:#ffe3ad}
+.grp{margin-top:34px}.grp th:first-child{width:4em;white-space:nowrap}.grp th:nth-child(2){width:15em}
+.docs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.doc{background:var(--bg);border:1px solid var(--line);border-radius:4px 14px 6px 6px;padding:14px}
+.doc h3{border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:6px}
+.doc button{display:block;width:100%;text-align:left;background:none;color:inherit;border:0;border-bottom:1px solid var(--line);padding:8px 6px;line-height:1.45}
+.doc button:last-child{border-bottom:0}.doc button:hover{text-decoration:underline}
+.doc button.hit{background:#c41e34;color:#fff;font-weight:700}.doc button.ok{opacity:.65}
+.fb{min-height:3.4em;margin-top:16px}
+.spec{display:flex;flex-wrap:wrap;gap:12px 24px;margin:18px 0}.spec label{font-weight:700}
+.spec input,.spec select,#sheet input{font:inherit;font-size:16px;font-weight:400;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px;min-height:44px}
+.spec input,.spec select{display:block;max-width:100%}
+.verdict{border-top:4px solid var(--ink);padding-top:14px;margin:20px 0}
+.verdict b{display:block;font-size:28px;line-height:1.35}
+.bar{height:10px;border-radius:9px;background:var(--line);margin:10px 0;overflow:hidden;max-width:520px}.bar i{display:block;height:100%;background:#17694f}
+#sheet{min-width:960px}#sheet textarea{min-height:44px;min-width:130px}
+#sheet select{width:auto;min-width:96px;min-height:44px}
+#sheet tbody th{padding:16px 6px;white-space:normal;font-size:16px}#sheet .v{padding-top:16px;white-space:nowrap}
+#sheet .na{opacity:.55}.late{color:var(--red);font-weight:900}
+@media(max-width:1000px){.files{grid-template-columns:repeat(3,minmax(0,1fr))}.docs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.files{gap:8px}.files li{font-size:15px;padding:7px 8px;min-height:88px}.docs{grid-template-columns:minmax(0,1fr)}
+.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td,.stack th,.grp th:nth-child(n){display:block;border:0;padding:2px 0;width:auto}.stack td::before{content:attr(data-l)"：";font-weight:700}}
+@media print{#sheet input{font-size:9px;border:0;padding:2px;min-height:0}#sheet select,#sheet textarea{min-height:0}#sheet tbody th{font-size:9px;padding:3px}#sheet .v{padding-top:3px}.spec,.verdict{margin:6px 0}}
+</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><div class="in"><a href="../index.html">品質管理教學</a><a href="#what">認識 PPAP</a><a href="#items">18 項要素</a><a href="#when">什麼時候送</a><a href="#how">送件步驟</a><a href="#find">找出矛盾</a><a href="#judge">核准判斷</a><a href="#work">送件清單</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+
+<header class="hero"><div class="in">
+  <h1>PPAP：正式供貨前，<br>用證據換到客戶的核准</h1>
+  <p>一家零件廠要供應「機車煞車拉桿」給車廠。18 項資料都要準備，但要送出哪些，看客戶指定的等級。</p>
+  <div class="picks" id="h-pick" role="group" aria-label="選擇送件等級"></div>
+  <dl aria-live="polite"><div><dt>這一級送什麼</dt><dd id="h-what"></dd></div><div><dt>資料怎麼分</dt><dd id="h-sum"></dd></div></dl>
+  <ul class="files" id="files"></ul>
+</div></header>
+
+<main>
+<section id="what"><div class="in">
+  <h2>PPAP 是量產前的「證據包」</h2>
+  <p>PPAP（Production Part Approval Process，生產件核准程序）要證明兩件事：<strong>供應商看懂了客戶的要求，而且用正式的生產條件做得出來</strong>。客戶核准後，才能開始正式出貨。</p>
+  <p>它來自美國汽車業，由 AIAG 出版手冊，常用的是 2006 年的第四版。許多其他製造業也借用這套做法。</p>
+  <div class="three">
+    <div><h3>不是做一件漂亮的樣品</h3>老師傅慢慢磨出一支完美拉桿，不能證明工廠每天都做得到。</div>
+    <div><h3>要用正式條件試產</h3>正式的廠房、模具、設備、材料、人員和速度。一般是連續生產 1 到 8 小時，至少 300 件，客戶另有規定時照客戶的。</div>
+    <div><h3>由客戶決定結果</h3>供應商負責提出證據並簽名保證，核准與否由客戶決定。</div>
+  </div>
+  <p style="margin-top:26px">生活例子：餐廳想供應學校午餐。試吃一份好吃還不夠，學校要看它能不能用平常的廚房和人手，一次做出 300 份，份份都合格。</p>
+  <h3 style="margin-top:34px">PPAP 和其他工具的關係</h3>
+  <p><a href="../APQP/index.html" style="color:inherit">APQP</a> 是整個開發過程，PPAP 是它在第四階段的重要成果。<a href="../FMEA/index.html" style="color:inherit">FMEA</a>、管制計畫、量測系統分析（MSA）和<a href="../SPC/index.html" style="color:inherit">製程能力</a>的結果，都會放進這個證據包。</p>
+</div></section>
+
+<section id="items" class="soft"><div class="in">
+  <h2>18 項要素，其實在回答四個問題</h2>
+  <p>不用死背編號。先記住四個問題，再看每一項是用來回答哪一個。</p>
+  <div id="groups"></div>
+  <p class="note" style="margin-top:22px">不是每個零件都用得到全部 18 項。例如沒有外觀要求的零件，不需要外觀核准報告；不負責設計的供應商，不需要自己提出 DFMEA。不適用的項目要先和客戶確認。散裝材料（如油漆、塑膠粒）另有專用檢查表。</p>
+</div></section>
+
+<section id="when"><div class="in">
+  <h2>什麼時候要送 PPAP？</h2>
+  <p>新零件第一次供貨前要送。之後設計或製程有改變，也要<strong>在改變之前先通知客戶</strong>，由客戶決定要不要重新送件。</p>
+  <div class="two">
+    <div><h3>常見的通知時機</h3>圖面或材料改變、使用新的或修改過的模具、換廠生產、換材料或外包供應商、製程或檢驗方法改變、模具停用滿 12 個月後重新生產。</div>
+    <div><h3>判斷的想法</h3>問自己：「之前核准的證據，還能代表現在做出來的東西嗎？」不能，或不確定，就先問客戶。</div>
+  </div>
+  <h3 style="margin:36px 0 14px">練習：煞車拉桿工廠遇到這些事，該怎麼做？</h3>
+  <div id="trig"></div>
+  <p class="note">各客戶的規定不同，有些比手冊更嚴格。工作時以客戶特殊要求（CSR）為準。</p>
+</div></section>
+
+<section id="how" class="soft"><div class="in">
+  <h2>七個步驟完成送件</h2>
+  <ol class="steps">
+    <li><h3>確認要求</h3><p>問清楚圖面版次、送件等級、客戶特殊要求和期限。客戶沒有指定時，預設用等級 3。</p></li>
+    <li><h3>把規劃文件接起來</h3><p>流程圖、PFMEA、管制計畫的步驟編號和特性要一致。</p></li>
+    <li><h3>確認量測可靠</h3><p>用 MSA 檢查量具和量測方法。量測不可信，後面的數據都不能用。</p></li>
+    <li><h3>用正式條件試產</h3><p>從這一批抽取樣品和數據，保留生產紀錄。</p></li>
+    <li><h3>收集證據</h3><p>量測全部尺寸，完成材料與性能試驗，計算初始製程能力。</p></li>
+    <li><h3>核對並簽署 PSW</h3><p>逐份比對版次和結果，最後才簽零件提交保證書（PSW）。簽名代表公司為內容負責。</p></li>
+    <li><h3>送件、等核准、保存</h3><p>得到客戶核准才正式出貨。資料一般保存到零件停產後，再加一個日曆年。</p></li>
+  </ol>
+  <h3 style="margin-top:34px">初始製程能力怎麼看</h3>
+  <p>這是第四版的一般判準，客戶可以另訂標準。製程要先穩定，這個數字才有意義。</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>能力指數</th><th>代表什麼</th><th>下一步</th></tr></thead><tbody>
+    <tr><th scope="row">大於 1.67</th><td>符合允收標準</td><td>依管制計畫生產</td></tr>
+    <tr><th scope="row">1.33 到 1.67</th><td>可能可以接受</td><td>聯絡客戶，一起審查結果</td></tr>
+    <tr><th scope="row">小於 1.33</th><td>目前不符合允收標準</td><td>聯絡客戶，提出矯正計畫。改善前通常要全數檢驗</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<section id="find"><div class="in">
+  <h2>你來當審查員：找出 4 個矛盾</h2>
+  <p>PPAP 被退件，常常不是少了文件，而是<strong>文件彼此對不起來</strong>。以圖面為準，點出有問題的那一行。車廠要求樞軸孔徑的 Ppk 必須大於 1.67。</p>
+  <p id="f-no" style="font-weight:900;font-size:19px" aria-live="polite"></p>
+  <div class="docs" id="docs"></div>
+  <p class="fb" id="f-fb" aria-live="polite"></p>
+  <div class="row"><button class="btn" id="f-hint">給我提示</button><button class="btn" id="f-reset">重新開始</button></div>
+</div></section>
+
+<section id="judge" class="soft"><div class="in">
+  <h2>三種結果：核准、暫時核准、退件</h2>
+  <div class="three">
+    <div><h3>核准（Approved）</h3>符合全部要求，可以依客戶訂單正式出貨。</div>
+    <div><h3>暫時核准（Interim Approval）</h3>還沒完全符合，但客戶同意在限定的時間或數量內出貨。要有原因、矯正計畫，之後再重新送件。</div>
+    <div><h3>退件（Rejected）</h3>不符合要求。修正後重新送件，得到核准前不能正式出貨。</div>
+  </div>
+  <h3 style="margin:36px 0 14px">練習：如果你是車廠，會怎麼決定？</h3>
+  <div id="cases"></div>
+</div></section>
+
+<section id="work"><div class="in">
+  <h2>動手做：PPAP 送件清單</h2>
+  <div class="intro"><p>這是煞車拉桿的示範（虛構資料），日期會以今天為基準。換一個送件等級，看看「送出」和「留存」怎麼改變。也可以換成空白表，準備自己的案子。內容存在這台電腦的瀏覽器裡。</p></div>
+  <div class="spec"><label>零件名稱<input type="text" id="w-part"></label><label>圖面版次<input type="text" id="w-rev" style="width:110px"></label><label>送件等級<select id="w-lv"></select></label></div>
+  <div class="verdict" id="sum" aria-live="polite"></div>
+  <div class="row"><button class="btn" id="b-undo">復原</button><button class="btn" id="b-blank">換成空白表</button><button class="btn" id="b-demo">載入示範</button><button class="btn" id="b-csv">下載 CSV</button><button class="btn" id="b-print">列印</button></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="PPAP 送件清單，可左右捲動"><table id="sheet"><thead></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:14px">「留存」不是「不用做」。資料一樣要完成並放在廠內，客戶要求時隨時能提供。等級 4 請依客戶指定，逐項選擇送出或留存。</p>
+</div></section>
+
+<section id="trap" class="soft"><div class="in">
+  <h2>PPAP 常見的錯誤</h2>
+  <ul class="gap">
+    <li><h3>以為等級 1 只要做一張 PSW</h3>等級決定的是「送出多少」，不是「準備多少」。適用的資料都要完成。</li>
+    <li><h3>用樣品模或實驗室做的零件送件</h3>這些零件不能代表量產，證據就失去意義。</li>
+    <li><h3>尺寸報告只量幾個重點</h3>圖面上的每個尺寸和註記都要有結果。通常會在圖面標上編號，逐項對照。</li>
+    <li><h3>版次混用</h3>圖面已經改到新版，報告還是舊版。送件前要逐份核對。</li>
+    <li><h3>發現不合格，卻在 PSW 勾選符合</h3>應該先和客戶討論。隱瞞結果會失去信任，也可能造成安全問題。</li>
+    <li><h3>核准後自己改製程</h3>換材料、換廠、換模具之前，都要先通知客戶。</li>
+  </ul>
+</div></section>
+
+<section id="quiz"><div class="in" style="max-width:900px"><h2>測驗：八題確認學會了</h2><div id="qs"></div><p id="q-score" aria-live="polite" style="font-weight:900;font-size:22px"></p><button class="btn" id="q-reset">重新作答</button></div></section>
+</main>
+
+<footer><div class="in"><p><a href="../index.html">回到品質管理教學</a></p>
+<p>案例與數字皆為教學用虛構資料。送出與留存的分法為手冊的一般預設。正式送件請以 AIAG 手冊與客戶要求為準。</p>
+<p>延伸閱讀：<a href="https://aiag.org/quality/quality-core-tools/ppap">AIAG：PPAP</a>；<a href="https://en.wikipedia.org/wiki/Production_part_approval_process">維基百科 PPAP 條目</a>；<a href="https://www.prestolite.com/wp-content/uploads/2024/01/Prestolite-Supplier-PPAP-Handbook-Rev-D.pdf">Prestolite 供應商 PPAP 手冊（客戶特殊要求的實例）</a>。相關單元：<a href="../APQP/index.html">APQP</a>、<a href="../FMEA/index.html">FMEA</a>、<a href="../SPC/index.html">SPC</a>。</p></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* ── 18 項要素：[名稱, 英文, 等級1–5 的預設（S 送出、R 留存、C 客戶指定）, 白話, 拉桿例子] ── */
+const E=[
+ ['設計紀錄','Design Records','RSSCR','客戶的圖面與規格','拉桿圖面 C 版'],
+ ['工程變更文件','Engineering Change Documents','RSSCR','圖面還沒更新，但已核准的變更','孔徑公差的變更通知'],
+ ['客戶工程核准','Customer Engineering Approval','RRSCR','客戶要求時，工程單位的核准紀錄','車廠完成裝車測試的核准'],
+ ['設計 FMEA','Design FMEA','RRSCR','設計哪裡可能失效','拉桿太細，用力時會彎'],
+ ['製程流程圖','Process Flow Diagram','RRSCR','從進料到出貨的每一步','鍛造、熱處理、鑽孔、陽極處理、包裝'],
+ ['製程 FMEA','Process FMEA','RRSCR','每一步可能怎麼做錯','孔鑽太大，拉桿會鬆動'],
+ ['管制計畫','Control Plan','RRSCR','現場量什麼、多久量一次、異常怎麼辦','每小時抽 5 件量孔徑'],
+ ['量測系統分析（MSA）','Measurement System Analysis','RRSCR','量出來的數字能不能相信','三個人量同一孔，結果要接近'],
+ ['尺寸結果','Dimensional Results','RSSCR','圖面每個尺寸的實測結果','孔徑、長度、厚度逐項對照'],
+ ['材料與性能試驗結果','Material / Performance Test Results','RSSCR','材料成分和功能是否合格','鋁合金成分、拉桿強度'],
+ ['初始製程研究','Initial Process Studies','RRSCR','重要特性穩不穩、能力夠不夠','孔徑的管制圖與 Ppk'],
+ ['合格實驗室文件','Qualified Laboratory Documentation','RSSCR','做試驗的實驗室有沒有資格','實驗室的認證範圍'],
+ ['外觀核准報告（AAR）','Appearance Approval Report','SSSCR','顏色、光澤、表面是否符合','黑色陽極處理的色差'],
+ ['樣品零件','Sample Production Parts','RSSCR','從正式試產取出的實物','依車廠指定數量送樣'],
+ ['標準樣品','Master Sample','RRRCR','留作日後比對的核准樣品','標示核准日期後保存'],
+ ['檢驗輔具','Checking Aids','RRRCR','這個零件專用的檢具','檢查彎曲角度的專用檢具'],
+ ['客戶特殊要求符合紀錄','Customer-Specific Requirements','RRSCR','這個客戶額外規定的事','車廠指定的包裝與標籤'],
+ ['零件提交保證書（PSW）','Part Submission Warrant','SSSSR','總結結果，由供應商簽名保證','每個零件編號通常一張']
+];
+const TXT={S:'送出',R:'廠內留存',C:'客戶指定'};
+const SHORT=['設計紀錄','工程變更','客戶工程核准','設計 FMEA','製程流程圖','製程 FMEA','管制計畫','量測系統分析','尺寸結果','材料與性能','初始製程研究','實驗室資格','外觀核准','樣品零件','標準樣品','檢驗輔具','客戶特殊要求','保證書 PSW'];
+
+/* ── 首屏：五個等級 ── */
+const LV=[
+ '只送 PSW。有外觀要求的零件，再加外觀核准報告。',
+ '送 PSW、樣品，以及一部分佐證資料。',
+ '送 PSW、樣品，以及完整佐證資料。客戶沒有指定時，預設用這一級。',
+ '送 PSW，其他資料由客戶指定。',
+ 'PSW、樣品和完整資料都放在供應商的生產地點，由客戶到現場審查。'
+];
+$('#h-pick').innerHTML=LV.map((_,i)=>`<button class="btn" data-i="${i}">等級 ${i+1}</button>`).join('');
+const hero=i=>{const k=E.map(e=>e[2][i]),n=c=>k.filter(x=>x===c).length;
+ $('#h-what').textContent=LV[i];$('#h-sum').textContent=['S','C','R'].filter(n).map(c=>`${TXT[c]} ${n(c)} 項`).join('，')+'。留存的資料也要完成。';
+ $('#files').innerHTML=E.map((_,j)=>`<li class="${k[j]}">${j+1} ${SHORT[j]}<span>${TXT[k[j]]}</span></li>`).join('');
+ $$('#h-pick button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))};
+$('#h-pick').onclick=e=>{const b=e.target.closest('button');if(b)hero(+b.dataset.i)};
+hero(2);
+
+/* ── 四個問題 ── */
+$('#groups').innerHTML=[
+ ['客戶到底要什麼？',[1,2,3,17]],['我們打算怎麼穩定做出來？',[4,5,6,7]],['有什麼數據證明做得到？',[8,9,10,11,12]],['實物在哪裡？誰負責？',[13,14,15,16,18]]
+].map(([q,a])=>`<div class="grp"><h3>${q}</h3><div class="scroll"><table class="stack"><thead><tr><th>編號</th><th>要素</th><th>白話說明</th><th>煞車拉桿的例子</th></tr></thead><tbody>${a.map(n=>{const e=E[n-1];return `<tr><td>${n}</td><th scope="row">${e[0]}<br><span lang="en" style="font-weight:400;font-size:15px">${e[1]}</span></th><td>${e[3]}</td><td>${e[4]}</td></tr>`}).join('')}</tbody></table></div></div>`).join('');
+$$('.stack').forEach(t=>t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.l=t.rows[0].cells[i].textContent)));
+
+/* ── 選擇題共用 ── */
+const ask=(box,Q,done)=>{const a={};box.innerHTML=Q.map((q,i)=>`<fieldset><legend>${i+1}. ${q[0]}</legend><div>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-a="${j}">${o}</button>`).join('')}</div><p class="why" aria-live="polite"></p></fieldset>`).join('');
+ box.onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=+b.dataset.q,k=+b.dataset.a,f=b.closest('fieldset');a[q]=k;f.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===Q[q][2]){x.classList.add('ok');x.textContent='✓ '+x.textContent}else if(j===k){x.classList.add('no');x.textContent='✗ '+x.textContent}});f.querySelector('.why').textContent=(k===Q[q][2]?'判斷正確。':'再想想。')+Q[q][3];done&&done(a)}};
+
+const T=['改變前先通知客戶','通常內部處理並記錄即可'];
+ask($('#trig'),[
+ ['採購找到更便宜的鋁材供應商，材料規格相同。',T,0,'規格相同，來源還是變了。材料穩定度可能不同，要先通知客戶。'],
+ ['鑽頭磨鈍了，換上一支同型號的新鑽頭。',T,1,'鑽頭是正常消耗的刀具，依管制計畫更換並確認首件即可。'],
+ ['訂單變多，想把鑽孔移到公司的另一個廠區。',T,0,'換了生產地點，設備、環境和人員都不同，原本的證據不能直接沿用。'],
+ ['鍛造模具收在倉庫 14 個月，現在要重新生產。',T,0,'停用滿 12 個月，模具狀況可能改變，要先通知客戶。'],
+ ['陽極處理想從批次槽改成連續線，成品外觀看起來一樣。',T,0,'製程方法改變，膜厚和附著力都可能不同。看起來一樣不算證據。']
+]);
+
+const J=['核准','暫時核准','退件'];
+ask($('#cases'),[
+ ['資料齊全、版次一致，尺寸和試驗全部合格，孔徑 Ppk 為 1.85。',J,0,'證據完整，也達到要求，可以核准。'],
+ ['功能和安全項目都合格，但包裝標籤機還沒到貨，先用人工貼標。供應商提出兩週內完成的計畫，並請求先出 2,000 件。',J,1,'缺口不影響安全，也有原因、期限和數量限制。客戶同意後，可以暫時核准。'],
+ ['強度試驗有 1 支拉桿斷裂。供應商說「只是剛好」，沒有調查原因。',J,2,'煞車零件攸關安全，原因不明就不能出貨。要查明原因、改善後重新送件。'],
+ ['尺寸全部合格，但樣品是用試作模具做的，正式模具下個月才完成。',J,2,'數據無法代表正式量產。要等正式模具完成試產後，再重新送件。']
+]);
+
+/* ── 找出矛盾：[文字, 矛盾編號（0 表示沒問題）, 解說] ── */
+const D=[
+ ['圖面',[['版次：C',0,'這是目前的有效版次，其他文件要跟它一致。'],['材料：鋁合金 6061-T6',0,'這是圖面指定的材料。'],['特殊特性：樞軸孔徑 8.00–8.05 mm',0,'這是重要特性，後面的文件都要管到它。']]],
+ ['製程流程圖',[['10 鍛造、20 熱處理',0,'步驟和 PFMEA 一致。'],['30 鑽孔',0,'步驟正確。看看其他文件有沒有接著管這一步。'],['40 陽極處理、50 包裝',0,'步驟和其他文件一致。']]],
+ ['製程 FMEA',[['步驟：10、20、30、40、50',0,'每個流程步驟都有分析。'],['30 鑽孔：孔徑過大，拉桿鬆動，嚴重度 8',0,'風險有找出來。接著要看現場有沒有管制。']]],
+ ['管制計畫',[['步驟：10、20、40、50',1,'少了步驟 30 鑽孔。這正是孔徑這個特殊特性的產生點，現場卻沒有管制。'],['40 陽極處理：每批抽 5 件量膜厚',0,'有寫明量什麼、量多少，沒有問題。']]],
+ ['尺寸結果',[['依據圖面版次：B',2,'圖面已經是 C 版，這份報告卻依 B 版量測。要確認差異，並依 C 版重新完成。'],['樞軸孔徑：8.02 mm，合格',0,'數值落在 8.00 到 8.05 之間。']]],
+ ['材料試驗報告',[['實測材料：鋁合金 6063-T5',3,'圖面指定 6061-T6，實際卻是 6063-T5。這不是打錯字就能帶過，要確認是否用錯材料。'],['試驗日期：試產後第 2 天',0,'日期合理，沒有問題。']]],
+ ['初始製程研究',[['數據來源：連續試產 320 件',0,'超過一般要求的 300 件。'],['樞軸孔徑 Ppk：1.41',4,'車廠要求大於 1.67，實際只有 1.41，但 PSW 卻聲明全部符合。要據實說明，並和客戶討論矯正計畫。']]],
+ ['PSW 保證書',[['圖面版次：C',0,'和有效圖面一致。'],['送件等級：3',0,'等級由客戶指定，這裡沒有矛盾。'],['聲明：全部結果符合要求',4,'製程能力只有 1.41，低於車廠要求的 1.67，不能聲明全部符合。要據實說明，並和客戶討論矯正計畫。']]]
+];
+const HINT=['比對流程圖和管制計畫的步驟編號，看看少了哪一步。','比對圖面和尺寸結果的版次。','比對圖面指定的材料和實際試驗的材料。','比對製程能力的數字和 PSW 的聲明。'];
+let hit;
+const fno=()=>$('#f-no').textContent=`已找到 ${hit.size} / 4 個`;
+const freset=()=>{hit=new Set();$('#docs').innerHTML=D.map((d,i)=>`<div class="doc"><h3>${d[0]}</h3>${d[1].map((l,j)=>`<button data-i="${i}" data-j="${j}">${l[0]}</button>`).join('')}</div>`).join('');$('#f-fb').textContent='點任何一行，看它有沒有問題。';$('#f-hint').disabled=false;fno()};
+$('#docs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=D[b.dataset.i][1][b.dataset.j],k=l[1];
+ if(k){const fresh=!hit.has(k);hit.add(k);$$('#docs button').forEach(x=>{if(D[x.dataset.i][1][x.dataset.j][1]===k&&!x.classList.contains('hit')){x.classList.add('hit');x.prepend('✗ ')}});
+  $('#f-fb').textContent=(fresh?'找到了！':'')+l[2]+(hit.size===4?' 四個矛盾都找到了。這份送件應該先退回修正。':'');$('#f-hint').disabled=hit.size===4}
+ else{b.classList.add('ok');$('#f-fb').textContent='這一行沒有問題。'+l[2]}fno()};
+$('#f-hint').onclick=()=>{const k=[1,2,3,4].find(x=>!hit.has(x));if(k)$('#f-fb').textContent='提示：'+HINT[k-1]};
+$('#f-reset').onclick=freset;
+freset();
+
+/* ── 送件清單 ── */
+const KEY='qm-ppap-v1', ST=['未開始','進行中','完成','不適用'];
+const iso=n=>{const d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const row=(st=0,who='',due='',note='')=>({st,who,due,note,c:'S'});
+const demo=()=>({part:'機車煞車拉桿',rev:'C',lv:3,rows:[
+ row(2,'業務',iso(-40),'C 版已確認'),row(3,'','','沒有未併入圖面的變更'),row(1,'專案',iso(6),'等車廠裝車測試結果'),
+ row(3,'','','由車廠負責設計'),row(2,'製造工程',iso(-30)),row(2,'製造工程',iso(-24)),row(1,'品保',iso(-2),'補上鑽孔步驟'),
+ row(2,'品保',iso(-15)),row(1,'品保',iso(4),'依 C 版重新量測'),row(2,'實驗室',iso(-5)),row(1,'品保',iso(5),'孔徑能力改善中'),row(2,'實驗室',iso(-20)),
+ row(1,'品保',iso(3),'黑色陽極處理'),row(2,'製造',iso(-8)),row(0,'品保',iso(8)),row(2,'品保',iso(-18),'彎曲角度檢具'),row(0,'業務',iso(7),'包裝標籤'),row(0,'品保主管',iso(10),'其他項目完成後才簽')]});
+const blank=()=>({part:'',rev:'',lv:3,rows:E.map(()=>row())});
+const okState=s=>s&&[1,2,3,4,5].includes(s.lv)&&Array.isArray(s.rows)&&s.rows.length===18&&s.rows.every(r=>r&&ST[r.st]);
+let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(!okState(st))st=demo();
+let undo=[],editing=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const snap=()=>{undo.push(JSON.stringify(st));if(undo.length>30)undo.shift()};
+const need=i=>{const k=E[i][2][st.lv-1];return k==='C'?st.rows[i].c:k};
+const late=r=>r.st<2&&r.due&&r.due<iso(0);
+const verdict=()=>{const use=st.rows.map((r,i)=>({r,i})).filter(o=>o.r.st!==3),done=use.filter(o=>o.r.st===2),open=use.filter(o=>o.r.st!==2),psw=st.rows[17],od=open.filter(o=>late(o.r)).length;
+ const other=open.filter(o=>o.i!==17).length;
+ let h,t;
+ if(psw.st===3)[h,t]=['PSW 不能設為不適用','每次送件都需要零件提交保證書。'];
+ else if(psw.st===2&&other)[h,t]=['PSW 簽得太早了',`還有 ${other} 項沒完成。PSW 要等其他證據齊全、核對過後才簽。`];
+ else if(!open.length)[h,t]=[st.lv===5?'可以請客戶到廠審查':'可以送件','送出前再核對一次版次、結果和簽名。'];
+ else if(!other)[h,t]=['只差簽署 PSW','其他資料都完成了。核對內容一致後，再由授權人員簽名。'];
+ else [h,t]=['還不能送件',`還有 ${open.length} 項沒完成${od?`，其中 ${od} 項逾期`:''}。`];
+ const s=use.filter(o=>need(o.i)==='S').length;
+ return {h,t,done:done.length,n:use.length,s,k:use.length-s}};
+const totals=()=>{const v=verdict();$('#sum').innerHTML=`<b>${v.h}</b>${v.t}<div class="bar"><i style="width:${v.n?v.done/v.n*100:0}%"></i></div>完成 ${v.done} / ${v.n} 項適用資料。送出 ${v.s} 項，留存 ${v.k} 項。`;
+ st.rows.forEach((r,i)=>{$('#r-'+i).className=r.st===3?'na':'';const g=$('#g-'+i);if(g)g.innerHTML=r.st===3?'–':need(i)==='S'?'<strong>送出</strong>':'留存';const l=$('#l-'+i);l.textContent=late(r)?'逾期':''});$('#b-undo').disabled=!undo.length};
+const H=['編號','要素','送出或留存','狀態','負責人','期限','備註'];
+$('#sheet thead').innerHTML=`<tr>${H.map(h=>`<th scope="col">${h}</th>`).join('')}</tr>`;
+$('#w-lv').innerHTML=[1,2,3,4,5].map(n=>`<option value="${n}">等級 ${n}${n===3?'（預設）':''}</option>`).join('');
+const txt=(r,i,k,l)=>`<td><textarea id="c-${i}-${k}" data-i="${i}" data-k="${k}" aria-label="${E[i][0]}的${l}">${esc(r[k]??'')}</textarea></td>`;
+const draw=()=>{$('#w-part').value=st.part;$('#w-rev').value=st.rev;$('#w-lv').value=st.lv;
+ $('#sheet tbody').innerHTML=st.rows.map((r,i)=>`<tr id="r-${i}"><td class="v">${i+1}</td><th scope="row">${E[i][0]}</th>${E[i][2][st.lv-1]==='C'?`<td><select id="c-${i}-c" data-i="${i}" data-k="c" aria-label="${E[i][0]}送出或留存"><option value="S"${r.c==='S'?' selected':''}>送出</option><option value="R"${r.c==='R'?' selected':''}>留存</option></select></td>`:`<td class="v" id="g-${i}"></td>`}<td><select id="c-${i}-st" data-i="${i}" data-k="st" aria-label="${E[i][0]}的狀態">${ST.map((t,n)=>`<option value="${n}"${r.st===n?' selected':''}>${t}</option>`).join('')}</select></td>${txt(r,i,'who','負責人')}<td><input type="date" id="c-${i}-due" data-i="${i}" data-k="due" value="${esc(r.due??'')}" aria-label="${E[i][0]}的期限"> <span class="late" id="l-${i}"></span></td>${txt(r,i,'note','備註')}</tr>`).join('');totals()};
+const change=f=>{snap();f();editing=null;save();draw()};
+const edit=t=>{if(editing!==t.id){snap();editing=t.id}};
+$('#work').addEventListener('focusin',()=>editing=null);
+$('#sheet').addEventListener('input',e=>{const {i,k}=e.target.dataset;if(!k)return;edit(e.target);st.rows[i][k]=k==='st'?+e.target.value:e.target.value;save();totals()});
+['part','rev'].forEach(k=>$('#w-'+k).addEventListener('input',e=>{edit(e.target);st[k]=e.target.value;save();totals()}));
+$('#w-lv').onchange=e=>{const v=+e.target.value;change(()=>st.lv=v)};
+$('#b-undo').onclick=()=>{if(undo.length){st=JSON.parse(undo.pop());editing=null;save();draw()}};
+$('#b-blank').onclick=()=>change(()=>st=blank());
+$('#b-demo').onclick=()=>change(()=>st=demo());
+$('#b-print').onclick=()=>print();
+$('#b-csv').onclick=()=>{const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const out=[['零件名稱',st.part],['圖面版次',st.rev],['送件等級',st.lv],['結果',verdict().h],[],H,...st.rows.map((r,i)=>[i+1,E[i][0],r.st===3?'–':need(i)==='S'?'送出':'留存',ST[r.st],r.who,r.due,r.note])].map(l=>l.map(q).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+out],{type:'text/csv'}));a.download='PPAP送件清單.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+draw();
+
+/* ── 測驗 ── */
+const Q=[
+ ['PPAP 最主要要證明什麼？',['供應商能用正式生產條件，持續做出符合要求的零件','供應商的價格最便宜','樣品做得很漂亮'],0,'重點是正式量產的能力，不是單一樣品。'],
+ ['客戶沒有指定送件等級時，預設用哪一級？',['等級 1','等級 3','等級 5'],1,'等級 3 要送 PSW、樣品和完整佐證資料。'],
+ ['客戶要求等級 1，管制計畫該怎麼處理？',['不用做','等客戶問了再補','做好並留存在廠內'],2,'等級只決定送出多少。適用的資料都要完成並留存。'],
+ ['一般情況下，試產至少要連續生產幾件？',['30 件','100 件','300 件'],2,'一般是 1 到 8 小時、至少 300 件，客戶可以另外規定。'],
+ ['哪一份文件由供應商簽名，總結並保證整份送件的內容？',['PSW','PFMEA','MSA'],0,'PSW 是零件提交保證書，要在其他證據核對完成後才簽。'],
+ ['孔徑的能力指數是 1.45，依手冊一般判準該怎麼做？',['直接出貨','聯絡客戶，一起審查結果','改寫成 1.67'],1,'1.33 到 1.67 之間可能可以接受，但要由客戶審查。'],
+ ['「暫時核准」代表什麼？',['永久核准','在限定時間或數量內可以出貨，同時要完成矯正','不能出貨'],1,'它有期限或數量限制，之後要重新送件取得正式核准。'],
+ ['已核准的零件想換材料供應商，第一步是什麼？',['改變之前先通知客戶','先換，有問題再說','只要價格更低就可以換'],0,'原本的證據可能不再適用，由客戶決定是否重新送件。']
+];
+const score=a=>{const n=Object.keys(a).length,k=Object.entries(a).filter(([q,x])=>Q[q][2]===x).length;$('#q-score').textContent=n<Q.length?`已作答 ${n} / ${Q.length} 題`:`答對 ${k} / ${Q.length} 題。${k===Q.length?'全部正確！':'看看解說，再試一次。'}`};
+const quiz=()=>{ask($('#qs'),Q,score);score({})};
+$('#q-reset').onclick=()=>{quiz();$('#quiz').scrollIntoView()};
+quiz();
+}
+</script>
+<!-- 瀏覽人次統計（GoatCounter，不使用 cookie） -->
+<script data-goatcounter="https://brianyehquality-class.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
