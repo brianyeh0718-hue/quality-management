@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FMEA 珍珠奶茶案例</title>
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d130e);--ink:light-dark(#2b1a12,#fbeedd);--soft:light-dark(#fff1cc,#35231a);--line:light-dark(#d9c4ad,#5b4335);--red:light-dark(#c41e34,#ff8290)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding-inline:max(5vw,16px)}
+section{padding-block:clamp(40px,5vw,76px)}
+h1,h2{text-wrap:balance}h1{font-size:clamp(28px,3.7vw,46px);font-weight:900;line-height:1.12;margin:0 0 16px}
+h2{font-size:clamp(27px,3.6vw,38px);font-weight:900;line-height:1.2;margin:0 0 12px}
+h3{font-size:20px;font-weight:900;margin:0 0 4px;line-height:1.4}
+p{margin:0 0 14px;max-width:44em}
+nav{position:sticky;top:0;z-index:5;background:#2b1a12;color:#fff}
+nav .in{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:inherit;text-decoration:none;padding:11px 12px;font-size:15px}
+nav a:first-child{font-weight:900;padding-left:0}
+nav a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button,select{font:inherit;font-size:16px;min-height:44px;cursor:pointer}
+.btn{background:var(--bg);color:var(--ink);border:2px solid var(--ink);border-radius:99px;padding:6px 18px;font-weight:700}
+.btn.main{background:#c41e34;border-color:#c41e34;color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+/* 首屏 */
+.hero{background:#ffc83d;color:#2b1a12;padding-block:clamp(24px,3.5vw,48px)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center}
+.cup{position:relative;max-width:470px;width:100%;margin:auto}
+.cup svg{display:block;width:100%;height:auto}
+.cup button{position:absolute;transform:translate(-50%,-50%);background:#fff;color:#2b1a12;border:2px solid #2b1a12;border-radius:99px;padding:4px 14px;font-weight:700;white-space:nowrap}
+.cup button[aria-pressed=true]{background:#c41e34;border-color:#c41e34;color:#fff}
+.hero :focus-visible{outline-color:#2b1a12}
+dl{margin:18px 0 0;border-top:2px solid #2b1a12}
+dl div{display:grid;grid-template-columns:6.5em minmax(0,1fr);padding:10px 0;border-bottom:1px solid #2b1a1255}
+dt{font-weight:900}dd{margin:0}
+/* 內容 */
+.soft{background:var(--soft)}
+.three,.two{display:grid;gap:28px clamp(20px,3vw,44px);grid-template-columns:repeat(3,minmax(0,1fr));margin-top:26px}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.three>div,.two>div{border-top:4px solid var(--ink);padding-top:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+thead th{border-bottom:2px solid var(--ink)}
+ol.steps{list-style:none;margin:26px 0 0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:64px minmax(0,13em) minmax(0,1fr);gap:4px 18px;padding:14px 0;border-top:1px solid var(--line);align-items:baseline}
+ol.steps li::before{content:counter(s);font-size:38px;font-weight:900;line-height:1;color:var(--red)}
+/* 評分 */
+.calc{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-top:24px}
+.calc label{display:flex;justify-content:space-between;font-weight:900;font-size:19px}
+.calc output{font-size:28px;line-height:1}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:#c41e34}
+.desc{font-size:16px;margin:0 0 20px}
+.res{background:#2b1a12;color:#fff;padding:26px;border-radius:14px;align-self:start}
+.res .big{font-size:64px;font-weight:900;line-height:1.1}
+.res p{margin:4px 0 14px}
+.ap{display:inline-block;min-width:34px;text-align:center;font-weight:900;border-radius:6px;padding:2px 9px;color:#fff}
+.ap.H{background:#c41e34}.ap.M{background:#ffc83d;color:#2b1a12}.ap.L{background:#17694f}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+details{margin-top:18px;border-top:1px solid var(--line)}
+summary{font-weight:700;padding:12px 0;cursor:pointer}
+/* 分析表 */
+#sheet{min-width:1620px;font-size:15px}
+#sheet th{font-size:14px;white-space:nowrap}
+#sheet td{padding:6px}
+#sheet textarea,#sheet select{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px}
+#sheet textarea{min-width:138px;min-height:104px;resize:vertical;field-sizing:content;display:block;line-height:1.5}
+#sheet select{width:62px;padding:4px}
+#sheet .n{font-weight:900;font-size:19px;padding-top:13px}
+#sheet .after{background:var(--soft)}
+.note{font-size:15px}
+.gap{list-style:none;padding:0;margin:0}.gap li{padding:14px 0;border-top:1px solid var(--line)}
+/* 測驗 */
+fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 26px;padding:14px 0 0}
+legend{font-weight:900;font-size:19px;padding:0;float:left;width:100%;margin-bottom:8px}
+legend+*{clear:both}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 14px;margin-top:8px}
+.opt:not(:disabled):hover{border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.opt.ok{background:#17694f;color:#fff}.opt.no{background:#c41e34;color:#fff}
+.why{margin:12px 0 0}
+footer{background:#2b1a12;color:#fbeedd;padding-block:34px;font-size:15px}
+footer a{color:#ffc83d}
+@media(max-width:820px){.hero .in,.calc,.three,.two{grid-template-columns:minmax(0,1fr)}.cup{max-width:380px}ol.steps li{grid-template-columns:48px minmax(0,1fr)}ol.steps li p{grid-column:2}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{@page{size:A4 landscape;margin:8mm}nav,.hero,footer,section:not(#work),#work .row,#work .intro,#sheet .x{display:none!important}#sheet{min-width:0;font-size:9px}#sheet th{font-size:9px;white-space:normal}#sheet textarea,#sheet select{min-width:0;width:100%;font-size:9px;padding:2px;border:0;appearance:none}#sheet td{padding:3px;border:1px solid #999}#sheet .n{font-size:10px;padding-top:4px}.scroll{overflow:visible}section{padding:0}}
+</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><div class="in"><a href="../../index.html">品質管理教學</a><a href="#what">認識 FMEA</a><a href="#steps">七步驟</a><a href="#score">評分練習</a><a href="#work">分析表</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+
+<header class="hero"><div class="in">
+  <div>
+    <h1>FMEA：在出錯之前，<br>先把錯找出來</h1>
+    <p>一杯珍珠奶茶有哪些地方會出錯？點杯子上的標籤，看每個錯誤的來龍去脈。</p>
+    <dl aria-live="polite"><div><dt>失效模式</dt><dd id="h-mode"></dd></div><div><dt>失效影響</dt><dd id="h-eff"></dd></div><div><dt>失效原因</dt><dd id="h-cause"></dd></div><div><dt>改善措施</dt><dd id="h-act"></dd></div></dl>
+  </div>
+  <div class="cup">
+    <svg viewBox="0 0 470 560" role="img" aria-label="一杯珍珠奶茶，標出五個可能出錯的位置">
+      <defs><linearGradient id="tea" x1="0" x2="1"><stop offset="0" stop-color="#e7b382"/><stop offset="1" stop-color="#b56f3d"/></linearGradient>
+      <clipPath id="body"><path d="M115 130H355L322 528Q320 540 306 540H164Q150 540 148 528z"/></clipPath></defs>
+      <ellipse cx="262" cy="540" rx="170" ry="14" fill="#d99a12"/>
+      <path d="M262 128L292 6l26 6-28 116z" fill="#c41e34"/><path d="M262 128L292 6l9 2-29 120z" fill="#e8586a"/>
+      <g clip-path="url(#body)">
+        <rect x="100" y="120" width="270" height="430" fill="#fff6e6"/>
+        <path d="M100 190Q170 172 235 190T370 186V550H100z" fill="url(#tea)"/>
+        <path d="M100 190Q170 172 235 190T370 186V236Q320 262 285 232T200 250T100 238z" fill="#fbe6cb"/>
+        <g id="pearls" fill="#2b1a12"></g>
+        <path d="M300 120H370V550H270z" fill="#6b3513" opacity=".16"/>
+        <path d="M134 150h20l24 360h-16z" fill="#fff" opacity=".42"/>
+      </g>
+      <rect x="186" y="284" width="118" height="92" rx="5" fill="#fff"/><g fill="#2b1a12"><rect x="198" y="298" width="68" height="11"/><rect x="198" y="320" width="92" height="6"/><rect x="198" y="334" width="78" height="6"/><rect x="198" y="352" width="92" height="12"/></g>
+      <rect x="102" y="112" width="266" height="24" rx="12" fill="#fff"/><rect x="102" y="126" width="266" height="10" rx="5" fill="#e9d3b4"/>
+    </svg>
+  </div>
+</div></header>
+
+<main>
+<section id="what"><div class="in">
+  <h2>FMEA 是「事前」的品質工具</h2>
+  <p>FMEA（Failure Mode and Effects Analysis，失效模式與影響分析）是一群人坐下來，有系統地問：<strong>哪裡可能出錯？出錯會怎樣？為什麼會錯？該先改哪一個？</strong></p>
+  <p>它最早見於 1949 年美國軍方程序文件 MIL-P-1629，之後用在航太與汽車業。2019 年美國 AIAG 與德國 VDA 合併兩套做法，出版共同手冊，也就是現在常說的「新版 FMEA」。</p>
+  <div class="three">
+    <div><h3>失效原因（Cause）</h3>為什麼會發生。要寫到能動手改的程度，例如「封口機溫度過低」，不要只寫「人員疏忽」。</div>
+    <div><h3>失效模式（Mode）</h3>在這個步驟，東西「錯成什麼樣子」。例如「封膜沒黏牢」。</div>
+    <div><h3>失效影響（Effect，也譯作「效應」）</h3>對顧客或下一站造成什麼後果。例如「外帶途中漏出，弄髒衣物」。</div>
+  </div>
+  <p style="margin-top:22px">順序是「原因 → 模式 → 影響」。分不清楚時，用這句話檢查：<strong>因為〔原因〕，所以〔模式〕，結果〔影響〕。</strong></p>
+  <div class="two">
+    <div><h3>DFMEA 設計 FMEA</h3>問「設計對不對」。例如：封膜材質選錯，遇熱飲會變形。由設計或研發部門主導，在設計定案前做。</div>
+    <div><h3>PFMEA 製程 FMEA</h3>問「做的過程對不對」。例如：材質沒問題，但封口溫度沒設好。由製程或製造部門主導，在量產前做。本單元以 PFMEA 為例。</div>
+  </div>
+</div></section>
+
+<section id="steps" class="soft"><div class="in">
+  <h2>照著七個步驟做</h2>
+  <p>這是 AIAG-VDA 手冊的七步驟。右邊是飲料店的做法。</p>
+  <ol class="steps" id="steplist"></ol>
+</div></section>
+
+<section id="score"><div class="in">
+  <h2>替風險打分數：S、O、D</h2>
+  <p>三項都是 1 到 10 分，<strong>分數越高越糟</strong>。最容易搞錯的是 D：越難被發現，分數越高。</p>
+  <div class="calc">
+    <div id="sliders"></div>
+    <div class="res" aria-live="polite">
+      RPN 風險優先數（S × O × D）<div class="big" id="r-rpn"></div>
+      <p id="r-eq"></p>
+      AP 行動優先度<div style="margin-top:6px"><span class="ap" id="r-ap" style="font-size:30px;padding:4px 18px"></span></div>
+      <p id="r-txt" style="margin:12px 0 0"></p>
+    </div>
+  </div>
+  <h3>同樣是 72 分，急迫程度一樣嗎？</h3>
+  <p>按按鈕比較。兩組的 RPN 相同，AP 卻不同：一個可能傷到人，一個只是不方便。這就是新版手冊改用 AP 的原因。AP 先看嚴重度，再看發生度，最後看偵測度。</p>
+  <div class="row"><button class="btn" data-set="9,4,2">S9 O4 D2</button><button class="btn" data-set="4,3,6">S4 O3 D6</button></div>
+  <details><summary>看完整評分參考表</summary><div id="scales"></div><p class="note">這是為教學簡化的飲料店版本。企業實務請依手冊、客戶要求或公司自訂的評分表。</p></details>
+  <details><summary>看 AP 判定表</summary><div class="scroll" id="aptable"></div><p class="note">依 AIAG-VDA 第一版的 AP 表整理，並以公開論文比對。論文之間有少數格子不一致，正式專案請以手冊原文為準。</p></details>
+</div></section>
+
+<section id="work" class="soft"><div class="in">
+  <h2>動手做：飲料店 FMEA 分析表</h2>
+  <div class="intro"><p>表格可以直接修改，RPN 和 AP 會自動計算。先看五個示範案例（虛構資料），再按「換成空白表」分析自己的流程，例如校園午餐、社團活動或工廠製程。內容存在這台電腦的瀏覽器裡。</p></div>
+  <div class="row">
+    <button class="btn main" id="b-add">新增一列</button><button class="btn" id="b-sort">依急迫度排序</button><button class="btn" id="b-undo">復原</button><button class="btn" id="b-blank">換成空白表</button><button class="btn" id="b-demo">載入示範</button><button class="btn" id="b-csv">下載 CSV</button><button class="btn" id="b-print">列印</button>
+  </div>
+  <p id="sum" aria-live="polite"></p>
+  <div class="scroll" tabindex="0" role="region" aria-label="FMEA 分析表，可左右捲動"><table id="sheet"><thead></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:14px">注意示範案例改善後的 S 都沒變。加強檢查或防呆會降低 O 或 D，但後果本身一樣嚴重；通常要改變設計，S 才會下降。</p>
+</div></section>
+
+<section id="trap"><div class="in">
+  <h2>初學者最常犯的錯</h2>
+  <ul class="gap">
+    <li><h3>原因寫「人員疏忽」就結束</h3>繼續問為什麼。兩種奶的包裝很像又放在一起，才是能改的原因。</li>
+    <li><h3>用 RPN 設一條及格線</h3>規定「超過 100 才改善」，會漏掉嚴重但分數不高的問題，也會讓人故意把分數壓在線下。</li>
+    <li><h3>只加檢查，不做預防</h3>檢查只降低 D，錯誤照樣發生、照樣浪費。優先用防呆（Poka-yoke）讓錯誤不會發生。</li>
+    <li><h3>一個人關起門來填</h3>FMEA 需要現場、品管、設計等不同角色一起討論，才看得到彼此的盲點。</li>
+    <li><h3>填完就歸檔</h3>流程、設備或材料改變，或收到客訴時，都要回來更新。它是活的文件。</li>
+  </ul>
+</div></section>
+
+<section id="quiz" class="soft"><div class="in" style="max-width:900px">
+  <h2>測驗：六題確認學會了</h2>
+  <div id="qs"></div>
+  <p id="q-score" aria-live="polite" style="font-weight:900;font-size:22px"></p>
+  <button class="btn" id="q-reset">重新作答</button>
+</div></section>
+</main>
+
+<footer><div class="in"><p><a href="../../index.html">回到品質管理教學</a></p>
+<p>參考資料：AIAG &amp; VDA《FMEA Handbook》第一版（2019）；<a href="https://journals.pan.pl//Content/125641/PDF/6_833_int.pdf">Barsalou（2022）</a>；<a href="https://eprints.uklo.edu.mk/id/eprint/6566/1/Action%20Priority%20in%20new%20FMEA%20as%20factor%20for%20Resources%20Management%20in%20Risk%20Reduction.pdf">IJSER（2021）AP 論文</a>；<a href="https://en.wikipedia.org/wiki/Failure_mode_and_effects_analysis">維基百科 FMEA 條目</a>。</p></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* ── AP 判定表：列為 O 8-10,6-7,4-5,2-3,1；字母依序為 D 7-10,5-6,2-4,1 ── */
+const AP=[['9–10',9,['HHHH','HHHH','HHHM','HMLL','LLLL']],['7–8',7,['HHHH','HHHM','HMMM','MMLL','LLLL']],['4–6',4,['HHMM','MMML','MLLL','LLLL','LLLL']],['2–3',2,['MMLL','LLLL','LLLL','LLLL','LLLL']],['1',1,['LLLL','LLLL','LLLL','LLLL','LLLL']]];
+const OB=[['8–10',8],['6–7',6],['4–5',4],['2–3',2],['1',1]], DB=[['7–10',7],['5–6',5],['2–4',2],['1',1]];
+const band=(a,v)=>a.findIndex(b=>v>=b[1]);
+const ap=(s,o,d)=>s&&o&&d?AP[band(AP,s)][2][band(OB,o)][band(DB,d)]:'';
+const badge=a=>a?`<span class="ap ${a}">${a}</span>`:'–';
+
+/* ── 示範案例 ── */
+const F=['step','mode','eff','cause','ctl','s','o','d','act','s2','o2','d2'];
+const demo=()=>[
+ ['調製飲品','要求換燕麥奶，卻加成鮮奶','牛奶過敏者出現過敏反應，嚴重時需送醫','兩種奶包裝相似又放在一起','店員看包裝確認',10,4,7,'兩種奶分區放、用不同顏色的壺，並掃描標籤核對',10,2,4],
+ ['保存茶湯','茶湯放太久而變質','客人腸胃不適','沒有記錄煮茶時間','店員聞味道判斷',8,4,8,'茶桶貼時間標籤，計時器到點就倒掉',8,2,4],
+ ['封口','封膜沒黏牢','外帶途中漏出，弄髒衣物','封口機溫度過低','偶爾抽一杯倒過來檢查',6,5,7,'加裝溫度警示，每杯倒置檢查',6,3,3],
+ ['煮珍珠','珍珠沒煮透','口感硬，客人要求退換','憑印象抓時間，沒有計時','店員試吃',5,6,4,'用定時鍋，時間到才能開蓋',5,2,3],
+ ['貼標籤','甜度冰塊標籤貼錯杯','口味不對，需要重做','尖峰時一次印出多張標籤','取餐時複誦',4,6,3,'一杯一標，掃描後才印下一張',4,3,3]
+].map(r=>Object.fromEntries(F.map((k,i)=>[k,r[i]])));
+const empty=()=>Object.fromEntries(F.map(k=>[k,'']));
+
+/* ── 首屏杯子 ── */
+$('#pearls').innerHTML=[[168,520],[205,523],[242,520],[279,523],[312,518],[184,488],[222,490],[260,488],[298,490],[204,457],[244,458],[284,456]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="19"/><circle cx="${p[0]-6}" cy="${p[1]-7}" r="4" fill="#8a5a3e"/>`).join('');
+const D0=demo();
+const spots=[['封膜沒黏牢',2,20,15],['加錯奶',0,82,36],['貼錯標籤',4,53,46],['茶湯變質',1,20,70],['珍珠沒熟',3,76,86]];
+const pick=i=>{const r=D0[i];$('#h-mode').textContent=r.mode;$('#h-eff').textContent=r.eff;$('#h-cause').textContent=r.cause;$('#h-act').textContent=r.act;$$('.cup button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i))};
+$('.cup').insertAdjacentHTML('beforeend',spots.map(s=>`<button data-i="${s[1]}" style="left:${s[2]}%;top:${s[3]}%">${s[0]}</button>`).join(''));
+$('.cup').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};
+pick(2);
+
+/* ── 七步驟 ── */
+$('#steplist').innerHTML=[
+ ['規劃與準備','決定範圍、成員和時程。店長找來吧檯、外場與食材管理人員，只分析「珍珠奶茶外帶」。'],
+ ['結構分析','把流程拆成步驟：煮茶、煮珍珠、調製、封口、貼標籤、交給客人。'],
+ ['功能分析','寫下每個步驟「該做到什麼」。封口的功能：倒置也不漏。'],
+ ['失效分析','功能做不到就是失效。找出模式、影響和原因，連成一條因果鏈。'],
+ ['風險分析','寫下現行的預防與檢查方法，評 S、O、D，查出 AP。'],
+ ['最佳化','從 AP 為 H 的開始改善，指定負責人和期限，完成後重新評分。'],
+ ['結果文件化','整理成報告，告訴團隊與主管改了什麼、效果如何、還剩哪些風險。']
+].map(s=>`<li><h3>${s[0]}</h3><p>${s[1]}</p></li>`).join('');
+
+/* ── 評分 ── */
+const SC={
+ s:['S 嚴重度（Severity）','後果有多嚴重？',[[9,'9–10','危及健康安全或違反法規，例如過敏送醫'],[7,'7–8','產品不能用或造成身體不適，例如茶湯變質'],[4,'4–6','明顯不滿、需要重做或賠償，例如漏出、珍珠太硬'],[2,'2–3','小瑕疵，部分客人會注意到，例如封膜圖案歪斜'],[1,'1','幾乎沒有影響']]],
+ o:['O 發生度（Occurrence）','原因多常發生？',[[8,'8–10','非常常見，幾乎每天發生，沒有有效預防'],[6,'6–7','常發生，大約每週都有'],[4,'4–5','偶爾發生，大約每月一次'],[2,'2–3','很少發生，大約一年一兩次，預防措施有效'],[1,'1','已用防呆等方式排除，幾乎不可能發生']]],
+ d:['D 偵測度（Detection）','交給客人前，抓不抓得到？',[[7,'7–10','很難發現，沒有檢查或只靠感覺'],[5,'5–6','不一定抓得到，靠人工抽查'],[2,'2–4','多半抓得到，每杯檢查或有儀器輔助'],[1,'1','一定抓得到，出錯時設備會自動停下']]]
+};
+const cur={s:6,o:5,d:7};
+$('#sliders').innerHTML=Object.entries(SC).map(([k,v])=>`<label for="r-${k}">${v[0]}<output id="o-${k}" for="r-${k}"></output></label><input type="range" id="r-${k}" min="1" max="10" value="${cur[k]}"><p class="desc" id="t-${k}"></p>`).join('');
+$('#scales').innerHTML=Object.values(SC).map(v=>`<h3 style="margin-top:16px">${v[0]}：${v[1]}</h3><table><tbody>${v[2].map(b=>`<tr><th style="width:5em">${b[1]}</th><td>${b[2]}</td></tr>`).join('')}</tbody></table>`).join('');
+const TXT={H:'高：必須採取改善措施，或寫明現行管制為何已足夠。',M:'中：應該採取改善措施，或說明理由。',L:'低：可以改善，但不強制。'};
+const calc=()=>{for(const k in SC){cur[k]=+$('#r-'+k).value;$('#o-'+k).textContent=cur[k];$('#t-'+k).textContent=SC[k][2].find(b=>cur[k]>=b[0])[2]}
+ const a=ap(cur.s,cur.o,cur.d);$('#r-rpn').textContent=cur.s*cur.o*cur.d;$('#r-eq').textContent=`${cur.s} × ${cur.o} × ${cur.d}，滿分 1000`;$('#r-ap').textContent=a;$('#r-ap').className='ap '+a;$('#r-txt').textContent=TXT[a]};
+$('#sliders').oninput=calc;calc();
+$$('[data-set]').forEach(b=>b.onclick=()=>{const v=b.dataset.set.split(',');['s','o','d'].forEach((k,i)=>$('#r-'+k).value=v[i]);calc();$('.calc').scrollIntoView({block:'center'})});
+$('#aptable').innerHTML=`<table><thead><tr><th>S</th><th>O</th>${DB.map(d=>`<th>D ${d[0]}</th>`).join('')}</tr></thead><tbody>${AP.map(s=>s[2].map((r,i)=>`<tr>${i?'':`<th rowspan="5">${s[0]}</th>`}<td>${OB[i][0]}</td>${[...r].map(c=>`<td>${badge(c)}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table>`;
+
+/* ── 分析表 ── */
+const KEY='qm-fmea-sheet-v1', HEAD=['製程步驟','失效模式','失效影響','失效原因','現行管制','S','O','D','RPN','AP','改善措施','改後 S','改後 O','改後 D','改後 RPN','改後 AP'];
+let rows; try{rows=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(!Array.isArray(rows)||!rows.length)rows=demo();
+let undo=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rows))}catch{}};
+const snap=()=>{undo.push(JSON.stringify(rows));if(undo.length>30)undo.shift()};
+const rpn=(a,b,c)=>a&&b&&c?a*b*c:'';
+const res=r=>({r1:rpn(r.s,r.o,r.d),a1:ap(r.s,r.o,r.d),r2:rpn(r.s2,r.o2,r.d2),a2:ap(r.s2,r.o2,r.d2)});
+const LAB=Object.fromEntries(F.map((k,i)=>[k,['製程步驟','失效模式','失效影響','失效原因','現行管制','S','O','D','改善措施','改後 S','改後 O','改後 D'][i]]));
+const ta=(r,i,k)=>`<td><textarea id="c-${i}-${k}" data-i="${i}" data-k="${k}" aria-label="第 ${i+1} 列 ${LAB[k]}">${esc(r[k])}</textarea></td>`;
+const se=(r,i,k,c='')=>`<td class="${c}"><select id="c-${i}-${k}" data-i="${i}" data-k="${k}" aria-label="第 ${i+1} 列 ${LAB[k]}"><option value="">–</option>${Array.from({length:10},(_,n)=>`<option${+r[k]===n+1?' selected':''}>${n+1}</option>`).join('')}</select></td>`;
+$('#sheet thead').innerHTML=`<tr>${HEAD.map(h=>`<th scope="col">${h}</th>`).join('')}<th class="x">刪除</th></tr>`;
+const totals=()=>{rows.forEach((r,i)=>{const v=res(r);$(`#n-${i}-r1`).textContent=v.r1||'–';$(`#n-${i}-a1`).innerHTML=badge(v.a1);$(`#n-${i}-r2`).textContent=v.r2||'–';$(`#n-${i}-a2`).innerHTML=badge(v.a2)});
+ const c=(k,l)=>rows.filter(r=>res(r)[k]===l).length;
+ $('#sum').innerHTML=`共 ${rows.length} 列。改善前 ${badge('H')} ${c('a1','H')} 項、${badge('M')} ${c('a1','M')} 項、${badge('L')} ${c('a1','L')} 項；改善後 ${badge('H')} ${c('a2','H')} 項、${badge('M')} ${c('a2','M')} 項、${badge('L')} ${c('a2','L')} 項。`;
+ $('#b-undo').disabled=!undo.length};
+const draw=()=>{$('#sheet tbody').innerHTML=rows.map((r,i)=>`<tr>${['step','mode','eff','cause','ctl'].map(k=>ta(r,i,k)).join('')}${['s','o','d'].map(k=>se(r,i,k)).join('')}<td class="n" id="n-${i}-r1"></td><td class="n" id="n-${i}-a1"></td>${ta(r,i,'act')}${['s2','o2','d2'].map(k=>se(r,i,k,'after')).join('')}<td class="n after" id="n-${i}-r2"></td><td class="n after" id="n-${i}-a2"></td><td class="x"><button class="btn" data-del="${i}" aria-label="刪除第 ${i+1} 列">刪除</button></td></tr>`).join('');totals()};
+const change=f=>{snap();f();save();draw()};
+let editing=null;
+$('#sheet').addEventListener('focusin',()=>editing=null);
+$('#sheet').addEventListener('input',e=>{const {i,k}=e.target.dataset;if(!k)return;if(editing!==e.target.id){snap();editing=e.target.id}
+ rows[i][k]=e.target.tagName==='SELECT'?(+e.target.value||''):e.target.value;save();totals()});
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)change(()=>{rows.splice(+b.dataset.del,1);if(!rows.length)rows=[empty()]})});
+$('#b-add').onclick=()=>{change(()=>rows.push(empty()));$(`#c-${rows.length-1}-step`).focus()};
+$('#b-sort').onclick=()=>change(()=>rows.sort((a,b)=>{const x=res(a),y=res(b),w={H:3,M:2,L:1,'':0};return w[y.a1]-w[x.a1]||(y.s||0)-(x.s||0)||(y.o||0)-(x.o||0)||(y.d||0)-(x.d||0)}));
+$('#b-undo').onclick=()=>{if(undo.length){rows=JSON.parse(undo.pop());editing=null;save();draw()}};
+$('#b-blank').onclick=()=>change(()=>rows=[empty(),empty(),empty()]);
+$('#b-demo').onclick=()=>change(()=>rows=demo());
+$('#b-print').onclick=()=>print();
+$('#b-csv').onclick=()=>{const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const out=[HEAD,...rows.map(r=>{const v=res(r);return [r.step,r.mode,r.eff,r.cause,r.ctl,r.s,r.o,r.d,v.r1,v.a1,r.act,r.s2,r.o2,r.d2,v.r2,v.a2]})].map(l=>l.map(q).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+out],{type:'text/csv'}));a.download='FMEA分析表.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+draw();
+
+/* ── 測驗：[題目,選項,正解索引,解說] ── */
+const Q=[
+ ['做 FMEA 的最佳時機是？',['收到客訴之後','產品或流程定案、量產之前','年底稽核前'],1,'FMEA 的價值在預防。越早發現問題，修改成本越低。收到客訴後也要回來更新，但那已是補救。'],
+ ['「封口機溫度過低，封膜沒黏牢，飲料漏出弄髒衣服。」哪一個是失效模式？',['封口機溫度過低','封膜沒黏牢','飲料漏出弄髒衣服'],1,'溫度過低是原因，封膜沒黏牢是模式，弄髒衣服是影響。'],
+ ['某個問題完全沒有檢查，客人喝到才知道。D 應該打幾分？',['接近 1 分','大約 5 分','接近 10 分'],2,'D 評的是「有多難發現」。越抓不到，分數越高。'],
+ ['甲：S9 O4 D2；乙：S4 O3 D6。兩者 RPN 都是 72，該先處理哪一個？',['甲','乙','一樣急'],0,'甲的 AP 是 H，乙是 L。甲可能危及安全，嚴重度優先。'],
+ ['在出貨前多加一道檢查，最直接會降低哪個分數？',['S','O','D'],2,'檢查讓錯誤更容易被抓到，所以 D 下降。錯誤發生的次數沒變，後果也沒變輕。'],
+ ['哪一個失效原因寫得最好？',['員工不小心','管理不佳','兩種奶包裝相似，又放在同一格'],2,'它具體、能驗證，也直接指向改善方法：分區放、改顏色。']
+];
+let ans;
+const score=()=>{const n=Object.keys(ans).length,k=Object.entries(ans).filter(([q,a])=>Q[q][2]===a).length;$('#q-score').textContent=n<Q.length?`已作答 ${n} / ${Q.length} 題`:`答對 ${k} / ${Q.length} 題。${k===Q.length?'全部正確！':'看看解說，再試一次。'}`};
+const quiz=()=>{ans={};$('#qs').innerHTML=Q.map((q,i)=>`<fieldset><legend>${i+1}. ${q[0]}</legend><div>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-a="${j}">${o}</button>`).join('')}</div><p class="why" aria-live="polite"></p></fieldset>`).join('');score()};
+$('#qs').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=+b.dataset.q,a=+b.dataset.a,f=b.closest('fieldset');ans[q]=a;
+ f.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===Q[q][2]){x.classList.add('ok');x.textContent='✓ '+x.textContent}else if(j===a){x.classList.add('no');x.textContent='✗ '+x.textContent}});
+ f.querySelector('.why').textContent=(a===Q[q][2]?'答對了。':'不對。')+Q[q][3];score()};
+$('#q-reset').onclick=()=>{quiz();$('#quiz').scrollIntoView()};
+quiz();
+}
+</script>
+</body>
+</html>

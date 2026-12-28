@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FMEA IC 設計案例</title>
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../共用/case.css">
+<style>:root{--hero:#0b4f4a;--on:#f3fff9;--deep:#06302d;--bg:light-dark(#fff,#071d1b);--ink:light-dark(#0b2a28,#e9f7f3);--soft:light-dark(#e2f1ec,#0e2f2c);--line:light-dark(#b5cfc8,#2f5a55)}</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><div class="in"><a href="../../index.html">品質管理教學</a><a href="#what">案例背景</a><a href="#score">評分練習</a><a href="#work">分析表</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+<header class="hero"><div class="in">
+  <div>
+    <h1>IC 設計 FMEA：<br>投片前先找出弱點</h1>
+    <p>這是一顆智慧手錶用的充電與電源管理晶片（PMIC）。點晶片上的標籤，看每個電路區塊可能怎麼失效。</p>
+    <dl aria-live="polite"><div><dt>失效模式</dt><dd id="h-mode"></dd></div><div><dt>失效影響</dt><dd id="h-eff"></dd></div><div><dt>失效原因</dt><dd id="h-cause"></dd></div><div><dt>改善措施</dt><dd id="h-act"></dd></div></dl>
+  </div>
+  <div class="cup"><svg viewBox="0 0 470 470" role="img" aria-label="電源管理晶片的俯視配置圖，標出五個電路區塊">
+<rect x="26" y="30" width="430" height="430" rx="6" fill="#06302d"/><rect x="18" y="18" width="434" height="434" rx="6" fill="#1c7a70"/><rect x="60" y="60" width="350" height="350" fill="#0f5f57"/>
+<g fill="#f2c14e"><rect x="62" y="34" width="20" height="20"/><rect x="62" y="416" width="20" height="20"/><rect x="99" y="34" width="20" height="20"/><rect x="99" y="416" width="20" height="20"/><rect x="136" y="34" width="20" height="20"/><rect x="136" y="416" width="20" height="20"/><rect x="173" y="34" width="20" height="20"/><rect x="173" y="416" width="20" height="20"/><rect x="210" y="34" width="20" height="20"/><rect x="210" y="416" width="20" height="20"/><rect x="247" y="34" width="20" height="20"/><rect x="247" y="416" width="20" height="20"/><rect x="284" y="34" width="20" height="20"/><rect x="284" y="416" width="20" height="20"/><rect x="321" y="34" width="20" height="20"/><rect x="321" y="416" width="20" height="20"/><rect x="358" y="34" width="20" height="20"/><rect x="358" y="416" width="20" height="20"/><rect x="395" y="34" width="20" height="20"/><rect x="395" y="416" width="20" height="20"/><rect x="34" y="62" width="20" height="20"/><rect x="416" y="62" width="20" height="20"/><rect x="34" y="99" width="20" height="20"/><rect x="416" y="99" width="20" height="20"/><rect x="34" y="136" width="20" height="20"/><rect x="416" y="136" width="20" height="20"/><rect x="34" y="173" width="20" height="20"/><rect x="416" y="173" width="20" height="20"/><rect x="34" y="210" width="20" height="20"/><rect x="416" y="210" width="20" height="20"/><rect x="34" y="247" width="20" height="20"/><rect x="416" y="247" width="20" height="20"/><rect x="34" y="284" width="20" height="20"/><rect x="416" y="284" width="20" height="20"/><rect x="34" y="321" width="20" height="20"/><rect x="416" y="321" width="20" height="20"/><rect x="34" y="358" width="20" height="20"/><rect x="416" y="358" width="20" height="20"/><rect x="34" y="395" width="20" height="20"/><rect x="416" y="395" width="20" height="20"/></g>
+<rect x="72" y="72" width="160" height="104" fill="#c8553d"/><rect x="242" y="72" width="156" height="104" fill="#e09f3e"/><rect x="72" y="186" width="204" height="122" fill="#5b8e7d"/><rect x="286" y="186" width="112" height="122" fill="#335c81"/><rect x="72" y="318" width="326" height="80" fill="#8c5e8a"/>
+<g fill="none" stroke-width="3" opacity=".55"><path d="M80 82h144" stroke="#f2a28f"/><path d="M80 94h144" stroke="#f2a28f"/><path d="M80 106h144" stroke="#f2a28f"/><path d="M80 118h144" stroke="#f2a28f"/><path d="M80 130h144" stroke="#f2a28f"/><path d="M80 142h144" stroke="#f2a28f"/><path d="M80 154h144" stroke="#f2a28f"/><path d="M80 166h144" stroke="#f2a28f"/><path d="M250 82h140" stroke="#fbe0a5"/><path d="M250 103h140" stroke="#fbe0a5"/><path d="M250 124h140" stroke="#fbe0a5"/><path d="M250 145h140" stroke="#fbe0a5"/><path d="M250 166h140" stroke="#fbe0a5"/><path d="M80 196h188" stroke="#a9d3c4"/><path d="M80 204h188" stroke="#a9d3c4"/><path d="M80 212h188" stroke="#a9d3c4"/><path d="M80 220h188" stroke="#a9d3c4"/><path d="M80 227h188" stroke="#a9d3c4"/><path d="M80 235h188" stroke="#a9d3c4"/><path d="M80 243h188" stroke="#a9d3c4"/><path d="M80 251h188" stroke="#a9d3c4"/><path d="M80 259h188" stroke="#a9d3c4"/><path d="M80 267h188" stroke="#a9d3c4"/><path d="M80 274h188" stroke="#a9d3c4"/><path d="M80 282h188" stroke="#a9d3c4"/><path d="M80 290h188" stroke="#a9d3c4"/><path d="M80 298h188" stroke="#a9d3c4"/><path d="M294 196h96" stroke="#8fb8dc"/><path d="M294 209h96" stroke="#8fb8dc"/><path d="M294 222h96" stroke="#8fb8dc"/><path d="M294 234h96" stroke="#8fb8dc"/><path d="M294 247h96" stroke="#8fb8dc"/><path d="M294 260h96" stroke="#8fb8dc"/><path d="M294 272h96" stroke="#8fb8dc"/><path d="M294 285h96" stroke="#8fb8dc"/><path d="M294 298h96" stroke="#8fb8dc"/><path d="M80 328h310" stroke="#d6b0d4"/><path d="M80 338h310" stroke="#d6b0d4"/><path d="M80 348h310" stroke="#d6b0d4"/><path d="M80 358h310" stroke="#d6b0d4"/><path d="M80 368h310" stroke="#d6b0d4"/><path d="M80 378h310" stroke="#d6b0d4"/><path d="M80 388h310" stroke="#d6b0d4"/></g>
+<path d="M18 18H452L18 452z" fill="#fff" opacity=".07"/><g id="leads"></g></svg></div>
+</div></header>
+<main>
+<section id="what"><div class="in">
+  <h2>設計 FMEA 問的是「設計對不對」</h2>
+  <p>IC 設計公司通常不自己生產晶片。設計資料交給晶圓廠製作稱為<strong>投片（tape-out）</strong>。投片後才發現設計錯誤，往往要改光罩、重新生產，時間和費用都很可觀。所以 DFMEA 要在投片前做，並隨設計一路更新。</p>
+  <p>做 DFMEA 時，先假設晶圓廠會照規格生產。製造過程的失誤屬於製程 FMEA（PFMEA），可以看<a href="../封裝測試/index.html" style="color:inherit">封裝測試案例</a>。</p>
+  <ol class="flow"><li><b>規格</b>定義功能、電壓、溫度範圍</li><li class="hot"><b>電路與程式</b>設計類比電路，撰寫數位邏輯（RTL）</li><li class="hot"><b>驗證</b>用模擬確認功能與各種極端條件</li><li class="hot"><b>佈局</b>把電路畫成實際的幾何圖形</li><li><b>簽核與投片</b>最後檢查，交給晶圓廠</li><li><b>樣品驗證</b>實際量測第一批晶片</li></ol>
+  <p style="margin-top:22px">紅線標出的三個階段最適合動手預防。還沒學過 FMEA 基本觀念，可以先看<a href="../珍珠奶茶版/index.html#what" style="color:inherit">珍珠奶茶店案例</a>。</p>
+</div></section>
+<section id="score" class="soft"><div class="in">
+  <h2>替風險打分數：S、O、D</h2>
+  <p>DFMEA 的 O 評「設計原因多可能存在」，D 評「投片前的驗證抓不抓得到」。三項都是<strong>分數越高越糟</strong>。</p>
+  <div class="calc"><div id="sliders"></div>
+    <div class="res" aria-live="polite">RPN 風險優先數（S × O × D）<div class="big" id="r-rpn"></div><p id="r-eq"></p>AP 行動優先度<div style="margin-top:6px"><span class="ap" id="r-ap" style="font-size:30px;padding:4px 18px"></span></div><p id="r-txt" style="margin:12px 0 0"></p></div>
+  </div>
+  <h3>同樣是 200 分，先處理哪一個？</h3>
+  <p>左邊是保護電路失效，可能傷到人。右邊是一般性能問題，發生度和偵測度較差。RPN 一樣，AP 卻是 H 和 M，因為 AP 最重視嚴重度。</p>
+  <div class="row"><button class="btn" data-set="10,4,5">S10 O4 D5</button><button class="btn" data-set="5,5,8">S5 O5 D8</button></div>
+  <details><summary>看完整評分參考表</summary><div id="scales"></div><p class="note">這是為教學簡化的版本。企業實務請依手冊、客戶要求或公司自訂的評分表。</p></details>
+  <details><summary>看 AP 判定表</summary><div class="scroll" id="aptable"></div><p class="note">依 AIAG-VDA 第一版的 AP 表整理，並以公開論文比對。論文之間有少數格子不一致，正式專案請以手冊原文為準。</p></details>
+</div></section>
+<section id="work"><div class="in">
+  <h2>動手做：電源管理晶片 DFMEA</h2>
+  <div class="intro"><p>表格可以直接修改，RPN 和 AP 會自動計算。看完五個示範後，按「換成空白表」分析別的晶片，例如藍牙晶片、感測器或顯示驅動晶片。內容存在這台電腦的瀏覽器裡。</p></div>
+  <div class="row">
+    <button class="btn main" id="b-add">新增一列</button><button class="btn" id="b-sort">依急迫度排序</button><button class="btn" id="b-undo">復原</button><button class="btn" id="b-blank">換成空白表</button><button class="btn" id="b-demo">載入示範</button><button class="btn" id="b-csv">下載 CSV</button><button class="btn" id="b-print">列印</button>
+  </div>
+  <p id="sum" aria-live="polite"></p>
+  <div class="scroll" tabindex="0" role="region" aria-label="FMEA 分析表，可左右捲動"><table id="sheet"><thead></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:14px">改善後的 S 沒有變：加強模擬或增加檢查，改變的是 O 和 D，過充的後果依然嚴重。</p>
+</div></section>
+<section id="trap" class="soft"><div class="in"><h2>IC 設計常見的 FMEA 錯誤</h2><ul class="gap"><li><h3>只模擬典型條件</h3>晶片會遇到製程、電壓、溫度（PVT）的變化。只在常溫、標準電壓下通過，不代表極端角落也會通過。</li><li><h3>把「模擬通過」當成沒有風險</h3>模擬只能驗證有想到的情境。要問：哪些情境沒有測？測試的涵蓋率是多少？</li><li><h3>把製造問題混進 DFMEA</h3>「打線沒黏牢」屬於 PFMEA。但「銲墊設計得太小，容易打不準」是設計原因，屬於 DFMEA。</li><li><h3>只有設計部門參加</h3>應用工程師知道客戶怎麼用，測試工程師知道哪些地方量不到。兩者都該加入。</li><li><h3>沿用舊電路就跳過分析</h3>電路相同，但新製程、新電壓或新封裝都會帶來新風險。至少要分析改變的部分。</li></ul></div></section>
+<section id="quiz"><div class="in" style="max-width:900px"><h2>測驗：五題確認學會了</h2><div id="qs"></div><p id="q-score" aria-live="polite" style="font-weight:900;font-size:22px"></p><button class="btn" id="q-reset">重新作答</button></div></section>
+</main>
+<footer><div class="in"><p><a href="../../index.html">回到品質管理教學</a></p><p>案例與分數皆為教學用虛構資料。AP 判定參考：AIAG &amp; VDA《FMEA Handbook》第一版（2019）；<a href="https://journals.pan.pl//Content/125641/PDF/6_833_int.pdf">Barsalou（2022）</a>；<a href="https://eprints.uklo.edu.mk/id/eprint/6566/1/Action%20Priority%20in%20new%20FMEA%20as%20factor%20for%20Resources%20Management%20in%20Risk%20Reduction.pdf">IJSER（2021）</a>。</p></div></footer>
+<script>
+/* 本案例的內容：要改案例、評分文字或題目，改這裡就好 */
+const CASE={
+ key:'FMEA-IC設計', stepName:'電路區塊', first:0, start:{s:10,o:4,d:5}, dAsk:'投片前抓不抓得到？',
+ // 區塊, 模式, 影響, 原因, 現行管制, S, O, D, 改善措施, 改後 S, O, D
+ rows:[
+  ['過壓保護','充電過壓時保護沒有動作','電池過充發熱，嚴重時可能起火','比較器的門檻電壓隨製程與溫度漂移','只模擬典型條件',10,4,5,'模擬所有 PVT 極端角落並做蒙地卡羅分析，加上獨立的備援保護',10,2,3],
+  ['數位控制','跨時脈訊號偶爾讀錯','手錶偶發當機，需要重新開機','跨時脈訊號沒有加同步器','一般功能模擬，很難重現',7,5,8,'改用標準同步器，並把跨時脈（CDC）檢查列為投片必過關卡',7,2,3],
+  ['輸入輸出接腳','靜電放電後接腳損壞','無法充電，整機需要維修','靜電（ESD）保護元件太小，放電路徑電阻過高','等樣品回來才做靜電測試',8,4,6,'採用已驗證的保護元件，投片前用工具檢查放電路徑',8,2,3],
+  ['穩壓器','負載突然變化時輸出震盪','螢幕閃爍或系統重置','穩定度餘裕不足，沒考慮外接電容的誤差','只用標準電容值模擬',6,6,5,'模擬完整的電容範圍，並在樣品上量測負載變化',6,3,3],
+  ['電源網路','局部供電電壓下降過多（IR drop）','高負載時運算出錯','電源走線太細、通孔數量不足','佈局完成後抽查',7,4,5,'投片前做全晶片動態電壓降分析，並加寬走線',7,2,3]
+ ],
+ spots:[['過壓保護',0,152,124],['穩壓器',3,320,124],['數位控制',1,174,247],['電源網路',4,342,247],['接腳靜電',2,235,426]],
+ s:[[9,'9–10','危及人身安全或違反法規，例如電池過充起火'],[7,'7–8','主要功能喪失，例如無法充電、系統當機'],[4,'4–6','性能變差但還能用，例如畫面閃爍、耗電偏高'],[2,'2–3','輕微差異，少數使用者會察覺'],[1,'1','使用者察覺不到']],
+ o:[[8,'8–10','全新設計，沒有經驗，也沒有設計準則可循'],[6,'6–7','類似設計曾出過問題，準則只涵蓋一部分'],[4,'4–5','有設計準則，但仍有新條件沒驗證過'],[2,'2–3','沿用已量產驗證的設計，差異很小'],[1,'1','設計上已排除，這個原因不可能發生']],
+ d:[[7,'7–10','投片前很難發現，沒有對應的驗證方法'],[5,'5–6','有驗證，但只涵蓋部分條件或採抽查'],[2,'2–4','有系統化檢查，涵蓋各種極端條件'],[1,'1','檢查工具一定會擋下，不能投片']],
+ quiz:[
+  ['IC 設計公司的 DFMEA 最晚該在什麼時候完成第一輪？',['投片之前','收到樣品之後','量產之後'],0,'投片後改設計，往往要改光罩、重新生產。投片前修改的代價低得多。'],
+  ['下列哪一個適合寫在 DFMEA？',['打線機參數設錯','作業員拿錯料盤','跨時脈訊號沒有加同步器'],2,'這是設計上的原因。另外兩個發生在生產過程，屬於 PFMEA。'],
+  ['把模擬從「典型條件」擴大到所有 PVT 角落，最直接改善哪個分數？',['S','D','都不變'],1,'涵蓋更多條件，投片前就更容易抓到問題，D 會下降。若再依結果修改設計，O 也會下降。'],
+  ['過壓保護加上獨立的備援電路後，「電池過充起火」的 S 應該怎麼評？',['降到 1 分','維持高分','直接刪除這一列'],1,'如果真的過充，後果一樣嚴重。備援降低的是發生的可能性，所以改的是 O。'],
+  ['沿用上一代的穩壓器電路，但改用新製程。該怎麼做？',['不用分析，舊電路已驗證過','針對製程改變帶來的影響重新分析','只在客訴後補做'],1,'電路一樣，元件特性卻可能不同。分析重點放在「改變了什麼」。']
+ ]};
+</script>
+<script src="../共用/case.js"></script>
+</body>
+</html>

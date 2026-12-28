@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FMEA 封裝測試案例</title>
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../共用/case.css">
+<style>:root{--hero:#bfe3dc;--on:#10252b;--deep:#10252b;--bg:light-dark(#fff,#0c191d);--ink:light-dark(#10252b,#e8f3f2);--soft:light-dark(#fbe9dc,#1a2c31);--line:light-dark(#c9d3d2,#3a5057)}</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><div class="in"><a href="../../index.html">品質管理教學</a><a href="#what">案例背景</a><a href="#score">評分練習</a><a href="#work">分析表</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+<header class="hero"><div class="in">
+  <div>
+    <h1>封裝測試 FMEA：<br>守住出貨前最後一關</h1>
+    <p>這是一顆打線封裝晶片的剖面。點標籤，看每一站可能出什麼錯。</p>
+    <dl aria-live="polite"><div><dt>失效模式</dt><dd id="h-mode"></dd></div><div><dt>失效影響</dt><dd id="h-eff"></dd></div><div><dt>失效原因</dt><dd id="h-cause"></dd></div><div><dt>改善措施</dt><dd id="h-act"></dd></div></dl>
+  </div>
+  <div class="cup"><svg viewBox="0 0 470 470" role="img" aria-label="打線封裝的剖面圖：黑色封膠內有晶片、黏晶膠、金色銲線與銅導線架">
+<defs><linearGradient id="cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9925a"/><stop offset="1" stop-color="#b85f2c"/></linearGradient><linearGradient id="si" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9bccb"/><stop offset="1" stop-color="#70879a"/></linearGradient></defs>
+<rect y="334" width="470" height="26" fill="#2f7d55"/><rect y="354" width="470" height="8" fill="#1e5a3c"/>
+<path d="M80 150H390L410 236L390 314H80L60 236z" fill="#26343a"/><path d="M80 150H390L396 176H74z" fill="#3c4d54"/>
+<path d="M112 230H60Q34 230 31 262L26 318H6V334H40L48 268Q50 248 66 248H112z" fill="url(#cu)"/><path d="M358 230H410Q436 230 439 262L444 318H464V334H430L422 268Q420 248 404 248H358z" fill="url(#cu)"/>
+<rect x="132" y="262" width="206" height="20" fill="url(#cu)"/><rect x="150" y="252" width="170" height="10" fill="#e8e2d0"/><g fill="#26343a"><ellipse cx="196" cy="257" rx="9" ry="3.5"/><ellipse cx="226" cy="257" rx="6" ry="3"/><ellipse cx="280" cy="257" rx="7" ry="3"/></g>
+<rect x="154" y="210" width="162" height="42" fill="url(#si)"/><path d="M154 210h162v7H154z" fill="#dbe6ee"/><path d="M154 210l13 0-7 9 3 8-9 7z" fill="#26343a"/>
+<g fill="none" stroke="#f2b632" stroke-width="4"><path d="M184 206C180 160 118 172 98 229"/><path d="M288 206C292 160 352 172 372 229"/></g><ellipse cx="184" cy="207" rx="9" ry="6" fill="#f2b632"/><ellipse cx="288" cy="207" rx="9" ry="6" fill="#f2b632"/>
+<g id="leads" fill="#c41e34" stroke="#c41e34" stroke-width="3"></g></svg></div>
+</div></header>
+<main>
+<section id="what"><div class="in">
+  <h2>製程 FMEA 問的是「做的過程對不對」</h2>
+  <p>晶圓廠做好的晶圓，會送到封裝測試廠：切成一顆顆晶片、接上導線、包上保護外殼，最後測試分類。<strong>封裝保護晶片並接通訊號，測試則擋下不良品。</strong></p>
+  <p>PFMEA 照著製程一站一站問：這一站可能做錯什麼？下一站或客戶會怎樣？它假設晶片設計正確，設計問題請看<a href="../IC設計/index.html" style="color:inherit">IC 設計案例</a>。</p>
+  <ol class="flow"><li class="hot"><b>晶圓切割</b>用刀片把晶圓切成單顆晶片</li><li class="hot"><b>黏晶</b>用膠把晶片固定在導線架上</li><li class="hot"><b>打線</b>用細金屬線連接晶片與接腳</li><li class="hot"><b>封膠</b>包上黑色樹脂保護</li><li><b>切單成型</b>分成單顆，折彎接腳</li><li class="hot"><b>最終測試</b>通電測試，依結果分類（分 Bin）</li></ol>
+  <p style="margin-top:22px">紅線標出的五站，就是下方分析表的案例。還沒學過 FMEA 基本觀念，可以先看<a href="../珍珠奶茶版/index.html#what" style="color:inherit">珍珠奶茶店案例</a>。</p>
+</div></section>
+<section id="score" class="soft"><div class="in">
+  <h2>替風險打分數：S、O、D</h2>
+  <p>PFMEA 的 O 評「製程原因多常發生」，D 評「流到客戶前抓不抓得到」。三項都是<strong>分數越高越糟</strong>。</p>
+  <div class="calc"><div id="sliders"></div>
+    <div class="res" aria-live="polite">RPN 風險優先數（S × O × D）<div class="big" id="r-rpn"></div><p id="r-eq"></p>AP 行動優先度<div style="margin-top:6px"><span class="ap" id="r-ap" style="font-size:30px;padding:4px 18px"></span></div><p id="r-txt" style="margin:12px 0 0"></p></div>
+  </div>
+  <h3>189 分比 210 分更急？</h3>
+  <p>左邊是「不良品混入良品」，右邊是「晶片邊緣崩裂」。只看 RPN 會先處理 210 分，但 AP 顯示 189 分那項才是 H，因為它的嚴重度到 9 分，又很難發現。</p>
+  <div class="row"><button class="btn" data-set="9,3,7">S9 O3 D7</button><button class="btn" data-set="7,5,6">S7 O5 D6</button></div>
+  <details><summary>看完整評分參考表</summary><div id="scales"></div><p class="note">這是為教學簡化的版本。企業實務請依手冊、客戶要求或公司自訂的評分表。</p></details>
+  <details><summary>看 AP 判定表</summary><div class="scroll" id="aptable"></div><p class="note">依 AIAG-VDA 第一版的 AP 表整理，並以公開論文比對。論文之間有少數格子不一致，正式專案請以手冊原文為準。</p></details>
+</div></section>
+<section id="work"><div class="in">
+  <h2>動手做：打線封裝與測試 PFMEA</h2>
+  <div class="intro"><p>表格可以直接修改，RPN 和 AP 會自動計算。先按「依急迫度排序」，看看順序和 RPN 大小有什麼不同。再按「換成空白表」分析別的製程，例如覆晶封裝或晶圓測試。內容存在這台電腦的瀏覽器裡。</p></div>
+  <div class="row">
+    <button class="btn main" id="b-add">新增一列</button><button class="btn" id="b-sort">依急迫度排序</button><button class="btn" id="b-undo">復原</button><button class="btn" id="b-blank">換成空白表</button><button class="btn" id="b-demo">載入示範</button><button class="btn" id="b-csv">下載 CSV</button><button class="btn" id="b-print">列印</button>
+  </div>
+  <p id="sum" aria-live="polite"></p>
+  <div class="scroll" tabindex="0" role="region" aria-label="FMEA 分析表，可左右捲動"><table id="sheet"><thead></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:14px">注意現行管制大多是「抽檢」。抽檢只看一部分產品，沒抽到的不良品仍會流出去，所以 D 不能評得太低。</p>
+</div></section>
+<section id="trap" class="soft"><div class="in"><h2>封裝測試常見的 FMEA 錯誤</h2><ul class="gap"><li><h3>以為最後有測試，前面就不用管</h3>有些缺陷在測試當下完全正常，例如輕微脫層或裂紋，使用一段時間後才失效。前段製程仍要預防。</li><li><h3>把抽檢當成全檢</h3>抽檢能發現整批偏移，卻不容易抓到零星不良。評 D 時要看抽樣比例和頻率。</li><li><h3>原因只寫「機台異常」</h3>要寫到可以控制的項目，例如「刀片磨耗超過壽命」或「超音波功率偏移」。</li><li><h3>換料、換機後沒有更新</h3>換了封膠材料、銲線材質或新機台，原本的 O 和 D 就不一定成立。</li><li><h3>FMEA 和現場管制脫節</h3>FMEA 訂出的措施要寫進管制計畫（Control Plan）和作業標準，產線才會真的執行。</li></ul></div></section>
+<section id="quiz"><div class="in" style="max-width:900px"><h2>測驗：五題確認學會了</h2><div id="qs"></div><p id="q-score" aria-live="polite" style="font-weight:900;font-size:22px"></p><button class="btn" id="q-reset">重新作答</button></div></section>
+</main>
+<footer><div class="in"><p><a href="../../index.html">回到品質管理教學</a></p><p>案例與分數皆為教學用虛構資料。AP 判定參考：AIAG &amp; VDA《FMEA Handbook》第一版（2019）；<a href="https://journals.pan.pl//Content/125641/PDF/6_833_int.pdf">Barsalou（2022）</a>；<a href="https://eprints.uklo.edu.mk/id/eprint/6566/1/Action%20Priority%20in%20new%20FMEA%20as%20factor%20for%20Resources%20Management%20in%20Risk%20Reduction.pdf">IJSER（2021）</a>。</p></div></footer>
+<script>
+/* 本案例的內容：要改案例、評分文字或題目，改這裡就好 */
+const CASE={
+ key:'FMEA-封裝測試', stepName:'製程站別', first:1, start:{s:8,o:4,d:7}, dAsk:'流到客戶前抓不抓得到？',
+ // 站別, 模式, 影響, 原因, 現行管制, S, O, D, 改善措施, 改後 S, O, D
+ rows:[
+  ['晶圓切割','晶片邊緣崩裂','裂紋逐漸延伸，使用一段時間後失效','刀片磨耗超過壽命','顯微鏡抽檢',7,5,6,'系統計算刀片使用次數，到期強制換刀，並加自動光學檢查',7,3,3],
+  ['打線','銲點沒有黏牢','線路時通時斷，客戶端功能異常','晶片銲墊表面有污染','抽樣做拉力與推球測試',8,4,7,'打線前加電漿清洗，並即時監控機台參數，超限就停機',8,2,4],
+  ['最終測試','不良品混入良品','客戶裝上不良晶片，可能使安全功能失效','用錯測試程式或分類設定','作業員核對工單',9,3,7,'掃描工單條碼自動載入程式並鎖定設定，開工前先測已知良品與不良品',9,2,3],
+  ['黏晶','黏晶膠內有空洞','散熱不良，晶片過熱、壽命縮短','點膠量不足，或烘烤升溫太快','X 光抽檢',7,5,5,'自動量測點膠量並回饋調整，鎖定烘烤溫度曲線',7,3,3],
+  ['封膠','封膠與內部材料脫層','水氣進入，焊到電路板時受熱膨脹而裂開','導線架表面污染，附著力不足','超音波掃描抽檢',8,4,5,'封膠前加電漿清洗，並管制材料開封後的時間',8,2,3]
+ ],
+ spots:[['晶片崩裂',0,80,60,158,216],['封膠脫層',4,235,60,235,209],['銲點脫落',1,390,60,288,207],['黏晶空洞',3,120,418,196,257],['誤放不良品',2,340,418,452,326]],
+ s:[[9,'9–10','危及人身安全或違反法規，例如車用安全功能失效'],[7,'7–8','產品失效或壽命明顯縮短，客戶退貨'],[4,'4–6','需要重工或報廢一部分，或影響下一站生產'],[2,'2–3','輕微外觀瑕疵，例如印字略淡'],[1,'1','沒有可察覺的影響']],
+ o:[[8,'8–10','經常發生，沒有有效的預防管制'],[6,'6–7','常發生，預防只有部分效果'],[4,'4–5','偶爾發生，預防管制有效'],[2,'2–3','很少發生，參數有監控並會自動停機'],[1,'1','已用防呆排除，這個原因不可能發生']],
+ d:[[7,'7–10','很難發現，沒有檢查或只靠人工核對'],[5,'5–6','用儀器抽檢，可能漏掉零星不良'],[2,'2–4','自動化全檢，能擋下不良品'],[1,'1','錯誤當下就會被偵測，無法流到下一站']],
+ quiz:[
+  ['「導線架表面污染，封膠與內部材料脫層，焊接時裂開。」失效模式是哪一個？',['導線架表面污染','封膠與內部材料脫層','焊接時裂開'],1,'污染是原因，脫層是模式，焊接時裂開是影響。'],
+  ['甲：S9 O3 D7，RPN 189；乙：S7 O5 D6，RPN 210。依 AP 該先處理哪一個？',['甲','乙','一樣急'],0,'甲的 AP 是 H，乙是 M。RPN 較高不代表比較急。'],
+  ['刀片使用次數一到，系統就強制換刀。這主要降低哪個分數？',['S','O','D'],1,'刀片不會用過頭，崩裂的原因就較少發生。這是預防，降低 O。'],
+  ['每千顆只抽檢 5 顆，D 可以評 1 分嗎？',['可以，因為有檢查','不可以，沒抽到的不良品仍會流出','只要儀器夠精密就可以'],1,'D 要看現行方法能不能攔下不良品。抽檢看不到大部分產品，再精密也一樣。'],
+  ['最終測試已經全檢，為什麼還要預防輕微的晶片裂紋？',['測試當下可能正常，之後才失效','裂紋只影響外觀','測試會自動修復裂紋'],0,'裂紋可能隨溫度變化慢慢延伸。出貨時功能正常，用了一段時間才壞。']
+ ]};
+</script>
+<script src="../共用/case.js"></script>
+</body>
+</html>
