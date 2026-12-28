@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DOE 教學</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../FMEA/共用/case.css">
+<style>
+:root{--hero:#cfc0f2;--on:#231545;--deep:#231545;--bg:light-dark(#fff,#171029);--ink:light-dark(#231545,#efe9fc);--soft:light-dark(#f3effc,#241a3d);--line:light-dark(#cdc2e4,#4e4270);--dim:light-dark(#645a7d,#aca1c6);--s1:light-dark(#2a78d6,#3987e5);--s2:light-dark(#eb6834,#d95926)}
+.btn[aria-pressed=true]{background:var(--deep);color:#fff}
+.hero .btn{background:transparent;color:var(--on);border-color:var(--on)}.hero .btn[aria-pressed=true]{background:var(--deep);color:#fff}
+.sets{display:grid;grid-template-columns:4em minmax(0,1fr);gap:10px 12px;align-items:center;margin:18px 0}
+.sets b{font-weight:900}.sets>div{display:flex;flex-wrap:wrap;gap:10px}
+.pan{max-width:440px;margin:auto}.pan svg{display:block;width:100%}
+.chart{position:relative}.chart svg{display:block;width:100%}
+.chart text{fill:var(--ink);font-size:13px}.chart .dim{fill:var(--dim)}
+.cap{margin:0 0 4px;font-size:15px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:4px 0}
+.legend svg{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
+.picks{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.answer{border-top:4px solid var(--ink);padding-top:14px;margin-top:26px}
+.fb{min-height:3.4em;margin-top:14px}
+.formula{font-size:19px;font-weight:700;margin:0 0 6px}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px clamp(20px,4vw,56px);margin-top:20px;align-items:start}
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:26px;margin:20px 0}
+.map{table-layout:fixed;max-width:520px}.map td{height:96px;text-align:center;vertical-align:middle;border:1px solid var(--line)}.map td b{display:block;font-size:30px;line-height:1.2}.map .best{outline:4px solid var(--ink);outline-offset:-4px}.map .off{color:var(--dim)}
+.num td:not(:first-child),.num th:not(:first-child){text-align:right}
+.set{max-width:820px}.set td,.set th{padding:6px;vertical-align:middle}
+#work input,#work select{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px;min-height:44px;width:100%}
+#sheet{min-width:900px}#sheet .y{width:110px}#sheet td,#sheet th{vertical-align:middle}
+#work [aria-invalid=true]{border:2px solid var(--red)}
+.goal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:820px;margin:14px 0}
+.heli{max-width:300px;margin:auto}.heli svg{display:block;width:100%}.heli text{fill:var(--ink);font-size:13px}
+@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.goal{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td,.stack th{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l)"：";font-weight:700}}
+@media print{#work input,#work select{font-size:10px;border:0;padding:1px;min-height:0}.tri>div{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><div class="in"><a href="../index.html">品質管理教學</a><a href="#what">認識 DOE</a><a href="#ofat">一次改一個？</a><a href="#effect">計算效應</a><a href="#inter">交互作用</a><a href="#rule">三個原則</a><a href="#how">實驗步驟</a><a href="#half">減少次數</a><a href="#work">分析表</a><a href="#heli">紙直升機</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+
+<header class="hero"><div class="in">
+  <div>
+    <h1>DOE：用最少的實驗，<br>找出最好的做法</h1>
+    <p>一鍋放 100 顆玉米粒，怎麼煮才能爆出最多好吃的爆米花？換換看三個條件，找出最好的組合。</p>
+    <div class="sets" id="h-set"></div>
+    <p id="h-tried" aria-live="polite" style="font-weight:700"></p>
+  </div>
+  <div>
+    <div class="pan" id="h-pan"></div>
+    <dl aria-live="polite"><div><dt>好吃的</dt><dd id="h-good"></dd></div><div><dt>沒爆開</dt><dd id="h-un"></dd></div><div><dt>燒焦</dt><dd id="h-burn"></dd></div></dl>
+  </div>
+</div></header>
+
+<main>
+<section id="what"><div class="in">
+  <h2>DOE 是有計畫地「一起改」</h2>
+  <p>DOE（Design of Experiments，實驗設計）先規劃好要做哪幾組條件，再用統計方法分析結果。它能回答三個問題：<strong>哪些條件真的有影響？影響多大？怎麼搭配最好？</strong></p>
+  <div class="scroll"><table class="stack"><thead><tr><th>名詞</th><th>意思</th><th>爆米花的例子</th></tr></thead><tbody>
+    <tr><th scope="row">因子 Factor</th><td>你要改變的條件</td><td>火力、時間、油量</td></tr>
+    <tr><th scope="row">水準 Level</th><td>每個因子要試的設定</td><td>中火和大火、3 分鐘和 5 分鐘、1 匙和 2 匙</td></tr>
+    <tr><th scope="row">反應值 Response</th><td>你要量的結果</td><td>100 顆裡有幾顆好吃的爆米花</td></tr>
+    <tr><th scope="row">效應 Effect</th><td>因子從低水準變成高水準，反應值平均改變多少</td><td>改成大火，平均少了約 14 顆</td></tr>
+    <tr><th scope="row">交互作用 Interaction</th><td>一個因子的影響，要看另一個因子怎麼設定</td><td>大火配 3 分鐘不錯，配 5 分鐘就燒焦</td></tr>
+  </tbody></table></div>
+  <p style="margin-top:22px">3 個因子、每個 2 個水準，全部組合是 2 × 2 × 2 = <strong>8 組</strong>，寫成 2³。每一種組合都做，叫做<strong>全因子實驗</strong>（Full Factorial）。</p>
+</div></section>
+
+<section id="ofat" class="soft"><div class="in">
+  <h2>一次只改一個，為什麼不夠？</h2>
+  <p>很多人會先固定其他條件，一次只改一個，比較好就留下來。從「中火、3 分鐘」開始，選一種做法看看會停在哪裡。油量固定 1 匙。</p>
+  <div class="picks" id="o-pick" role="group" aria-label="選擇實驗做法"><button class="btn" data-m="A">一次改一個，先試火力</button><button class="btn" data-m="B">一次改一個，先試時間</button><button class="btn" data-m="D">DOE：四種組合都做</button></div>
+  <div class="split">
+    <table class="map"><caption class="cap" style="text-align:left">好吃的爆米花（顆，兩鍋平均）</caption><thead><tr><td style="height:auto;border:0"></td><th scope="col">3 分鐘</th><th scope="col">5 分鐘</th></tr></thead><tbody id="o-map"></tbody></table>
+    <div aria-live="polite"><h3 id="o-t"></h3><ol id="o-l" style="padding-left:1.4em;margin:8px 0 14px"></ol><p id="o-w"></p></div>
+  </div>
+  <p style="margin-top:22px"><strong>DOE 還有一個好處：每一筆數據都會重複利用。</strong>做 8 組實驗時，火力、時間和油量的效應，都是用全部 8 組算出來的，不必為每個因子另外做一批。</p>
+</div></section>
+
+<section id="effect"><div class="in">
+  <h2>效應怎麼算？只要會算平均</h2>
+  <p>把低水準記成 −，高水準記成 ＋。下表是 8 組組合，每組煮兩鍋的平均。</p>
+  <div class="scroll"><table class="num" id="e-table" style="min-width:560px"></table></div>
+  <div class="two">
+    <div><h3>主效應：單一因子的影響</h3><p class="formula">高水準的平均 − 低水準的平均</p><p id="e-a"></p><p id="e-b"></p><p id="e-c"></p></div>
+    <div><h3>交互作用：兩個因子的搭配</h3><p class="formula">乘積為＋的平均 − 乘積為 − 的平均</p><p>火力和時間同號（＋＋ 或 −−）時，乘積是＋；異號時是 −。</p><p id="e-ab"></p></div>
+  </div>
+  <div class="answer"><h3>時間的主效應很小，代表時間不重要嗎？</h3><p>不對。中火時，拉長時間多了約 28 顆；大火時，拉長時間卻少了約 20 顆。兩個方向互相抵消，平均起來才看似很小。<strong>有明顯交互作用時，不要只看主效應。</strong></p></div>
+  <div class="answer"><h3>是真的有效，還是剛好？</h3><p>同樣的條件煮兩鍋，結果也不會完全一樣，這叫<strong>實驗誤差</strong>。效應要比誤差大得多，才算真的有影響，統計上叫做<strong>顯著</strong>。</p><p id="e-m"></p></div>
+</div></section>
+
+<section id="inter" class="soft"><div class="in">
+  <h2>看圖找交互作用：線有沒有平行</h2>
+  <p>橫軸放一個因子，兩條線代表另一個因子的兩個水準。<strong>兩條線大致平行，沒有交互作用；明顯不平行或交叉，就有交互作用。</strong></p>
+  <div class="split"><div><p class="cap">爆米花：火力與時間</p><p class="legend" id="i-leg"></p><div class="chart" id="i-ex"></div></div>
+  <div><h3>怎麼讀這張圖</h3><p>中火的線往上：時間越長越好。大火的線往下：時間越長越差。</p><p>所以不能只說「大火好」或「久一點好」，要說「<strong>中火配 5 分鐘最好</strong>」。</p></div></div>
+  <div class="answer"><h3>練習：這張圖有交互作用嗎？</h3><p id="r-no" class="note"></p>
+    <div class="split" style="margin-top:0"><div><p class="cap" id="r-q"></p><p class="legend" id="r-leg"></p><div class="chart" id="r-ch"></div></div>
+    <div><div class="picks" id="r-pick"><button class="btn" data-n="1">有交互作用</button><button class="btn" data-n="0">沒有明顯交互作用</button></div><p class="fb" id="r-fb" aria-live="polite"></p><button class="btn main" id="r-next">下一題</button></div></div></div>
+</div></section>
+
+<section id="rule"><div class="in">
+  <h2>三個原則，讓結果可以相信</h2>
+  <div class="three">
+    <div><h3>隨機化 Randomization</h3>用抽籤決定實驗順序。避免鍋子越來越熱這類變化，剛好混進某個因子裡。</div>
+    <div><h3>重複 Replication</h3>同一組條件，從頭再做一次。這樣才知道實驗誤差有多大。</div>
+    <div><h3>區集 Blocking</h3>已經知道會影響結果的條件，先分組再比較。例如玉米粒有兩包，就讓每一包都做完整的 8 組。</div>
+  </div>
+  <p style="margin-top:24px"><strong>重複不等於重複量測。</strong>同一鍋爆米花數兩次，只能看出數得準不準。要重新煮一鍋，才算重複實驗。</p>
+  <div class="answer"><h3>模擬：不隨機會怎樣？</h3>
+    <p>假設<strong>油量其實完全沒有影響</strong>，但是鍋子越煮越熱，結果會慢慢變好。一共煮 16 鍋，比較兩種順序算出來的油量效應。</p>
+    <div class="row"><button class="btn main" data-s="0">先煮完 1 匙，再煮 2 匙</button><button class="btn main" data-s="1">隨機順序</button><button class="btn" id="s-20">兩種各做 20 次</button><button class="btn" id="s-clr">清除</button></div>
+    <p id="s-msg" aria-live="polite" style="font-weight:700;min-height:3.4em"></p>
+    <div class="split" style="margin-top:0"><div><p class="cap">最近一次實驗：每一鍋的結果（顆）</p><p class="legend" id="s-leg"></p><div class="chart" id="s-run"></div></div>
+    <div><p class="cap">每次實驗算出來的油量效應（顆）</p><div class="chart" id="s-all"></div></div></div>
+    <p>隨機化不會讓每次都剛好等於 0，但是不會一直偏向同一邊。</p></div>
+</div></section>
+
+<section id="how" class="soft"><div class="in">
+  <h2>DOE 的八個步驟</h2>
+  <ol class="steps">
+    <li><h3>寫清楚目標</h3><p>例如「100 顆玉米粒，至少爆出 85 顆好吃的」。要能量測，不要只寫「更好吃」。</p></li>
+    <li><h3>確認反應值量得準</h3><p>先說好什麼叫「燒焦」。量測不可靠，實驗就白做了，可以先做 <a href="../MSA/index.html" style="color:inherit">MSA</a>。</p></li>
+    <li><h3>選因子</h3><p>找現場的人一起討論，再挑最可能的幾個。其他條件盡量固定，例如同一個鍋子、同一牌玉米。</p></li>
+    <li><h3>選水準</h3><p>兩個水準要拉開，差異才看得出來；但是不能超出安全或做得到的範圍。</p></li>
+    <li><h3>選實驗設計</h3><p>決定做幾組、重複幾次，並用抽籤排出順序。</p></li>
+    <li><h3>照計畫做實驗</h3><p>照順序做，每做一組就把條件調回來重新設定。有意外就記下來。</p></li>
+    <li><h3>分析結果</h3><p>先畫圖，再算效應，最後判斷哪些是顯著的。</p></li>
+    <li><h3>做確認實驗</h3><p>用找到的最佳條件再做幾次。結果接近預測，才寫進標準作業和<a href="../Control%20Plan/index.html" style="color:inherit">管制計畫</a>。</p></li>
+  </ol>
+</div></section>
+
+<section id="half"><div class="in">
+  <h2>因子很多時，可以只做一部分</h2>
+  <p>每多一個因子，全因子的組數就加倍。<strong>部分因子實驗</strong>（Fractional Factorial）只挑其中一部分組合來做，省時間，但是有代價。</p>
+  <div class="split">
+    <div class="scroll"><table class="num"><thead><tr><th>因子數（2 水準）</th><th>全因子</th><th>常見的部分因子</th></tr></thead><tbody>
+      <tr><th scope="row">3</th><td>8 組</td><td>4 組（解析度 III）</td></tr><tr><th scope="row">4</th><td>16 組</td><td>8 組（解析度 IV）</td></tr><tr><th scope="row">5</th><td>32 組</td><td>16 組（解析度 V）</td></tr><tr><th scope="row">6</th><td>64 組</td><td>16 組（解析度 IV）</td></tr><tr><th scope="row">7</th><td>128 組</td><td>8 組（解析度 III）</td></tr></tbody></table></div>
+    <div><h3>代價是「混淆」</h3><p>混淆（Confounding）是兩種影響混在一起，分不出是誰造成的。解析度（Resolution）越高，混淆越不嚴重。</p>
+    <ul class="gap"><li><strong>III：</strong>主效應會和兩因子交互作用混在一起。</li><li><strong>IV：</strong>主效應不會和兩因子交互作用混淆，但交互作用彼此會混淆。</li><li><strong>V：</strong>主效應和兩因子交互作用都分得開。</li></ul></div>
+  </div>
+  <div class="answer"><h3>試試看：爆米花只做一半，會得到什麼結論？</h3>
+    <div class="picks" id="f-pick"><button class="btn" data-f="0">做全部 8 組</button><button class="btn" data-f="1">只做一半，4 組</button></div>
+    <div class="split" style="margin-top:0"><div class="scroll"><table class="num" id="f-table"></table></div><div aria-live="polite"><p class="cap">算出來的油量效應</p><p id="f-n" style="font-size:44px;font-weight:900;line-height:1.2;margin:0 0 8px"></p><p id="f-t"></p></div></div></div>
+  <h3 style="margin-top:38px">該選哪一種設計？</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>設計</th><th>適合的情況</th><th>要注意</th></tr></thead><tbody>
+    <tr><th scope="row">全因子</th><td>2 到 4 個因子，想看清楚所有交互作用</td><td>因子一多，組數會暴增</td></tr>
+    <tr><th scope="row">部分因子</th><td>5 個以上的因子，先篩選出重要的</td><td>先查清楚哪些效應會混淆</td></tr>
+    <tr><th scope="row">田口方法 Taguchi</th><td>想讓產品在不同環境下都穩定，用直交表（例如 L8、L9、L18）安排實驗</td><td>直交表多半也有混淆，要先想好哪些交互作用重要</td></tr>
+    <tr><th scope="row">反應曲面法 RSM</th><td>重要因子已經找到，要找出最佳的數值</td><td>要做 3 個以上的水準，才看得出曲線</td></tr>
+  </tbody></table></div>
+  <p style="margin-top:20px"><strong>兩個水準看不到曲線。</strong>只做 3 分鐘和 5 分鐘，不會知道 4 分鐘是否更好。可以加做幾組「中心點」（所有數值都取中間），檢查有沒有彎曲。</p>
+</div></section>
+
+<section id="work" class="soft"><div class="in">
+  <h2>動手做：2³ 實驗分析表</h2>
+  <div class="intro"><p>這是爆米花實驗的示範（虛構資料）：8 組，每組煮兩鍋，總共 16 鍋。改改看數字，結論會跟著變。</p><p>也可以換成空白表，輸入自己的 3 個因子。從 Excel 複製多格後，點一個結果格直接貼上即可。內容存在這台電腦的瀏覽器裡。</p></div>
+  <div class="row"><button class="btn main" id="b-demo">載入爆米花示範</button><button class="btn" id="b-heli">載入紙直升機空白表</button><button class="btn" id="b-blank">換成空白表</button><button class="btn" id="b-ord">重新抽順序</button><button class="btn" id="b-undo">復原</button><button class="btn" id="b-csv">下載 CSV</button><button class="btn" id="b-print">列印</button></div>
+  <div class="goal"><label>反應值（要量什麼）<input type="text" id="w-y"></label><label>目標<select id="w-goal"><option value="1">越大越好</option><option value="-1">越小越好</option></select></label></div>
+  <div class="scroll"><table class="set"><thead><tr><th></th><th>因子名稱</th><th>低水準（−）</th><th>高水準（＋）</th></tr></thead><tbody id="w-f"></tbody></table></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="實驗數據表，可左右捲動" style="margin-top:20px"><table id="sheet"><thead></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:10px">「順序」是抽籤排出的先後，請照 1 到 16 的順序做實驗。</p>
+  <div class="answer" aria-live="polite"><h3 id="w-msg"></h3><p id="w-hint"></p><p id="w-next"></p></div>
+  <p class="cap" style="margin-top:24px">效應大小排名（柏拉圖）</p><div class="chart" id="w-p"></div><p class="note" id="w-pn"></p>
+  <h3 style="margin-top:28px">主效應圖</h3><div class="tri" id="w-main"></div>
+  <h3>交互作用圖</h3><div class="tri" id="w-int"></div>
+</div></section>
+
+<section id="heli"><div class="in">
+  <h2>自己做一次：紙直升機實驗</h2>
+  <p>只要紙、剪刀和迴紋針，就能做一次完整的 DOE。目標是讓紙直升機<strong>在空中停留最久</strong>。</p>
+  <div class="split">
+    <div class="heli"><svg viewBox="0 0 300 400" role="img" aria-label="紙直升機展開圖：上半部從中間剪開成兩片翅膀，下半部左右往內摺成機身，底部夾迴紋針"><g fill="none" stroke="var(--ink)" stroke-width="3"><path d="M80 20H200V230H170M80 20V230H110M110 230V370H170V230"/><path d="M140 20V210" stroke="var(--s2)"/><path d="M80 230H110M170 230H200" stroke="var(--s2)"/><path d="M80 210H200" stroke="var(--s1)" stroke-dasharray="7 6"/><path d="M80 230V370H110M200 230V370H170" stroke-width="2"/><path d="M110 230V370M170 230V370" stroke="var(--s1)" stroke-dasharray="7 6"/><path d="M132 382V350Q132 342 140 342T148 350V376" stroke="var(--dim)" stroke-width="4" stroke-linecap="round"/></g><path d="M222 20V210M222 230V370M216 20H228M216 210H228M216 230H228M216 370H228" stroke="var(--dim)" stroke-width="2"/><text x="234" y="120">翅膀長</text><text x="234" y="305">機身長</text><text x="58" y="395">夾迴紋針</text></svg>
+    <p class="note" style="margin-top:10px"><strong style="color:var(--s2)">橘色實線</strong>剪開，<strong style="color:var(--s1)">藍色虛線</strong>摺起來。兩片翅膀一片往前、一片往後摺。</p></div>
+    <div>
+      <div class="scroll"><table><thead><tr><th>因子</th><th>低水準</th><th>高水準</th></tr></thead><tbody><tr><th scope="row">翅膀長</th><td>6 公分</td><td>10 公分</td></tr><tr><th scope="row">機身長</th><td>5 公分</td><td>8 公分</td></tr><tr><th scope="row">迴紋針</th><td>1 個</td><td>2 個</td></tr></tbody></table></div>
+      <ol style="padding-left:1.4em">
+        <li>紙條統一寬 5 公分，用同一種紙。</li>
+        <li>8 種組合各做 2 架，總共 16 架，寫上編號。</li>
+        <li>照抽籤順序，每次都從同樣高度放手，例如 2 公尺。站在平地伸手放，不要爬高。</li>
+        <li>用手機錄影，從影片讀出落地秒數，比手按碼錶準。</li>
+        <li>把秒數填進分析表，看看哪個因子最重要。</li>
+        <li>照最佳組合再做 3 架，確認是不是真的飛最久。</li>
+      </ol>
+      <p style="margin-top:18px"><button class="btn main" id="h-go">到分析表填數據</button></p>
+    </div>
+  </div>
+</div></section>
+
+<section id="trap" class="soft"><div class="in">
+  <h2>DOE 常見的錯誤</h2>
+  <ul class="gap">
+    <li><h3>為了方便，照表格順序做</h3>溫度、疲勞、工具磨耗等變化，會混進後面才改的因子裡。</li>
+    <li><h3>兩個水準太接近</h3>3 分鐘和 3 分 10 秒幾乎沒差，重要的因子也會被看成沒影響。</li>
+    <li><h3>只看主效應就下結論</h3>有交互作用時，主效應可能互相抵消。先看交互作用圖。</li>
+    <li><h3>把不顯著當成完全沒影響</h3>不顯著只代表這次實驗看不出來。也可能是次數太少，或水準太接近。</li>
+    <li><h3>把結論用到沒試過的範圍</h3>只試過 3 到 5 分鐘，就不能推論 8 分鐘會怎樣。</li>
+    <li><h3>沒做確認實驗就改標準</h3>最佳組合要再做幾次，確定結果重現，才能正式採用。</li>
+    <li><h3>一次把所有預算用完</h3>第一次實驗通常只是篩選。先用一部分預算，再根據結果安排下一次。</li>
+  </ul>
+</div></section>
+
+<section id="quiz"><div class="in" style="max-width:900px"><h2>測驗：八題確認學會了</h2><div id="qs"></div><p id="q-score" aria-live="polite" style="font-weight:900;font-size:22px"></p><button class="btn" id="q-reset">重新作答</button></div></section>
+</main>
+
+<footer><div class="in"><p><a href="../index.html">回到品質管理教學</a></p>
+<p>案例與數字皆為教學用虛構資料。實際烹調請注意用火安全，不要離開爐火。</p>
+<p>延伸閱讀：<a href="https://www.itl.nist.gov/div898/handbook/pri/pri.htm">NIST 工程統計手冊：實驗設計</a>；<a href="https://asq.org/quality-resources/design-of-experiments">ASQ：Design of Experiments</a>；<a href="https://en.wikipedia.org/wiki/Design_of_experiments">維基百科 DOE 條目</a>。相關單元：<a href="../MSA/index.html">MSA</a>、<a href="../SPC/index.html">SPC</a>、<a href="../Control%20Plan/index.html">Control Plan</a>。</p></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sum=a=>a.reduce((x,y)=>x+y,0), mean=a=>sum(a)/a.length;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const press=(sel,f)=>$$(sel).forEach(b=>b.setAttribute('aria-pressed',f(b)));
+const sg=(v,d=1)=>(v<0?'−':'＋')+Math.abs(v).toFixed(d);
+$$('.stack').forEach(t=>t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.l=t.rows[0].cells[i].textContent)));
+
+/* ── 共用繪圖：寬度改變時重畫 ── */
+const painters=new Map();
+const ro=new ResizeObserver(es=>es.forEach(({target:t})=>{if(t.clientWidth!==t._w){t._w=t.clientWidth;painters.get(t)?.()}}));
+const plot=(el,f)=>{if(typeof el==='string')el=$(el);const go=()=>{if(el.clientWidth)el.innerHTML=f(el.clientWidth)};painters.set(el,go);go();ro.observe(el)};
+const mark=(k,x,y,r=5,t='')=>{const a=`fill="var(--s${k+1})" stroke="var(--bg)" stroke-width="2"`,c=t?`<title>${esc(t)}</title>`:'';return k?`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" ${a}>${c}</rect>`:`<circle cx="${x}" cy="${y}" r="${r+1}" ${a}>${c}</circle>`};
+const legend=n=>n.map((w,k)=>`<span><svg viewBox="0 0 16 16" aria-hidden="true">${mark(k,8,8)}</svg>${esc(w)}</span>`).join('');
+/* 兩點折線圖：lines 為 [[低,高],…]，xs 為橫軸兩個水準的名稱 */
+const lineplot=(lines,xs,lo,hi,label,d=0)=>W=>{const H=210,L=46,R=14,T=14,B=32,X=i=>L+(W-L-R)*(i?.8:.2),Y=v=>T+(hi-v)/(hi-lo||1)*(H-T-B);
+ return `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">`+[0,.5,1].map(q=>{const v=lo+(hi-lo)*q;return `<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text class="dim" x="0" y="${Y(v)+4}">${v.toFixed(d)}</text>`}).join('')
+ +lines.map((l,k)=>`<path d="M${X(0)} ${Y(l[0])}L${X(1)} ${Y(l[1])}" stroke="var(--s${k+1})" stroke-width="3"/>`+l.map((v,i)=>mark(k,X(i),Y(v),5,`${xs[i]}：${v.toFixed(d+1)}`)).join('')).join('')
+ +xs.map((x,i)=>`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${esc(x)}</text>`).join('')+'</svg>'};
+
+/* ── 爆米花數據：順序為 A 先變、再 B、再 C ── */
+const POP=[[59,62],[71,68],[86,89],[49,52],[61,58],[70,73],[90,87],[52,48]];
+const REST=[[37,4],[21,8],[10,4],[5,46],[36,3],[22,8],[7,3],[5,43]]; /* 第一鍋：沒爆開、燒焦 */
+const FAC=[['火力','中火','大火'],['時間','3 分鐘','5 分鐘'],['油量','1 匙','2 匙']];
+const bit=(i,k)=>i>>k&1, S=(i,k)=>bit(i,k)?1:-1;
+const EF=[[0],[1],[2],[0,1],[0,2],[1,2],[0,1,2]], es=(i,e)=>e.reduce((p,k)=>p*S(i,k),1);
+const T95=[0,12.706,4.303,3.182,2.776,2.571,2.447,2.365,2.306];
+const num=s=>{s=String(s).trim();return s===''?NaN:Number(s)};
+const calc=y=>{const c=y.map(r=>r.map(num).filter(Number.isFinite));if(c.some(r=>!r.length))return null;
+ const m=c.map(mean),eff=EF.map(e=>sum(m.map((v,i)=>es(i,e)*v))/4),df=sum(c.map(r=>r.length-1)),ss=sum(c.map((r,i)=>sum(r.map(v=>(v-m[i])**2))));
+ const mg=df?T95[df]*Math.sqrt(ss/df*sum(c.map(r=>1/r.length))/16):NaN;
+ return {m,eff,df,mg,avg:mean(m),sig:eff.map(v=>df>0&&Math.abs(v)>mg+1e-9)}};
+const D=calc(POP);
+
+/* ── 首屏 ── */
+let hs=[0,0,0];const seen=new Set();
+$('#h-set').innerHTML=FAC.map((f,k)=>`<b>${f[0]}</b><div role="group" aria-label="${f[0]}">${[0,1].map(v=>`<button class="btn" data-k="${k}" data-v="${v}">${f[v+1]}</button>`).join('')}</div>`).join('');
+const pop=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path fill="#fffaf0" stroke="#d9b36a" stroke-width="1.5" d="M-9 3C-14-3-8-10-3-7C0-13 9-11 8-5C14-4 13 5 7 5C6 11-2 12-4 7C-7 9-11 7-9 3Z"/><circle r="2.6" fill="#f2c14e"/></g>`;
+const kern=(x,y,a)=>`<path transform="translate(${x} ${y}) rotate(${a})" fill="#e08a00" stroke="#fff3d6" stroke-width="1" d="M0-6C5-3 5 5 0 6C-5 5-5-3 0-6Z"/>`;
+const burn=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path fill="#3a1a08" stroke="#c98a5a" stroke-width="1.3" d="M-8 3C-12-3-7-9-2-6C0-11 8-9 7-4C12-3 11 5 6 5C5 10-2 10-4 6C-6 8-10 6-8 3Z"/></g>`;
+const hero=()=>{const i=hs[0]+2*hs[1]+4*hs[2],g=POP[i][0],[u,b]=REST[i];seen.add(i);press('#h-set button',b=>hs[b.dataset.k]===+b.dataset.v);
+ const kind=Array(100);for(let n=0;n<100;n++)kind[n*37%100]=n<g?pop:n<g+u?kern:burn;
+ $('#h-pan').innerHTML=`<svg viewBox="0 0 440 340" role="img" aria-label="鍋子裡有好吃的爆米花 ${g} 顆、沒爆開 ${u} 顆、燒焦 ${b} 顆"><rect x="300" y="152" width="136" height="32" rx="16" fill="#231545"/><circle cx="170" cy="170" r="164" fill="#231545"/><circle cx="170" cy="170" r="150" fill="#6d6485"/>${kind.map((f,n)=>{const r=13.6*Math.sqrt(n+.5),t=n*2.39996;return f((170+r*Math.cos(t)).toFixed(1),(170+r*Math.sin(t)).toFixed(1),n*53%360)}).join('')}</svg>`;
+ $('#h-good').textContent=`${g} 顆`;$('#h-un').textContent=`${u} 顆`;$('#h-burn').textContent=`${b} 顆`;
+ const best=Math.max(...[...seen].map(j=>POP[j][0]));
+ $('#h-tried').textContent=seen.size<8?`已試 ${seen.size} / 8 種組合，目前最多 ${best} 顆。`:`8 種都試完了，最多 ${best} 顆：中火、5 分鐘、2 匙油。但是 1 匙油也有 86 顆，差這幾顆是真的還是剛好？往下看就知道。`};
+$('#h-set').onclick=e=>{const b=e.target.closest('button');if(b){hs[b.dataset.k]=+b.dataset.v;hero()}};
+hero();
+
+/* ── 一次改一個 ── */
+const M4=D.m.slice(0,4),nm=i=>`${FAC[0][1+bit(i,0)]}、${FAC[1][1+bit(i,1)]}`,f1=v=>v.toFixed(1);
+const OF={A:{p:[0,1,3],b:1,t:'停在大火、3 分鐘',l:['先做中火、3 分鐘。','改成大火，變好了，留下大火。','再改成 5 分鐘，變差了，改回 3 分鐘。'],w:'你會以為 69.5 顆就是最好。其實「中火、5 分鐘」有 87.5 顆，但是你從來沒試過。'},
+ B:{p:[0,2,3],b:2,t:'停在中火、5 分鐘',l:['先做中火、3 分鐘。','改成 5 分鐘，變好了，留下 5 分鐘。','再改成大火，變差了，改回中火。'],w:'這次剛好找到最好的組合，但是換個順序就會錯過。能不能找到，要看運氣。'},
+ D:{p:[0,1,2,3],b:2,t:'找到中火、5 分鐘',l:['四種組合全部做，順序用抽籤決定。','直接比較，最好的是中火、5 分鐘。','還能看出火力和時間會互相影響。'],w:'只比「一次改一個」多做一組，結論就不必靠運氣，也知道為什麼。'}};
+const ofat=k=>{const o=OF[k];press('#o-pick button',b=>b.dataset.m===k);
+ $('#o-map').innerHTML=[0,1].map(a=>`<tr><th scope="row" style="vertical-align:middle">${FAC[0][a+1]}</th>${[0,1].map(t=>{const i=a+2*t,n=o.p.indexOf(i);return `<td class="${n<0?'off':i===o.b?'best':''}">${n<0?'沒試過':`<b>${f1(M4[i])}</b>${k==='D'?(i===o.b?'最好':'已試'):`第 ${n+1} 組`+(i===o.b?'，留下':'')}`}</td>`}).join('')}</tr>`).join('');
+ $('#o-t').textContent=o.t;$('#o-l').innerHTML=o.l.map(x=>`<li>${x}</li>`).join('');$('#o-w').textContent=o.w};
+$('#o-pick').onclick=e=>{const b=e.target.closest('button');if(b)ofat(b.dataset.m)};
+ofat('A');
+
+/* ── 效應計算 ── */
+const pm=v=>v>0?'＋':'−';
+$('#e-table').innerHTML=`<thead><tr><th>組別</th><th>火力 A</th><th>時間 B</th><th>油量 C</th><th>A × B</th><th>兩鍋平均（顆）</th></tr></thead><tbody>${D.m.map((v,i)=>`<tr><th scope="row">${i+1}</th>${[0,1,2].map(k=>`<td>${pm(S(i,k))} ${FAC[k][1+bit(i,k)]}</td>`).join('')}<td>${pm(es(i,[0,1]))}</td><td>${f1(v)}</td></tr>`).join('')}</tbody>`;
+const hl=e=>[1,-1].map(s=>mean(D.m.filter((_,i)=>es(i,e)===s)).toFixed(2));
+[['a',0,'火力'],['b',1,'時間'],['c',2,'油量'],['ab',3,'火力 × 時間']].forEach(([id,j,n])=>{const [h,l]=hl(EF[j]);$('#e-'+id).textContent=`${n}：${h} − ${l} = ${sg(D.eff[j],2)}`});
+$('#e-m').innerHTML=`用兩鍋之間的差異計算，這次的界線大約是 <strong>±${D.mg.toFixed(1)} 顆</strong>（95% 信心水準）。火力、時間、火力 × 時間都超過界線。油量只有 ${sg(D.eff[2],1)}，分不出是真的還是剛好，所以<strong>選 1 匙比較省油</strong>。`;
+
+/* ── 交互作用圖與練習 ── */
+$('#i-leg').innerHTML=legend(['中火','大火']);
+const ab=(m,a,b)=>[0,1].map(q=>[0,1].map(p=>mean(m.filter((_,i)=>bit(i,a)===p&&bit(i,b)===q))));
+plot('#i-ex',lineplot(ab(D.m,1,0),['3 分鐘','5 分鐘'],40,100,'中火從 60 升到 88，大火從 70.5 降到 50.3，兩條線交叉'));
+const PR=[
+ {q:'洗衣：去污分數。橫軸是水溫',n:['一般洗劑','加強洗劑'],x:['冷水','溫水'],l:[[40,60],[55,75]],a:0,t:'兩條線平行。不管用哪種洗劑，溫水都多 20 分。'},
+ {q:'植物：一個月長高（公分）。橫軸是澆水量',n:['少日照','多日照'],x:['少水','多水'],l:[[50,22],[35,78]],a:1,t:'兩條線交叉。日照多時多澆水有幫助，日照少時多澆水反而不好。'},
+ {q:'烤餅乾：酥脆分數。橫軸是溫度',n:['8 分鐘','12 分鐘'],x:['160°C','180°C'],l:[[30,40],[38,85]],a:1,t:'沒有交叉，但是明顯不平行。溫度升高時，12 分鐘增加很多，8 分鐘只增加一點。這也是交互作用。'},
+ {q:'紙飛機：飛行距離分數。橫軸是紙的顏色',n:['短機翼','長機翼'],x:['白色','藍色'],l:[[35,35],[70,70]],a:0,t:'兩條水平線也是平行。紙的顏色沒有影響，機翼長度有影響，彼此沒有交互作用。'},
+ {q:'泡茶：喜好分數。橫軸是浸泡時間。實驗誤差大約 ±5 分',n:['綠茶','紅茶'],x:['2 分鐘','3 分鐘'],l:[[45,62],[60,79]],a:0,t:'兩條線只差一點點沒有平行，差距比實驗誤差還小，不能說有交互作用。實際數據很少完全平行。'}];
+let ri=0,rs=0,rd=false;
+const rhead=()=>$('#r-no').textContent=`第 ${ri+1} / ${PR.length} 題，目前答對 ${rs} 題`;
+const rdraw=()=>{const p=PR[ri];rd=false;rhead();$('#r-q').textContent=p.q;$('#r-leg').innerHTML=legend(p.n);plot('#r-ch',lineplot(p.l,p.x,0,100,p.n.map((n,k)=>`${n}從 ${p.l[k][0]} 到 ${p.l[k][1]}`).join('；')));$('#r-fb').textContent='';$('#r-next').disabled=true;$('#r-next').textContent=ri===PR.length-1?'看結果':'下一題';$$('#r-pick button').forEach(b=>{b.disabled=false;b.classList.remove('main')})};
+$('#r-pick').onclick=e=>{const b=e.target.closest('button');if(!b||rd||ri<0)return;rd=true;const p=PR[ri],ok=+b.dataset.n===p.a;if(ok)rs++;rhead();$('#r-fb').textContent=(ok?'答對了。':'不對。')+p.t;
+ $$('#r-pick button').forEach(x=>{x.disabled=+x.dataset.n!==p.a;x.classList.toggle('main',+x.dataset.n===p.a)});$('#r-next').disabled=false};
+$('#r-next').onclick=()=>{if(ri<0){ri=rs=0;rdraw();return}if(ri<PR.length-1){ri++;rdraw();return}
+ $('#r-no').textContent='練習完成';$('#r-fb').textContent=`答對 ${rs} / ${PR.length} 題。`+(rs===PR.length?'全部正確！':'記得先看線有沒有平行，再和實驗誤差比較。');$$('#r-pick button').forEach(b=>{b.disabled=true;b.classList.remove('main')});$('#r-next').textContent='再做一次';ri=-1};
+rdraw();
+
+/* ── 隨機化模擬：油量真正效應為 0，每多煮一鍋平均增加 0.8 顆 ── */
+let hist=[[],[]],last=null;
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+const trial=r=>{const o=Array.from({length:16},(_,i)=>i<8?0:1);if(r)shuffle(o);const y=o.map((_,i)=>62+.8*i+2.2*gauss()),m=[0,1].map(k=>mean(y.filter((_,i)=>o[i]===k)));last={r,o,y,m,e:m[1]-m[0]};hist[r].push(last.e)};
+$('#s-leg').innerHTML=legend(['1 匙油','2 匙油']);
+const sdraw=()=>{
+ plot('#s-run',W=>{const H=220,L=34,R=8,T=10,B=36,X=i=>L+12+i*(W-L-R-24)/15,Y=v=>T+(84-v)/30*(H-T-B),p=last;
+  return `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${p?`1 匙平均 ${f1(p.m[0])}，2 匙平均 ${f1(p.m[1])}`:'尚未做實驗'}">`+[60,70,80].map(v=>`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text class="dim" x="0" y="${Y(v)+4}">${v}</text>`).join('')
+  +(p?p.m.map((v,k)=>`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--s${k+1})" stroke-width="2" stroke-dasharray="6 5"/>`).join('')+p.y.map((v,i)=>mark(p.o[i],X(i),Y(v),5,`第 ${i+1} 鍋，${FAC[2][1+p.o[i]]}：${f1(v)}`)).join(''):`<text x="${W/2}" y="${H/2-20}" text-anchor="middle">按上面的按鈕開始</text>`)
+  +[0,7,15].map(i=>`<text class="dim" x="${X(i)}" y="${H-20}" text-anchor="middle">${i+1}</text>`).join('')+`<text class="dim" x="${(L+W)/2}" y="${H-3}" text-anchor="middle">第幾鍋（虛線是平均）</text></svg>`});
+ plot('#s-all',W=>{const H=220,X=v=>12+(Math.max(-10,Math.min(14,v))+10)/24*(W-24),rows=[['先煮完 1 匙，再煮 2 匙',44],['隨機順序',122]];
+  return `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${rows.map((r,k)=>`${r[0]}做了 ${hist[k].length} 次${hist[k].length?'，平均效應 '+f1(mean(hist[k])):''}`).join('；')}"><path d="M${X(0)} 28V186" stroke="var(--ink)" stroke-width="2"/><text x="${X(0)}" y="14" text-anchor="middle">真正的效應是 0</text><path d="M12 186H${W-12}" stroke="var(--dim)"/>`
+  +[-10,-5,0,5,10].map(v=>`<text class="dim" x="${X(v)}" y="204" text-anchor="middle">${v}</text>`).join('')
+  +rows.map((r,k)=>`<text x="12" y="${r[1]}" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:5px">${r[0]}</text>`+hist[k].map((e,i)=>`<circle cx="${X(e)}" cy="${r[1]+18+i*7%29}" r="5" fill="var(--dim)" opacity=".6"/>`).join('')).join('')+'</svg>'})};
+$$('[data-s]').forEach(b=>b.onclick=()=>{const r=+b.dataset.s;trial(r);if(hist[r].length>200)hist[r].shift();$('#s-msg').textContent=`這次算出油量效應 ${sg(last.e)} 顆。`+(r?'高低有隨機誤差，多做幾次看看會落在哪裡。':'油量其實沒有影響，差異來自鍋子越來越熱。');sdraw()});
+$('#s-20').onclick=()=>{for(let i=0;i<20;i++){trial(0);trial(1)}hist=hist.map(h=>h.slice(-200));$('#s-msg').textContent=`照順序做，平均效應是 ${sg(mean(hist[0]))} 顆，固定偏向 2 匙。隨機順序的平均是 ${sg(mean(hist[1]))} 顆，散在 0 的兩邊。`;sdraw()};
+$('#s-clr').onclick=()=>{hist=[[],[]];last=null;$('#s-msg').textContent='';sdraw()};
+sdraw();
+
+/* ── 只做一半：C = A × B ── */
+const frac=h=>{press('#f-pick button',b=>+b.dataset.f===h);const inn=i=>!h||S(i,2)===es(i,[0,1]),a=[1,-1].map(s=>mean(D.m.filter((_,i)=>inn(i)&&S(i,2)===s)));
+ $('#f-table').innerHTML=`<thead><tr><th>火力</th><th>時間</th><th>油量</th><th>平均（顆）</th></tr></thead><tbody>${D.m.map((v,i)=>`<tr${inn(i)?'':' style="color:var(--dim)"'}>${[0,1,2].map(k=>`<td${k?'':' style="text-align:left"'}>${FAC[k][1+bit(i,k)]}</td>`).join('')}<td>${inn(i)?f1(v):'沒做'}</td></tr>`).join('')}</tbody>`;
+ $('#f-n').textContent=sg(a[0]-a[1])+' 顆';
+ $('#f-t').textContent=h?'看起來 2 匙油非常糟！但這是錯的。這 4 組裡，油量的＋和 −，剛好與「火力 × 時間」的＋和 − 完全相同。真正有影響的是火力和時間的搭配，卻被算到油量頭上，這就是混淆。':'油量幾乎沒有影響。8 組都做，油量的效應和「火力 × 時間」分得開。'};
+$('#f-pick').onclick=e=>{const b=e.target.closest('button');if(b)frac(+b.dataset.f)};
+frac(1);
+
+/* ── 分析表 ── */
+const KEY='qm-doe-v1',order=()=>shuffle(Array.from({length:16},(_,i)=>i+1));
+const make=(y,g,f,d)=>({yn:y,goal:g,f:f.map(r=>[...r]),y:d?d.map(r=>r.map(String)):Array.from({length:8},()=>['','']),ord:order()});
+const demo=()=>make('好吃的爆米花（顆）','1',FAC,POP), blank=()=>make('','1',[['','',''],['','',''],['','','']]);
+const heli=()=>make('落地時間（秒）','1',[['翅膀長','6 公分','10 公分'],['機身長','5 公分','8 公分'],['迴紋針','1 個','2 個']]);
+const okSt=s=>s&&typeof s.yn==='string'&&['1','-1'].includes(s.goal)&&Array.isArray(s.f)&&s.f.length===3&&s.f.every(r=>Array.isArray(r)&&r.length===3)&&Array.isArray(s.y)&&s.y.length===8&&s.y.every(r=>Array.isArray(r)&&r.length===2)&&Array.isArray(s.ord)&&s.ord.length===16&&s.ord.every(Number.isInteger);
+let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(!okSt(st))st=demo();
+let undo=[],editing=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const snap=()=>{undo.push(JSON.stringify(st));if(undo.length>30)undo.shift()};
+const fn=k=>String(st.f[k][0]).trim()||'因子 '+'ABC'[k], lv=(k,v)=>String(st.f[k][v+1]).trim()||(v?'高':'低');
+const en=e=>e.map(fn).join(' × ');
+const PAIR=[[0,1],[0,2],[1,2]];
+$('#w-f').innerHTML=[0,1,2].map(k=>`<tr><th scope="row">${'ABC'[k]}</th>${['名稱','低水準','高水準'].map((n,j)=>`<td><input type="text" id="f-${k}-${j}" data-k="${k}" data-j="${j}" aria-label="因子 ${'ABC'[k]} ${n}"></td>`).join('')}</tr>`).join('');
+$('#w-main').innerHTML=[0,1,2].map(k=>`<div><p class="cap" id="mt-${k}"></p><div class="chart" id="mc-${k}"></div></div>`).join('');
+$('#w-int').innerHTML=[0,1,2].map(k=>`<div><p class="cap" id="it-${k}"></p><p class="legend" id="il-${k}"></p><div class="chart" id="ic-${k}"></div></div>`).join('');
+$('#sheet thead').innerHTML=`<tr><th>組別</th>${[0,1,2].map(k=>`<th id="hd-${k}"></th>`).join('')}<th>順序</th><th>第 1 次結果</th><th>順序</th><th>第 2 次結果</th><th>平均</th></tr>`;
+
+const totals=()=>{const c=calc(st.y),yn=st.yn.trim()||'反應值',g=+st.goal;
+ [0,1,2].forEach(k=>$('#hd-'+k).textContent=fn(k));
+ st.y.forEach((r,i)=>{[0,1,2].forEach(k=>$(`#l-${i}-${k}`).textContent=`${pm(S(i,k))} ${lv(k,bit(i,k))}`);const v=r.map(num).filter(Number.isFinite);$('#a-'+i).textContent=v.length?mean(v).toFixed(2):'–';r.forEach((s,j)=>$(`#y-${i}-${j}`).setAttribute('aria-invalid',String(s).trim()!==''&&!Number.isFinite(num(s))))});
+ $('#b-undo').disabled=!undo.length;
+ [0,1,2].forEach(k=>{$('#mt-'+k).textContent=fn(k);const [a,b]=PAIR[k];$('#it-'+k).textContent=`${fn(a)} 與 ${fn(b)}`;$('#il-'+k).innerHTML=legend([0,1].map(v=>`${fn(a)}：${lv(a,v)}`))});
+ if(!c){$('#w-msg').textContent=`還有 ${st.y.filter(r=>!r.some(v=>Number.isFinite(num(v)))).length} 組沒有結果。`;$('#w-hint').textContent='8 組都至少填一個數字，就會算出效應並畫圖。兩次都填，才能判斷是否顯著。';$('#w-next').textContent=$('#w-pn').textContent='';['#w-p',...[0,1,2].flatMap(k=>['#mc-'+k,'#ic-'+k])].forEach(s=>plot(s,()=>'<p class="note">等待數據</p>'));return}
+ const has=c.df>0,rank=c.eff.map((v,j)=>({v,j,s:c.sig[j]})).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)),sig=rank.filter(r=>r.s),use=has?sig:rank;
+ const pred=c.m.map((_,i)=>c.avg+sum(use.map(r=>r.v/2*es(i,EF[r.j]))));
+ const inv=[0,1,2].map(k=>use.some(r=>EF[r.j].includes(k)));let best=0;pred.forEach((p,i)=>{if(g*(p-pred[best])>1e-9)best=i});
+ const dg=Math.max(...st.y.flat().map(v=>(String(v).trim().split('.')[1]||'').length));
+ if(has&&!sig.length){$('#w-msg').textContent='沒有任何因子的影響是顯著的。';$('#w-hint').textContent='可能真的沒有影響，也可能是兩個水準太接近、誤差太大，或漏掉重要的因子。';$('#w-next').textContent='可以把水準拉開、增加重複次數，或重新討論要選哪些因子。'}
+ else{const combo=[0,1,2].filter(k=>inv[k]).map(k=>`${fn(k)}「${lv(k,bit(best,k))}」`).join('、'),free=[0,1,2].filter(k=>!inv[k]).map(fn);
+  $('#w-msg').textContent=`建議條件：${combo}，預測${yn}約 ${pred[best].toFixed(dg+1)}`;
+  $('#w-hint').textContent=has?`顯著的影響：${sig.map(r=>`${en(EF[r.j])}（${sg(r.v,dg+1)}）`).join('、')}。`+(free.length?`${free.join('、')}看不出影響，可以選便宜或方便的設定。`:''):'每組只有一次結果，無法估計誤差，不能判斷效應是真的還是剛好。這個建議只是目前看到的最好組合。';
+  $('#w-next').textContent='下一步：用這個條件再做幾次確認實驗，看看結果是否接近預測。'}
+ const names=rank.map(r=>en(EF[r.j]));
+ plot('#w-p',W=>{const rh=34,H=rh*7+34,L=Math.min(190,W*.42),R=58,mx=Math.max(Math.abs(rank[0].v),has?c.mg:0)||1,X=v=>L+Math.abs(v)/mx*(W-L-R),cut=Math.max(4,Math.floor(L/14));
+  return `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="效應排名：${esc(rank.map((r,i)=>names[i]+' '+sg(r.v,2)).join('、'))}">`+rank.map((r,i)=>`<text x="0" y="${i*rh+21}"><title>${esc(names[i])}</title>${esc(names[i].length>cut?names[i].slice(0,cut-1)+'…':names[i])}</text><rect x="${L}" y="${i*rh+6}" width="${Math.max(1,X(r.v)-L)}" height="22" rx="3" fill="${r.s||!has?'var(--s1)':'var(--dim)'}" ${r.s||!has?'':'opacity=".5"'}/><text x="${Math.max(X(r.v),has&&!r.s?X(c.mg):0)+7}" y="${i*rh+21}" style="paint-order:stroke;stroke:var(--soft);stroke-width:5px">${sg(r.v,dg+1)}</text>`).join('')
+  +(has?`<path d="M${X(c.mg)} 0V${rh*7+6}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 5"/><text x="${Math.max(L+40,Math.min(W-60,X(c.mg)))}" y="${H-6}" text-anchor="middle">界線 ${c.mg.toFixed(dg+1)}</text>`:'')+'</svg>'});
+ $('#w-pn').textContent=has?`長條超過紅色虛線（95% 信心水準）就算顯著。${c.mg<1e-9?'兩次結果完全相同，誤差算成 0，請確認有沒有真的重做。':''}`:'填入第 2 次結果後，會出現判斷顯著的界線。';
+ const lo=Math.min(...c.m),hi=Math.max(...c.m),pd=(hi-lo||1)*.08,d=hi-lo<5?dg+1:0;
+ [0,1,2].forEach(k=>{const l=[0,1].map(v=>mean(c.m.filter((_,i)=>bit(i,k)===v)));plot('#mc-'+k,lineplot([l],[lv(k,0),lv(k,1)],lo-pd,hi+pd,`${fn(k)}從 ${l[0].toFixed(2)} 變成 ${l[1].toFixed(2)}`,d));
+  const [a,b]=PAIR[k],q=ab(c.m,b,a);plot('#ic-'+k,lineplot(q,[0,1].map(v=>`${fn(b)}：${lv(b,v)}`),lo-pd,hi+pd,q.map((z,v)=>`${fn(a)} ${lv(a,v)}：${z[0].toFixed(2)} 到 ${z[1].toFixed(2)}`).join('；'),d))})};
+const draw=()=>{$('#w-y').value=st.yn;$('#w-goal').value=st.goal;st.f.forEach((r,k)=>r.forEach((v,j)=>$(`#f-${k}-${j}`).value=v));
+ $('#sheet tbody').innerHTML=st.y.map((r,i)=>`<tr><th scope="row">${i+1}</th>${[0,1,2].map(k=>`<td id="l-${i}-${k}"></td>`).join('')}${r.map((v,j)=>`<td>${st.ord[i+8*j]}</td><td class="y"><input type="text" inputmode="decimal" id="y-${i}-${j}" data-i="${i}" data-j="${j}" value="${esc(v)}" aria-label="第 ${i+1} 組第 ${j+1} 次結果"></td>`).join('')}<td id="a-${i}" style="font-weight:700"></td></tr>`).join('');totals()};
+const change=f=>{snap();f();editing=null;save();draw()};
+const edit=t=>{if(editing!==t.id){snap();editing=t.id}};
+$('#work').addEventListener('focusin',()=>editing=null);
+$('#work').addEventListener('input',e=>{const t=e.target,{i,j,k}=t.dataset;edit(t);if(t.id==='w-y')st.yn=t.value;else if(t.id==='w-goal')st.goal=t.value;else if(k!=null)st.f[k][j]=t.value;else if(i!=null)st.y[i][j]=t.value;save();totals()});
+$('#sheet').addEventListener('paste',e=>{const {i,j}=e.target.dataset;if(i==null)return;const t=e.clipboardData.getData('text').replace(/\r/g,'').replace(/\n+$/,'');if(!/[\t\n]/.test(t))return;e.preventDefault();
+ change(()=>t.split('\n').forEach((l,a)=>{const r=st.y[+i+a];if(r)l.split('\t').forEach((v,b)=>{if(+j+b<2)r[+j+b]=v.trim()})}));$(`#y-${i}-${j}`).focus()});
+$('#b-demo').onclick=()=>change(()=>st=demo());
+$('#b-heli').onclick=()=>change(()=>st=heli());
+$('#h-go').onclick=()=>{const h=heli();if(JSON.stringify(st.f)!==JSON.stringify(h.f))change(()=>st=h);$('#work').scrollIntoView()};
+$('#b-blank').onclick=()=>change(()=>st=blank());
+$('#b-ord').onclick=()=>change(()=>st.ord=order());
+$('#b-undo').onclick=()=>{if(undo.length){st=JSON.parse(undo.pop());editing=null;save();draw()}};
+$('#b-print').onclick=()=>print();
+$('#b-csv').onclick=()=>{const c=calc(st.y),q=v=>{v=String(v);if(/^[=+\-@]/.test(v)&&!Number.isFinite(num(v)))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const out=[['反應值',st.yn],['目標',st.goal==='1'?'越大越好':'越小越好'],[],['組別',fn(0),fn(1),fn(2),'順序','第 1 次結果','順序','第 2 次結果','平均'],...st.y.map((r,i)=>[i+1,...[0,1,2].map(k=>lv(k,bit(i,k))),st.ord[i],r[0],st.ord[i+8],r[1],c?c.m[i].toFixed(4):''])];
+ if(c)out.push([],['效應','大小','是否顯著（95%）'],...c.eff.map((v,j)=>[en(EF[j]),v.toFixed(4),c.df?(c.sig[j]?'顯著':'不顯著'):'無法判斷']),...(c.df?[['顯著界線',c.mg.toFixed(4)]]:[]));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+out.map(l=>l.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='DOE實驗分析表.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+draw();
+
+/* ── 測驗 ── */
+const Q=[
+ ['在爆米花實驗裡，「3 分鐘」和「5 分鐘」是什麼？',['時間這個因子的兩個水準','兩個反應值','兩個交互作用'],0,'時間是因子，3 分鐘和 5 分鐘是它的水準。'],
+ ['4 個因子，每個 2 個水準，全因子實驗要做幾組（不含重複）？',['8 組','16 組','24 組'],1,'2 × 2 × 2 × 2 = 16。'],
+ ['一次只改一個因子，最大的缺點是什麼？',['一定比 DOE 貴','不能量測反應值','看不出因子之間的交互作用'],2,'沒試過的組合可能更好，但一次改一個不會發現。'],
+ ['交互作用圖上的兩條線明顯交叉，代表什麼？',['實驗做錯了','一個因子的影響，要看另一個因子怎麼設定','兩個因子都沒有影響'],1,'線不平行就是有交互作用，最佳條件要一起選。'],
+ ['為什麼要用抽籤決定實驗順序？',['避免隨時間的變化混進某個因子','讓實驗更快做完','讓每次結果都一樣'],0,'例如鍋子越來越熱。隨機化讓這種影響分散到各組。'],
+ ['下面哪一個才是「重複實驗」？',['同一鍋爆米花數兩次','把同一個數字抄兩遍','用同樣條件重新煮一鍋'],2,'要從頭重做，才看得到真正的實驗誤差。'],
+ ['油量的效應不顯著，最合適的做法是什麼？',['宣布油量永遠沒有影響','在試過的範圍內，選便宜或方便的設定','刪掉油量的數據'],1,'不顯著只代表這次看不出來，所以在試過的範圍內選省錢的即可。'],
+ ['找到最佳組合之後，下一步是什麼？',['做確認實驗','馬上修改所有標準','再加入 10 個因子'],0,'結果能重現，才能寫進標準作業。']
+];
+let ans;
+const score=()=>{const n=Object.keys(ans).length,k=Object.entries(ans).filter(([q,x])=>Q[q][2]===x).length;$('#q-score').textContent=n<Q.length?`已作答 ${n} / ${Q.length} 題`:`答對 ${k} / ${Q.length} 題。${k===Q.length?'全部正確！':'看看解說，再試一次。'}`};
+const quiz=()=>{ans={};$('#qs').innerHTML=Q.map((q,i)=>`<fieldset><legend>${i+1}. ${q[0]}</legend><div>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-a="${j}">${o}</button>`).join('')}</div><p class="why" aria-live="polite"></p></fieldset>`).join('');score()};
+$('#qs').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=+b.dataset.q,a=+b.dataset.a,f=b.closest('fieldset');ans[q]=a;
+ f.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===Q[q][2]){x.classList.add('ok');x.prepend('✓ ')}else if(j===a){x.classList.add('no');x.prepend('✗ ')}});
+ f.querySelector('.why').textContent=(a===Q[q][2]?'答對了。':'不對。')+Q[q][3];score()};
+$('#q-reset').onclick=()=>{quiz();$('#quiz').scrollIntoView()};
+quiz();
+}
+</script>
+<!-- 瀏覽人次統計（GoatCounter，不使用 cookie） -->
+<script data-goatcounter="https://brianyehquality-class.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
