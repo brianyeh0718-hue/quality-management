@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APQP 教學</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../FMEA/共用/case.css">
+<style>
+:root{--hero:#1546c0;--on:#fff;--deep:#0b1f52;--bg:light-dark(#fff,#0a1330);--ink:light-dark(#0f1c40,#e9eeff);--soft:light-dark(#e6edff,#14214a);--line:light-dark(#bccaf0,#35467d)}
+.hero .in{display:block}.hero dl div{grid-template-columns:7.2em minmax(0,1fr)}
+.show{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:26px}
+.gantt{position:relative;padding-bottom:34px}
+.gantt button{display:block;position:relative;z-index:1;border:0;border-radius:6px;background:#b9ccff;color:#0b1f52;font-weight:700;padding:6px 10px;margin-bottom:9px;min-height:50px;text-align:left;line-height:1.25}
+.gantt button[aria-pressed=true]{background:#ffd23f}
+.mile{position:absolute;top:0;bottom:0;border-left:2px dashed #ffffff70}
+.mile span{position:absolute;bottom:0;left:0;transform:translateX(-50%);font-size:14px;white-space:nowrap;background:var(--hero);padding:0 3px}
+.show svg{width:100%;height:auto;display:block;max-width:420px;margin:auto}
+.show svg [data-p]{display:none}.show svg [data-p].on{display:inline}
+.card{border-top:4px solid var(--ink);padding-top:18px;margin-top:22px}
+.picks{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.fb{min-height:3.4em;margin-top:14px}
+#sheet{min-width:1060px}#sheet textarea{min-height:60px;min-width:150px}
+#sheet select{width:auto;min-width:92px;min-height:44px}#sheet input{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px;min-height:44px}
+.late{color:var(--red);font-weight:900}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin:20px 0 24px}
+.gates b{display:block}.bar{height:10px;border-radius:9px;background:var(--line);margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:#2f6bff}
+.tag{display:inline-block;border-radius:6px;padding:1px 9px;font-weight:700;font-size:15px}
+.tag.go{background:#17694f;color:#fff}.tag.stop{background:#c41e34;color:#fff}.tag.wait{background:#ffd23f;color:#0b1f52}
+@media(max-width:820px){.show{grid-template-columns:minmax(0,1fr)}.gantt button{font-size:15px}.show svg{max-width:300px}}
+@media print{.gates{grid-template-columns:repeat(5,1fr)}#sheet input{font-size:9px;border:0;padding:2px;min-height:0}#sheet select{min-height:0}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td,.stack th{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l)"：";font-weight:700}}
+</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><div class="in"><a href="../index.html">品質管理教學</a><a href="#what">認識 APQP</a><a href="#tools">核心工具</a><a href="#sort">文件分類</a><a href="#gate">關卡審查</a><a href="#work">追蹤表</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+
+<header class="hero"><div class="in">
+  <h1>APQP：新產品量產前，<br>把品質先規劃好</h1>
+  <p>跟著一個「車用手機無線充電座」，從構想走到量產。點五個階段，看每一步要完成什麼。</p>
+  <div class="show">
+    <div class="gantt" id="gantt" role="group" aria-label="APQP 五個階段的時程，彼此重疊"></div>
+    <svg viewBox="0 0 400 270" role="img" aria-label="無線充電座從草圖到量產的樣子">
+      <g data-p="0"><path d="M60 176L92 96H308L340 176Q344 196 324 196H76Q56 196 60 176z" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="12 9"/><circle cx="200" cy="146" r="34" fill="none" stroke="#ffd23f" stroke-width="4" stroke-dasharray="9 7"/><g fill="#fff" font-size="20" font-weight="700" text-anchor="middle"><text x="200" y="62">安全、快充、放得穩</text><text x="200" y="240">把客戶的話變成目標</text></g></g>
+      <g data-p="1"><path d="M70 90L98 24H302L330 90Q332 102 318 102H82Q68 102 70 90z" fill="#25335e"/><path d="M98 24H302L306 34H94z" fill="#4a5c96"/><ellipse cx="200" cy="150" rx="70" ry="22" fill="none" stroke="#e98a3c" stroke-width="7"/><ellipse cx="200" cy="150" rx="46" ry="14" fill="none" stroke="#e98a3c" stroke-width="7"/><ellipse cx="200" cy="150" rx="22" ry="6" fill="none" stroke="#e98a3c" stroke-width="7"/><path d="M96 196H304L322 236H78z" fill="#1f8a63"/><g fill="#0b1f52"><rect x="130" y="204" width="34" height="18"/><rect x="186" y="204" width="50" height="22"/><rect x="258" y="206" width="22" height="14"/></g><path d="M52 60V220M348 60V220" stroke="#ffd23f" stroke-width="3" stroke-dasharray="6 6"/></g>
+      <g data-p="2"><g id="unit3"><path d="M40 176L56 132H144L160 176z" fill="#25335e"/><circle cx="100" cy="154" r="13" fill="none" stroke="#e98a3c" stroke-width="5"/><path d="M240 176L256 132H344L360 176z" fill="#25335e"/><circle cx="300" cy="154" r="13" fill="none" stroke="#e98a3c" stroke-width="5"/></g><rect y="176" width="400" height="24" fill="#0b1f52"/><g fill="#ffd23f"><circle cx="40" cy="188" r="7"/><circle cx="120" cy="188" r="7"/><circle cx="200" cy="188" r="7"/><circle cx="280" cy="188" r="7"/><circle cx="360" cy="188" r="7"/></g><path d="M200 18V66L262 96L298 118" fill="none" stroke="#fff" stroke-width="15" stroke-linejoin="round"/><circle cx="200" cy="66" r="13" fill="#ffd23f"/><circle cx="262" cy="96" r="11" fill="#ffd23f"/><rect x="166" y="6" width="68" height="16" fill="#fff"/></g>
+      <g data-p="3"><path d="M40 222H370" stroke="#fff" stroke-width="4"/><path d="M128 220C172 220 178 60 205 60S238 220 282 220z" fill="#b9ccff"/><path d="M90 40V222M320 40V222" stroke="#ff8290" stroke-width="5"/><path d="M205 60V222" stroke="#0b1f52" stroke-width="3" stroke-dasharray="7 6"/><g fill="#fff" font-size="18" font-weight="700" text-anchor="middle"><text x="90" y="28">規格下限</text><text x="320" y="28">規格上限</text><text x="205" y="252">試產數據要穩穩落在規格內</text></g></g>
+      <g data-p="4"><path d="M40 190L78 106H322L360 190Q364 214 340 214H60Q36 214 40 190z" fill="#25335e"/><path d="M78 106H322L330 122H70z" fill="#4a5c96"/><path d="M130 180L152 34Q154 24 164 24H252Q262 24 263 34L274 180Q274 192 262 192H142Q130 192 130 180z" fill="#0b1f52"/><path d="M142 176L162 36H252L263 176z" fill="#e6edff"/><path d="M212 62L180 116H204L194 156L230 100H206z" fill="#ffb800"/></g>
+    </svg>
+  </div>
+  <dl aria-live="polite"><div><dt>要回答的問題</dt><dd id="p-ask"></dd></div><div><dt>主要產出</dt><dd id="p-out"></dd></div><div><dt>充電座怎麼做</dt><dd id="p-case"></dd></div></dl>
+</div></header>
+
+<main>
+<section id="what"><div class="in">
+  <h2>APQP 是新產品的品質路線圖</h2>
+  <p>APQP（Advanced Product Quality Planning，先期產品品質規劃）把「從構想到量產」分成五個階段。每個階段都先講好要交出什麼、誰負責、什麼時候完成，<strong>確認過關才往下走</strong>。</p>
+  <p>它來自美國汽車業，1994 年出版共同手冊。現行是 AIAG 在 2024 年 3 月發行的第三版。汽車供應鏈最常用，其他需要開發新產品的行業也可以借用它的做法。</p>
+  <div class="three">
+    <div><h3>跨部門一起做</h3>業務、設計、製造、品保、採購從一開始就坐在一起。不是設計做完才丟給工廠。</div>
+    <div><h3>階段會重疊</h3>製程設計不必等產品設計全部完成。提早開始，才能發現「設計得出來，卻做不出來」的問題。</div>
+    <div><h3>每階段有關卡（Gate）</h3>檢查該交的東西齊不齊、風險有沒有人處理，再決定能不能往下走。</div>
+  </div>
+  <div class="two">
+    <div><h3>什麼時候要做？</h3>開發新產品時，以及產品或製程有重大改變時，例如換材料、換工廠、換關鍵設備。</div>
+    <div><h3>第三版改了什麼？</h3>加強關卡管理、風險評估、進度指標和供應商管理。管制計畫（Control Plan）獨立成另一本手冊，並加入安全投產（Safe Launch）的要求。</div>
+  </div>
+</div></section>
+
+<section id="tools" class="soft"><div class="in">
+  <h2>核心工具各自在什麼時候上場</h2>
+  <p>APQP 是整個專案的骨架，其他品質工具掛在不同階段上。</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>工具</th><th>回答的問題</th><th>主要階段</th><th>充電座的例子</th></tr></thead><tbody id="tooltable"></tbody></table></div>
+  <h3 style="margin-top:34px">從 FMEA 到管制計畫：把風險變成現場動作</h3>
+  <p>PFMEA 找出「線圈放偏，充電變慢又發熱」，管制計畫就要寫清楚現場怎麼管：</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>製程</th><th>要管的特性</th><th>規格</th><th>怎麼量</th><th>多久一次</th><th>超出時怎麼辦</th></tr></thead><tbody><tr><td>線圈組裝</td><td>線圈中心位置</td><td>偏移 0.5 mm 以內</td><td>影像檢查機</td><td>每件</td><td>停機、隔離產品、通知領班</td></tr></tbody></table></div>
+  <p style="margin-top:18px">管制計畫會跟著專案長大：<strong>樣件 → 量產前 → 量產</strong>。剛開始量產時，還會用安全投產暫時加嚴檢查，穩定並符合退出條件後才恢復正常。</p>
+  <p>想複習 FMEA，可以看<a href="../FMEA/珍珠奶茶版/index.html" style="color:inherit">珍珠奶茶店案例</a>。</p>
+</div></section>
+
+<section id="sort"><div class="in">
+  <h2>練習：這份產出屬於哪個階段？</h2>
+  <p>共 12 題。先想「它需要哪些資訊才做得出來」，就容易判斷。</p>
+  <div class="card"><p id="s-no" class="note" style="margin:0"></p><p id="s-item" style="font-size:28px;font-weight:900;line-height:1.35;margin:4px 0"></p><div class="picks" id="s-pick"></div><p class="fb" id="s-fb" aria-live="polite"></p><button class="btn main" id="s-next">下一題</button></div>
+</div></section>
+
+<section id="gate" class="soft"><div class="in">
+  <h2>你來當審查主管：放不放行？</h2>
+  <p>關卡審查不是看「做了幾份文件」，而是看剩下的風險能不能接受。</p>
+  <div id="gates"></div>
+</div></section>
+
+<section id="work"><div class="in">
+  <h2>動手做：APQP 專案追蹤表</h2>
+  <div class="intro"><p>這是充電座專案的示範（虛構資料），日期會以今天為基準。改改看狀態或風險，上方的關卡結果會跟著變。也可以換成空白表，規劃自己的專案，例如校慶攤位或專題製作。內容存在這台電腦的瀏覽器裡。</p></div>
+  <div class="gates" id="sum" aria-live="polite"></div>
+  <div class="row"><button class="btn main" id="b-add">新增一列</button><button class="btn" id="b-sort">依階段與期限排序</button><button class="btn" id="b-undo">復原</button><button class="btn" id="b-blank">換成空白表</button><button class="btn" id="b-demo">載入示範</button><button class="btn" id="b-csv">下載 CSV</button><button class="btn" id="b-print">列印</button></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="APQP 追蹤表，可左右捲動"><table id="sheet"><thead></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:14px">判斷規則（教學簡化版）：全部完成且沒有紅燈，可以放行；有紅燈或逾期未完成，不可放行；其餘為進行中。</p>
+</div></section>
+
+<section id="trap" class="soft"><div class="in">
+  <h2>APQP 常見的錯誤</h2>
+  <ul class="gap">
+    <li><h3>量產前才補文件</h3>文件是思考過程的紀錄。事後補的 FMEA 和管制計畫，沒有機會預防任何問題。</li>
+    <li><h3>把 APQP 當成品保部門的工作</h3>品保可以協調，但設計目標、設備、採購交期都要由各部門負責。</li>
+    <li><h3>關卡只是形式</h3>每次都「先過再說」，問題就一路累積到試產。該停的時候要停。</li>
+    <li><h3>設計改了，後面沒有跟著改</h3>圖面一改，PFMEA、管制計畫、作業標準都要重新檢查，彼此才對得起來。</li>
+    <li><h3>量產就結束</h3>第五階段要看實際變異和客訴，把學到的事寫回下一個專案。</li>
+  </ul>
+</div></section>
+
+<section id="quiz"><div class="in" style="max-width:900px"><h2>測驗：七題確認學會了</h2><div id="qs"></div><p id="q-score" aria-live="polite" style="font-weight:900;font-size:22px"></p><button class="btn" id="q-reset">重新作答</button></div></section>
+</main>
+
+<footer><div class="in"><p><a href="../index.html">回到品質管理教學</a></p>
+<p>案例與數字皆為教學用虛構資料。正式專案請以 AIAG 手冊與客戶要求為準。</p>
+<p>參考資料：<a href="https://quality-one.com/apqp/">Quality-One：APQP 各階段產出</a>；<a href="https://www.bassetti-group.com/en/3rd-edition-of-the-aiag-manual-key-changes-under-the-new-apqp/">Bassetti：第三版的改變</a>；<a href="https://blog.aiag.org/our-presale-for-the-new-apqp-3rd-edition-and-standalone-control-plan-is-finally-here-1">AIAG：第三版與獨立管制計畫</a>；<a href="https://en.wikipedia.org/wiki/Production_part_approval_process">維基百科 PPAP 條目</a>。</p></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* ── 五階段：名稱、起點%、寬度%、問題、產出、案例 ── */
+const P=[
+ ['規劃與定義',0,34,'客戶真正要什麼？我們的目標是什麼？','設計目標、可靠度與品質目標、初版材料清單（BOM）、初版製程流程、初步特殊特性、產品保證計畫','車廠要求「行車震動時也能穩定充電，手機不能過熱」。團隊把它變成可以量測的功率與溫度目標。'],
+ ['產品設計與開發',16,38,'設計能不能達到目標？做不做得出來？','DFMEA、設計審查、設計驗證、圖面與規格、樣件管制計畫、團隊可行性承諾','DFMEA 發現線圈過熱的風險，於是加入溫度感測與自動降功率，並用樣件測試。'],
+ ['製程設計與開發',34,38,'工廠要怎麼穩定做出來？','製程流程圖、廠房配置、PFMEA、量產前管制計畫、作業指導書、量測系統分析（MSA）計畫、包裝規格','PFMEA 發現線圈容易放偏，改用定位治具，並在流程中加入影像檢查。'],
+ ['產品與製程確認',58,30,'用正式的人、機、料，做出來還是好的嗎？','量產條件試產、MSA 結果、製程能力研究、產品確認測試、量產管制計畫、PPAP','用正式產線連續試產，分析充電功率的變異，再把 PPAP 送交車廠核准。'],
+ ['回饋、評估與矯正',78,22,'實際量產後，哪裡可以更好？','減少變異、提升客戶滿意、改善交貨與服務、經驗教訓','追蹤不良率和客訴，把「線圈定位」的經驗寫進下一代產品的設計準則。']
+];
+const M=[['概念',11],['專案核准',30],['樣件',48],['試產',68],['量產',85]];
+$('#gantt').innerHTML=M.map(m=>`<div class="mile" style="left:${m[1]}%"><span>${m[0]}</span></div>`).join('')+P.map((p,i)=>`<button data-i="${i}" style="margin-left:${p[1]}%;width:${p[2]}%">${i+1} ${i===4?'回饋矯正':p[0]}</button>`).join('');
+const show=i=>{$('#p-ask').textContent=P[i][3];$('#p-out').textContent=P[i][4];$('#p-case').textContent=P[i][5];$$('#gantt button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));$$('svg [data-p]').forEach(g=>g.classList.toggle('on',+g.dataset.p===i))};
+$('#gantt').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
+show(1);
+
+/* ── 核心工具 ── */
+$('#tooltable').innerHTML=[
+ ['FMEA 失效模式與影響分析','哪裡可能出錯？先改哪一個？','2（DFMEA）、3（PFMEA）','線圈過熱、線圈放偏'],
+ ['Control Plan 管制計畫','現場要量什麼、怎麼量、出錯怎麼辦？','2、3、4，逐步更新','每件檢查線圈位置'],
+ ['MSA 量測系統分析','量出來的數字能相信嗎？','3 規劃、4 執行','三個人量同一件，結果要接近'],
+ ['SPC 統計製程管制','製程穩不穩？有沒有慢慢偏掉？','4、5','用管制圖看充電功率的趨勢'],
+ ['PPAP 生產件核准程序','有沒有證據證明我們能量產合格品？','4','整理文件與樣品送車廠核准，共 18 項要素、5 個送件等級，預設第 3 級']
+].map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<th scope="row">${c}</th>`).join('')}</tr>`).join('');
+$$('.stack').forEach(t=>t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.l=t.rows[0].cells[i].textContent)));
+
+/* ── 分類練習：[產出, 階段 1–5, 解說] ── */
+const S=[
+ ['DFMEA 設計失效分析',2,'要有產品設計才能分析設計風險。'],
+ ['初版材料清單',1,'規劃時先列出大概需要的材料，用來估成本和找供應商。'],
+ ['PPAP 核准',4,'要用正式量產條件試產後，才有證據可以送審。'],
+ ['PFMEA 製程失效分析',3,'要知道製程步驟，才能分析每一步的風險。'],
+ ['設計審查',2,'檢查設計是否達成第一階段訂下的目標。'],
+ ['經驗教訓回饋',5,'量產後的實際結果，用來改善下一個專案。'],
+ ['可靠度與品質目標',1,'目標要最先定，後面的設計才有依據。'],
+ ['量產前管制計畫',3,'製程設計時先訂好，試產時拿來用。'],
+ ['製程能力研究',4,'要有試產數據才能計算。'],
+ ['樣件管制計畫',2,'製作樣件時要量什麼、怎麼量，屬於產品設計階段。'],
+ ['作業指導書',3,'製程設計好了，才寫得出現場怎麼做。'],
+ ['量產管制計畫',4,'依試產結果修正後，成為正式量產的版本。']
+];
+let si=0,sc=0,sd=false;
+$('#s-pick').innerHTML=P.map((p,i)=>`<button class="btn" data-n="${i+1}">${i+1} ${p[0]}</button>`).join('');
+const sdraw=()=>{sd=false;$('#s-no').textContent=`第 ${si+1} / ${S.length} 題，目前答對 ${sc} 題`;$('#s-item').textContent=S[si][0];$('#s-fb').textContent='';$('#s-next').disabled=true;$('#s-next').textContent=si===S.length-1?'看結果':'下一題';$$('#s-pick button').forEach(b=>{b.disabled=false;b.classList.remove('main')})};
+$('#s-pick').onclick=e=>{const b=e.target.closest('button');if(!b||sd)return;sd=true;const ok=+b.dataset.n===S[si][1];if(ok)sc++;$('#s-fb').textContent=(ok?'答對了。':`不對，是第 ${S[si][1]} 階段。`)+S[si][2];$$('#s-pick button').forEach(x=>{x.disabled=+x.dataset.n!==S[si][1];x.classList.toggle('main',+x.dataset.n===S[si][1])});$('#s-no').textContent=`第 ${si+1} / ${S.length} 題，目前答對 ${sc} 題`;$('#s-next').disabled=false};
+$('#s-next').onclick=()=>{if(si<0){si=sc=0;sdraw();return}if(si<S.length-1){si++;sdraw();return}
+ $('#s-item').textContent=`答對 ${sc} / ${S.length} 題`;$('#s-no').textContent='練習完成';$('#s-fb').textContent=sc===S.length?'全部正確！':'可以回到最上面的時程圖複習，再做一次。';$$('#s-pick button').forEach(b=>{b.disabled=true;b.classList.remove('main')});$('#s-next').textContent='再做一次';si=-1};
+sdraw();
+
+/* ── 選擇題共用 ── */
+const ask=(box,Q,done)=>{const a={};box.innerHTML=Q.map((q,i)=>`<fieldset><legend>${q[4]||(i+1)+'. '}${q[0]}</legend><div>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-a="${j}">${o}</button>`).join('')}</div><p class="why" aria-live="polite"></p></fieldset>`).join('');
+ box.onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=+b.dataset.q,k=+b.dataset.a,f=b.closest('fieldset');a[q]=k;f.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===Q[q][2]){x.classList.add('ok');x.textContent='✓ '+x.textContent}else if(j===k){x.classList.add('no');x.textContent='✗ '+x.textContent}});f.querySelector('.why').textContent=(k===Q[q][2]?'判斷正確。':'再想想。')+Q[q][3];done&&done(a)}};
+
+/* ── 關卡審查 ── */
+const G=['放行','有條件放行','不放行'];
+ask($('#gates'),[
+ ['目標、初版材料清單、特殊特性和時程都完成。最大風險是線圈交期，採購已找好第二家供應商。',G,0,'該交的都有，風險也有對策和負責人，可以往下走。','第一階段：'],
+ ['圖面全部完成，但 DFMEA 顯示「過熱燙傷」嚴重度 9、行動優先度 H，還沒有任何對策。',G,2,'安全風險沒有對策就往下走，之後要改模具和設備，代價更大。','第二階段：'],
+ ['流程圖、PFMEA、量產前管制計畫都完成。只差包裝規格書的簽名，負責人確定三天內補上。',G,1,'缺口小、不影響安全，也有負責人和期限。記錄下來並追蹤完成，就能有條件放行。','第三階段：'],
+ ['試產完成，但充電功率的製程能力 Ppk 只有 1.12。客戶催著出貨。',G,2,'PPAP 第四版的一般判準是大於 1.67 可接受，1.33 到 1.67 要和客戶確認，低於 1.33 不符合。應先改善並和客戶討論暫時措施，不能因為趕就放行。','第四階段：']
+]);
+
+/* ── 追蹤表 ── */
+const KEY='qm-apqp-v1', ST=['未開始','進行中','完成'], RK=['綠','黃','紅'];
+const iso=n=>{const d=new Date();d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const demo=()=>[
+ [1,'設計、可靠度與品質目標','專案經理',-70,2,0,'車廠已確認'],[1,'初版材料清單','採購',-62,2,0,''],[1,'初步特殊特性清單','品保',-56,2,0,'充電功率、表面溫度'],
+ [2,'DFMEA','產品設計',-28,2,0,'過熱對策已完成'],[2,'樣件製作與測試','產品設計',-3,1,2,'高溫測試未通過，重新測試中'],[2,'設計審查','專案經理',7,0,1,'等樣件測試結果'],
+ [3,'製程流程圖','製造工程',10,1,0,''],[3,'PFMEA','製造工程',21,1,1,'線圈定位方式待確認'],[3,'量產前管制計畫','品保',30,0,0,''],
+ [4,'量產條件試產','製造',55,0,0,''],[4,'製程能力與 MSA','品保',62,0,0,''],[4,'PPAP 送件','品保',72,0,0,''],
+ [5,'量產後 90 天檢討','專案經理',170,0,0,'']
+].map(r=>({p:r[0],item:r[1],who:r[2],due:iso(r[3]),st:r[4],rk:r[5],note:r[6]}));
+const empty=(p=1)=>({p,item:'',who:'',due:'',st:0,rk:0,note:''});
+let rows;try{rows=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(!Array.isArray(rows)||!rows.length)rows=demo();
+let undo=[],editing=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rows))}catch{}};
+const snap=()=>{undo.push(JSON.stringify(rows));if(undo.length>30)undo.shift()};
+const left=r=>r.due?Math.round((Date.parse(r.due)-Date.parse(iso(0)))/864e5):null;
+const late=r=>r.st!==2&&left(r)!==null&&left(r)<0;
+const dueText=r=>r.st===2?'已完成':left(r)===null?'–':left(r)<0?`逾期 ${-left(r)} 天`:left(r)===0?'今天到期':`剩 ${left(r)} 天`;
+const gate=p=>{const a=rows.filter(r=>r.p===p&&r.item.trim());if(!a.length)return ['','尚無項目',0,0];const d=a.filter(r=>r.st===2).length;return [a.some(r=>r.rk===2||late(r))?'stop':d===a.length?'go':'wait',a.some(r=>r.rk===2||late(r))?'不可放行':d===a.length?'可以放行':'進行中',d,a.length]};
+const totals=()=>{rows.forEach((r,i)=>{const c=$('#d-'+i);c.textContent=dueText(r);c.className=late(r)?'late':''});
+ $('#sum').innerHTML=P.map((p,i)=>{const g=gate(i+1);return `<div><b>${i+1} ${p[0]}</b><div class="bar"><i style="width:${g[3]?g[2]/g[3]*100:0}%"></i></div>完成 ${g[2]} / ${g[3]} <span class="tag ${g[0]}">${g[1]}</span></div>`}).join('');$('#b-undo').disabled=!undo.length};
+const H=['階段','產出項目','負責人','期限','剩餘時間','狀態','風險','備註'];
+$('#sheet thead').innerHTML=`<tr>${H.map(h=>`<th scope="col">${h}</th>`).join('')}<th class="x">刪除</th></tr>`;
+const sel=(r,i,k,l,o,base=0)=>`<td><select id="c-${i}-${k}" data-i="${i}" data-k="${k}" aria-label="第 ${i+1} 列${l}">${o.map((t,n)=>`<option value="${n+base}"${r[k]===n+base?' selected':''}>${t}</option>`).join('')}</select></td>`;
+const txt=(r,i,k,l)=>`<td><textarea id="c-${i}-${k}" data-i="${i}" data-k="${k}" aria-label="第 ${i+1} 列${l}">${esc(r[k])}</textarea></td>`;
+const draw=()=>{$('#sheet tbody').innerHTML=rows.map((r,i)=>`<tr>${sel(r,i,'p','階段',['1 規劃','2 產品設計','3 製程設計','4 確認','5 回饋'],1)}${txt(r,i,'item','產出項目')}${txt(r,i,'who','負責人')}<td><input type="date" id="c-${i}-due" data-i="${i}" data-k="due" value="${esc(r.due)}" aria-label="第 ${i+1} 列期限"></td><td style="padding-top:16px;white-space:nowrap"><span id="d-${i}"></span></td>${sel(r,i,'st','狀態',ST)}${sel(r,i,'rk','風險',RK)}${txt(r,i,'note','備註')}<td class="x"><button class="btn" data-del="${i}" aria-label="刪除第 ${i+1} 列">刪除</button></td></tr>`).join('');totals()};
+const change=f=>{snap();f();editing=null;save();draw()};
+$('#sheet').addEventListener('focusin',()=>editing=null);
+$('#sheet').addEventListener('input',e=>{const {i,k}=e.target.dataset;if(!k)return;if(editing!==e.target.id){snap();editing=e.target.id}rows[i][k]=e.target.tagName==='SELECT'?+e.target.value:e.target.value;save();totals()});
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)change(()=>{rows.splice(+b.dataset.del,1);if(!rows.length)rows=[empty()]})});
+$('#b-add').onclick=()=>{change(()=>rows.push(empty(rows[rows.length-1].p)));$(`#c-${rows.length-1}-item`).focus()};
+$('#b-sort').onclick=()=>change(()=>rows.sort((a,b)=>a.p-b.p||(a.due||'9999').localeCompare(b.due||'9999')));
+$('#b-undo').onclick=()=>{if(undo.length){rows=JSON.parse(undo.pop());editing=null;save();draw()}};
+$('#b-blank').onclick=()=>change(()=>rows=[1,2,3,4,5].map(empty));
+$('#b-demo').onclick=()=>change(()=>rows=demo());
+$('#b-print').onclick=()=>print();
+$('#b-csv').onclick=()=>{const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const out=[H,...rows.map(r=>[r.p+' '+P[r.p-1][0],r.item,r.who,r.due,dueText(r),ST[r.st],RK[r.rk],r.note])].map(l=>l.map(q).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+out],{type:'text/csv'}));a.download='APQP追蹤表.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+draw();
+
+/* ── 測驗 ── */
+const Q=[
+ ['APQP 最主要的目的是什麼？',['量產後快速處理客訴','在量產前把品質規劃好，避免問題發生','準備稽核用的文件'],1,'重點是事前規劃與預防。文件只是過程的紀錄。'],
+ ['五個階段的正確關係是？',['前一階段完全結束，下一階段才能開始','各階段會重疊，但每個關卡都要確認','順序可以任意調換'],1,'產品設計進行時，製程設計就該參與，才能及早發現做不出來的設計。'],
+ ['PFMEA 主要在哪個階段完成？',['第一階段','第三階段','第五階段'],1,'第三階段是製程設計與開發，這時才知道有哪些製程步驟。'],
+ ['PFMEA 找出的風險，要靠哪一份文件落實到現場？',['管制計畫','市場調查','材料清單'],0,'管制計畫寫明量什麼、怎麼量、多久一次、出錯怎麼辦。'],
+ ['第四階段的試產，應該用什麼條件做？',['實驗室手工製作','挑最熟練的人慢慢做','正式的人員、設備、材料和速度'],2,'要證明的是「正式量產做得出來」，用特別條件做就失去意義。'],
+ ['安全投產（Safe Launch）是什麼？',['量產初期暫時加嚴的管制','取消所有檢查來加快出貨','只適用於樣件的安全測試'],0,'剛量產時變數多，先加強把關。符合退出條件後才恢復正常管制。'],
+ ['APQP 和 FMEA 的關係是？',['兩者互相取代','APQP 是專案骨架，FMEA 是其中使用的工具','FMEA 做完才決定要不要做 APQP'],1,'APQP 規劃整個開發過程，DFMEA 和 PFMEA 分別用在第二、第三階段。']
+];
+const score=a=>{const n=Object.keys(a).length,k=Object.entries(a).filter(([q,x])=>Q[q][2]===x).length;$('#q-score').textContent=n<Q.length?`已作答 ${n} / ${Q.length} 題`:`答對 ${k} / ${Q.length} 題。${k===Q.length?'全部正確！':'看看解說，再試一次。'}`};
+const quiz=()=>{ask($('#qs'),Q,score);score({})};
+$('#q-reset').onclick=()=>{quiz();$('#quiz').scrollIntoView()};
+quiz();
+}
+</script>
+<!-- 瀏覽人次統計（GoatCounter，不使用 cookie） -->
+<script data-goatcounter="https://brianyehquality-class.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
