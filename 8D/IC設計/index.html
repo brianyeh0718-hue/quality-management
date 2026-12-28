@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8D IC 設計公司案例</title>
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../../FMEA/共用/case.css">
+<link rel="stylesheet" href="../共用/8d.css">
+<style>
+:root{--hero:#6b1d3c;--on:#fff3f6;--deep:#3b0e21;--bg:light-dark(#fff,#1c0d14);--ink:light-dark(#381321,#fbe8ef);--soft:light-dark(#fbecf1,#2f1822);--line:light-dark(#dfbcc9,#613b4a);--dim:light-dark(#7a5060,#cfa7b6)}
+.top{grid-template-columns:minmax(0,1fr) minmax(0,420px)}
+.top svg{background:#fff;border-radius:6px}
+.top svg text{font-size:15px;font-weight:700}
+.opts dl{margin-top:10px}.opts dl div{grid-template-columns:8em minmax(0,1fr)}
+@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}.top svg{max-width:none}}
+</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><div class="in"><a href="../../index.html">品質管理教學</a><a href="#what">案例背景</a><a href="#clue">比對線索</a><a href="#fa">失效分析</a><a href="#root">追問原因</a><a href="#fix">選擇對策</a><a href="#verify">驗證效果</a><a href="#work">動手做</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+
+<header class="hero"><div class="in">
+  <div class="top">
+    <div>
+      <h1>IC 設計 8D：<br>手錶一到冬天就重新開機</h1>
+      <p>一顆智慧手錶用的電源管理晶片（PMIC），改版後收到客訴：在寒冷的戶外打開螢幕，手錶會突然重新開機。點選步驟，看 IC 設計公司怎麼解決。</p>
+    </div>
+    <svg viewBox="0 0 420 230" role="img" aria-label="低溫下打開螢幕時的供電電壓。A 版晶片小幅下降後很快恢復，B 版晶片上下震盪，並掉到重新開機的門檻以下。">
+      <path stroke="#c9a5b3" stroke-width="2" d="M20 200H404"/>
+      <path stroke="#381321" stroke-width="2" stroke-dasharray="7 6" d="M20 158H404"/><text x="404" y="180" text-anchor="end" fill="#381321">低於虛線就會重新開機</text>
+      <path fill="none" stroke="#2b6f8f" stroke-width="4" stroke-linejoin="round" d="M20 88H120C128 88 130 116 140 116S156 88 172 88H404"/>
+      <path fill="none" stroke="#c41e34" stroke-width="4" stroke-linejoin="round" d="M20 92H120C130 92 132 172 146 172S162 40 178 40S194 160 210 160S226 54 242 54S258 146 274 146S290 66 306 66S322 128 338 128S354 80 370 80S388 96 404 96"/>
+      <text x="22" y="30" fill="#381321">供電電壓</text><text x="230" y="30" fill="#2b6f8f">藍：A 版</text><text x="310" y="30" fill="#c41e34">紅：B 版</text>
+      <text x="120" y="220" text-anchor="middle" fill="#381321">打開螢幕</text><path stroke="#381321" stroke-width="2" d="M120 194V206"/><text x="404" y="220" text-anchor="end" fill="#381321">時間</text>
+    </svg>
+  </div>
+  <div class="picks" id="h-pick" role="group" aria-label="選擇 8D 步驟"></div>
+  <dl class="line" id="h-line" aria-live="polite"></dl>
+</div></header>
+
+<main>
+<section id="what"><div class="in">
+  <h2>不自己生產，出問題時更需要合作</h2>
+  <p>IC 設計公司負責設計晶片，生產交給晶圓廠，封裝和測試交給封測廠。客戶再把晶片裝進手錶。所以接到客訴時，問題可能出在<strong>任何一家公司</strong>，不能只看自己。</p>
+  <ol class="flow">
+    <li class="hot"><b>IC 設計公司</b>設計電路與測試條件，回覆客戶 8D</li>
+    <li><b>晶圓廠</b>製造晶圓，提供製程與批號資料</li>
+    <li><b>封測廠</b>封裝與測試，提供測試紀錄</li>
+    <li><b>手錶客戶</b>組裝與銷售，提供使用條件和退回品</li>
+  </ol>
+  <div class="two" style="margin-top:34px">
+    <div><h3>改版做了什麼？</h3>A 版已經賣了兩年，沒有這個問題。B 版為了縮小面積、降低成本，改小了穩壓器裡的補償電容。補償電容的作用，是讓電壓在負載變化時保持穩定。</div>
+    <div><h3>和 FMEA 的關係</h3>「負載突然變化時輸出震盪」，正是 <a class="in-text" href="../../FMEA/IC設計/index.html">FMEA 的 IC 設計案例</a>裡列過的風險。改版時沒有重新分析，風險就變成了客訴。</div>
+  </div>
+  <p class="note" style="margin-top:26px">還不熟悉 D0 到 D8，可以先看<a class="in-text" href="../index.html#steps">案例一：行李箱輪子鬆脫</a>。</p>
+</div></section>
+
+<section id="clue" class="soft"><div class="in">
+  <h2>比對線索：是晶片、軟體，還是電池？</h2>
+  <p>客戶已經用 B 版晶片組裝 20,000 支手錶，其中 46 支重新開機。先用是／非分析（Is / Is Not），比較「有發生」和「沒有發生」的地方。</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>比較項目</th><th>有發生</th><th>沒有發生</th></tr></thead><tbody>
+    <tr><th scope="row">溫度</th><td>大約 0℃ 以下</td><td>室溫</td></tr>
+    <tr><th scope="row">動作</th><td>打開螢幕的瞬間</td><td>待機，或螢幕已經亮著</td></tr>
+    <tr><th scope="row">晶片版本</th><td>B 版</td><td>A 版（同款手錶、同一種電池、同版軟體）</td></tr>
+    <tr><th scope="row">晶圓批號</th><td>B 版的每一批都有</td><td>沒有集中在某一批</td></tr>
+  </tbody></table></div>
+  <h3 style="margin-top:32px">換你當偵探：點選一個可能原因，用四條線索檢查它</h3>
+  <div class="picks" id="c-pick" role="group" aria-label="選擇可能原因"></div>
+  <div class="panel" id="c-out" aria-live="polite"></div>
+</div></section>
+
+<section id="fa"><div class="in">
+  <h2>失效分析：先保住證據，再動手拆</h2>
+  <p>退回來的晶片數量很少，拆壞就沒有了。所以失效分析（FA，Failure Analysis）的原則是：<strong>先做不會破壞的檢查，最後才做會破壞的</strong>。</p>
+  <ol class="steps">
+    <li><h3>確認紀錄</h3><p>記下版本、批號、使用溫度和操作動作。拿取時做好靜電防護，避免多出新的損傷。</p></li>
+    <li><h3>用原本的手錶重現</h3><p>照客戶的條件，放進低溫箱再打開螢幕。只在室溫測試，很可能什麼都看不到。</p></li>
+    <li><h3>交換晶片</h3><p>把問題晶片和正常晶片對調，看問題跟著誰走。這叫 ABA 交換測試（ABA Swap）。</p></li>
+    <li><h3>非破壞檢查</h3><p>量各接腳的電性，用 X 光和超音波看封裝內部有沒有斷線或分層。</p></li>
+    <li><h3>開蓋分析</h3><p>用化學藥品去除封裝，直接觀察晶片。做了就無法復原，所以放在最後。</p></li>
+  </ol>
+  <h3 style="margin:36px 0 14px">練習：交換之後，問題跟著誰走？</h3>
+  <div id="aba"></div>
+</div></section>
+
+<section id="root" class="soft"><div class="in">
+  <h2>D4：不能停在「電容改太小」</h2>
+  <p>電容改太小，是<strong>技術上的原因</strong>。但下次改別的地方，還是可能出錯。要繼續追問，找到<strong>制度上的原因</strong>。</p>
+  <div class="picks" id="y-pick" role="group" aria-label="選擇追問方向"></div>
+  <ol class="why5" id="y-list"></ol>
+  <div id="y-ask"></div>
+  <p id="y-fb" aria-live="polite"></p>
+  <button class="btn" id="y-reset">重新追問</button>
+  <div class="panel" style="margin-top:34px"><h3>怎麼證明真的是電容？</h3><p>工程師用聚焦離子束（FIB），在 B 版晶片上直接修改線路，把備用的電容接上去。接上後，低溫下不再震盪；切斷後，震盪又出現。問題能「關」也能「開」，原因才算證實。</p></div>
+</div></section>
+
+<section id="fix"><div class="in">
+  <h2>D5：三個對策，你會選哪一個？</h2>
+  <p>晶片已經做出來，修改設計就要改光罩（把電路圖形印到晶圓上的底片）。改得越多，花的時間和費用越高。點選對策，比較看看。</p>
+  <div class="picks" id="o-pick" role="group" aria-label="選擇對策"></div>
+  <div class="panel opts" id="o-out" aria-live="polite"></div>
+  <p style="margin-top:22px">別忘了流出原因也要有對策：在樣品驗證中加入<strong>低溫下負載突然變化</strong>的測試，並把外接電容的誤差範圍一起考慮進去。</p>
+</div></section>
+
+<section id="verify" class="soft"><div class="in">
+  <h2>D6：測試條件，比測試數量更重要</h2>
+  <p>C 版樣品回來了，測試後全部合格。這能證明有效嗎？要先問：<strong>同樣的測試，抓得到有問題的 B 版嗎？</strong>選擇測試條件，再調整數量。</p>
+  <div class="picks" id="v-pick" role="group" aria-label="選擇測試條件"></div>
+  <div class="calc">
+    <div>
+      <label for="s-n">C 版測了幾顆<output id="o-n" for="s-n"></output></label><input type="range" id="s-n" min="1" max="300" step="1" value="30">
+      <p id="v-t" style="min-height:5.2em"></p>
+    </div>
+    <div class="res" aria-live="polite">就算沒改善，也全部合格的機會<div class="big" id="s-q"></div><p id="s-w"></p></div>
+  </div>
+  <p style="margin-top:24px">條件越接近最容易出錯的情況，需要的樣品越少。但條件不能超出合理範圍，否則會測出客戶永遠遇不到的問題。</p>
+  <p>只看「有沒有重新開機」還不夠，也要直接量根本原因：電壓震盪的幅度，以及<strong>相位餘裕</strong>（Phase Margin，電路離開始震盪還有多遠）。測試時也要包含多個晶圓批。</p>
+  <p class="note">各條件的重現率是教學用假設值。計算假設每顆晶片是否出錯互不影響；5% 是常用的參考線。</p>
+</div></section>
+
+<section id="work"><div class="in">
+  <h2>動手做：電源管理晶片的 8D 報告</h2>
+  <div class="intro"><p>這是本案例的示範（虛構資料），<strong>其中有兩格故意沒寫好</strong>。看「檢查」的說明，試著改到全部通過。也可以換成空白報告，寫別的晶片問題，例如藍牙斷線或感測器不準。內容存在這台電腦的瀏覽器裡。</p></div>
+  <div class="spec"><label>產品名稱<input type="text" id="w-part"></label><label>客戶<input type="text" id="w-cust"></label><label>發生日期<input type="text" id="w-date" style="width:150px"></label></div>
+  <div class="verdict" id="sum" aria-live="polite"></div>
+  <div class="row"><button class="btn" id="b-undo">復原</button><button class="btn" id="b-blank">換成空白報告</button><button class="btn" id="b-demo">載入示範</button><button class="btn" id="b-csv">下載 CSV</button><button class="btn" id="b-print">列印</button></div>
+  <div class="rep" id="rep"></div>
+  <p class="note" style="margin-top:14px">「檢查」只會找出漏填、缺少數字和常見的模糊用語，不能判斷原因是否正確，仍要由團隊驗證。人員請寫職稱，不必寫姓名。正式報告請用客戶指定的格式。</p>
+</div></section>
+
+<section id="trap" class="soft"><div class="in">
+  <h2>IC 設計公司做 8D 常見的錯誤</h2>
+  <ul class="gap">
+    <li><h3>室溫測試正常，就把客訴退回</h3>「測不出問題」（NTF，No Trouble Found）可能只是沒有重現客戶的條件。先問清楚溫度、電池電量和操作動作。</li>
+    <li><h3>一開始就開蓋</h3>還沒確認電性就破壞封裝，證據沒了，也分不清是原本的損傷還是拆壞的。</li>
+    <li><h3>圍堵只算自己的倉庫</h3>還在晶圓廠和封測廠生產中的、客戶倉庫裡的、已經裝進手錶的，都要算進去。</li>
+    <li><h3>把軟體繞道當成永久對策</h3>讓螢幕慢慢變亮可以減少發生，但電路的弱點還在。換一家客戶、換一種用法，又會出現。</li>
+    <li><h3>只修這一顆晶片</h3>同樣的穩壓器電路，可能也用在其他產品。D7 要逐一檢查。</li>
+  </ul>
+</div></section>
+
+<section id="quiz"><div class="in" style="max-width:900px"><h2>測驗：六題確認學會了</h2><div id="qs"></div><p id="q-score" aria-live="polite" style="font-weight:900;font-size:22px"></p><button class="btn" id="q-reset">重新作答</button></div></section>
+</main>
+
+<footer><div class="in"><p><a href="../../index.html">回到品質管理教學</a></p>
+<p>案例與數字皆為教學用虛構資料，不能當作晶片的設計或測試標準。正式使用請以客戶要求為準。</p>
+<p>其他案例：<a href="../index.html">案例一：行李箱輪子鬆脫</a>。相關單元：<a href="../../FMEA/IC設計/index.html">FMEA 的 IC 設計案例</a>、<a href="../../FMEA/封裝測試/index.html">FMEA 的封裝測試案例</a>。</p></div></footer>
+
+<script>
+/* 本案例的內容：要改案例或題目，改這裡就好 */
+const CASE={
+ key:'qm-8d-ic-v1', team:'晶片團隊怎麼做',
+ steps:[
+  ['D0 準備',['這件事有多嚴重？需要開 8D 嗎？','不會傷人，但天氣變冷後數量會增加，而且原因不明。決定開案，並請客戶保留問題手錶。','開案紀錄與客戶的使用條件']],
+  ['D1 團隊',['誰要一起解決？','由品保主管帶領，找來類比設計、佈局、驗證、測試和應用工程師，並請晶圓廠、封測廠派窗口。','成員名單與各公司的聯絡窗口']],
+  ['D2 描述',['到底發生什麼事？','客戶用 B 版晶片組裝了 20,000 支手錶，46 支在 0℃ 以下打開螢幕時重新開機。A 版沒有發生。','是／非分析表與電壓波形']],
+  ['D3 圍堵',['怎麼先保護客戶？','暫停 B 版出貨，保留各地共 60,000 顆，改供 A 版。已組裝的手錶先更新軟體，讓螢幕慢慢變亮。','每個地點的數量與軟體更新進度']],
+  ['D4 原因',['為什麼會發生？為什麼沒擋下？','補償電容改小，低溫時電壓震盪。改版後只模擬典型條件，樣品驗證也沒有測低溫下的負載變化。','修改線路後，震盪能關也能開']],
+  ['D5 選對策',['哪個做法能消除原因？','改一層金屬光罩，接上晶片裡預留的電容，成為 C 版。先用模擬確認所有極端條件都穩定。','對策比較表與模擬結果']],
+  ['D6 執行',['真的有效嗎？','C 版測 3 批共 300 顆，在最嚴苛的條件下都沒有重新開機，電壓也不再震盪。確認後才恢復出貨。','B 版與 C 版的對照數據']],
+  ['D7 預防',['怎麼避免再發生？','規定小改版也要更新 DFMEA，並重跑所有極端條件。另外檢查使用同一個穩壓器的 4 款晶片。','新版改版流程與各產品檢查結果']],
+  ['D8 肯定',['誰值得感謝？學到什麼？','在設計部門分享案例，感謝團隊、代工夥伴和提供波形的客戶。客戶確認後結案。','經驗分享紀錄與結案回覆']]
+ ],
+ facts:['只在低溫發生','打開螢幕的瞬間','只有 B 版晶片','每個批號都有'],
+ suspects:[
+  ['某一批晶圓做壞了',[[1,'有些製程偏差在低溫才看得出來。'],[1,'負載變大時，弱點容易出現。'],[0,'A、B 兩版用同一套製程，不應該只影響 B 版。'],[0,'如果是單一批做壞，問題會集中在那個批號。']]],
+  ['手錶軟體有錯誤',[[0,'同一套軟體在室溫正常，很難只在低溫出錯。'],[1,'可能和打開螢幕的程式有關。'],[0,'A 版手錶用同一版軟體，沒有發生。'],[1,'軟體和晶圓批號無關，所以每批都可能有。']]],
+  ['低溫讓電池沒力',[[1,'低溫下電池的供電能力確實會變差。'],[1,'打開螢幕時用電突然增加。'],[0,'A 版手錶用同一種電池，卻沒有發生。這條線索讓它出局。'],[1,'電池和晶圓批號無關。']]],
+  ['B 版改了補償電容',[[1,'低溫時電路特性改變，穩定的餘裕變少。'],[1,'負載突然變化時，最容易引發震盪。'],[1,'只有 B 版改過這個電容。'],[1,'這是設計造成的，每一批都一樣。']]]
+ ],
+ confirm:'團隊接著在低溫箱量電壓波形，並直接修改晶片線路做比對，才確定原因。',
+ why:[
+  [['手錶為什麼會重新開機？',['供電電壓瞬間掉到重新開機的門檻以下','使用者操作太快','手錶進水了'],0,['示波器量到的波形，和重新開機的時間吻合。','正常操作就會發生，不是使用者的問題。','退回的手錶沒有進水痕跡，換成 A 版晶片也就正常了。']],
+   ['電壓為什麼會掉下去？',['電池壞了','低溫下穩壓器不夠穩定，負載一變就震盪','螢幕太耗電'],1,['換上新電池還是會發生。','低溫下的波形明顯上下擺動。','A 版配同樣的螢幕，沒有問題。']],
+   ['穩壓器為什麼不夠穩定？',['低溫超出晶片的使用範圍','晶圓廠沒做好','B 版為了縮小面積，把補償電容改小了'],2,['規格寫明可以在 -20℃ 使用。','每一批都有問題，製程資料也正常。','修改線路補回電容後，震盪就消失了。']],
+   ['改小之後，為什麼沒有發現有風險？',['設計工程師不夠細心','改版後只模擬了典型條件，沒有跑低溫等極端條件','電腦速度太慢'],1,['換一個人來做，流程一樣會讓他漏掉。','紀錄裡只有室溫、標準電壓的結果。','完整模擬一個晚上就能跑完。']],
+   ['為什麼可以只跑典型條件就投片？',['改版流程沒有規定小改版要更新 DFMEA，並重跑哪些驗證','專案時間太趕','大家都以為沒問題'],0,['這是可以修改的制度。改了之後，下一次改版就會被擋下來檢查。','時間永遠都很趕。流程要能在趕的時候也擋得住。','為什麼「以為沒問題」就能過關？問題在流程沒有要求證據。']]],
+  [['投片後的樣品驗證，為什麼沒有發現？',['低溫下只量了固定負載的電壓，沒有測負載突然變化','樣品數量不夠','量測儀器壞了'],0,['負載固定時電壓很正常，要突然變化才會震盪。','條件沒有測到，樣品再多也看不見。','儀器校正紀錄正常。']],
+   ['為什麼沒有測這個條件？',['測試工程師忘了','測試設備做不到','驗證計畫直接沿用 A 版，沒有依 B 版的改變調整'],2,['工程師照計畫做完了每一項，計畫本身缺了這一項。','實驗室已有低溫箱和負載測試設備。','計畫的內容和 A 版完全相同。']],
+   ['計畫為什麼沒有跟著調整？',['主管沒有提醒','驗證計畫沒有和 DFMEA 連結，風險改變時不會跟著更新','客戶沒有要求'],1,['靠提醒不可靠，要靠流程。','找到漏洞了：每個高風險項目，都要對應到一項驗證。','客戶通常不知道晶片內部改了什麼，要由設計公司主動確認。']]]
+ ],
+ demo:()=>({part:'智慧手錶電源管理晶片 B 版',cust:'智慧手錶品牌',date:'12 月 5 日',
+  d0:'手錶重新開機不會傷人，但天氣變冷後數量可能增加，而且原因不明，所以開立 8D。已請客戶保留問題手錶。',
+  d1:'負責人：品保主管。成員：類比設計（電路分析）、佈局（光罩修改）、驗證與測試（重現問題）、應用工程師（聯絡客戶）、晶圓廠與封測廠窗口（批號與在製品）。',
+  d2:'客戶用 B 版晶片組裝了 20,000 支手錶，其中 46 支在 0℃ 以下打開螢幕時重新開機。室溫下沒有發生，A 版晶片也沒有發生。每個晶圓批都有，沒有集中在某一批。',
+  d3:'已請客戶隨時留意手錶狀況。',
+  d4a:'設計人員疏忽，補償電容改得太小。',
+  d4b:'驗證計畫沿用 A 版，沒有和 DFMEA 連結，所以沒有測試低溫下負載突然變化的情況。',
+  d5:'針對發生原因：改一層金屬光罩，接上預留的補償電容，成為 C 版。針對流出原因：樣品驗證加入低溫負載變化測試。模擬結果在所有極端條件下都穩定。',
+  d6:'2 月 20 日取得 C 版樣品。在 -20℃、外接電容取下限的條件下測 3 批共 300 顆，0 顆重新開機；同條件的 B 版 10 顆中有 6 顆發生。',
+  d7:'改版流程規定：小改版也要更新 DFMEA，並重跑所有極端條件才能投片。使用同一個穩壓器的 4 款晶片已完成檢查。',
+  d8:'在設計部門分享案例，感謝團隊、晶圓廠、封測廠和客戶。客戶已同意結案。'}),
+ quiz:[
+  ['客戶退回的晶片，在室溫下測試都正常。接下來該怎麼做？',['回覆客戶沒有問題','用客戶的溫度和操作動作再測一次','直接開蓋看內部'],1,'問題可能只在特定條件出現。先重現，再談分析。'],
+  ['下面哪一項檢查應該放在最後？',['量接腳電性','拍 X 光','開蓋分析'],2,'開蓋會破壞封裝，無法復原。先做完不會破壞的檢查。'],
+  ['問題出現在 B 版的每一個晶圓批，A 版都沒有。最先懷疑什麼？',['A、B 兩版的設計差異','某一批晶圓製造異常','客戶操作錯誤'],0,'每批都有，表示不是單一批的偶發異常。只有 B 版有，就從 B 版改了什麼開始查。'],
+  ['「更新軟體，讓螢幕慢慢變亮」屬於哪一種措施？',['D3 暫時圍堵','D5 永久對策','D7 預防再發'],0,'它能減少問題發生，但電路的弱點還在，所以只是暫時的。'],
+  ['用室溫測了 300 顆 C 版，全部合格。能證明對策有效嗎？',['能，數量很多','不能，有問題的 B 版在室溫也會合格','能，只要再測 300 顆'],1,'測試要先能抓到有問題的 B 版，合格結果才有意義。'],
+  ['下面哪一項最能防止下次改版再出錯？',['提醒設計工程師更細心','把這顆電容改大','規定小改版也要更新 DFMEA，並重跑所有極端條件'],2,'改大電容只修好這一顆。修改流程，才能保護之後的每一次改版。']
+ ]};
+</script>
+<script src="../共用/8d.js"></script>
+<script>
+{
+const {$,ask,picker}=EightD;
+
+/* ── 交換晶片 ── */
+const A=['晶片','手錶的電路板或其他零件','還不能判斷'];
+ask($('#aba'),[
+ ['問題晶片換到正常手錶後，那支手錶也會重新開機。原本的手錶換上正常晶片後就好了。問題出在哪裡？',A,0,'問題跟著晶片走，下一步可以專心分析晶片。本案例就是這種結果。'],
+ ['問題晶片換到正常手錶後，一切正常。原本的手錶換上正常晶片，還是重新開機。',A,1,'問題留在原本的手錶上，要檢查電路板、電池和外接零件。'],
+ ['交換之後，兩支手錶都正常了。',A,2,'可能原本焊接不良，重新焊過就好了；也可能要特定的組合才會發生。先把晶片換回去，看問題會不會再出現。']
+]);
+
+/* ── 對策比較 ── */
+const O=[
+ ['只更新軟體',['沒有。螢幕慢慢變亮，只是避開容易出錯的情況','最快','最低','其他客戶不一定會用同樣的軟體設定'],'適合當 D3 圍堵，不能當永久對策。'],
+ ['改一層金屬光罩',['有。把預留的電容接上，恢復足夠的穩定度','中等，要等新的晶圓','中等，只換少數光罩','只能使用晶片裡已經預留的元件，接線改變後仍要重新驗證'],'本案例選這個。能消除原因，修改範圍也最小。'],
+ ['重新設計並換全部光罩',['有。可以重新安排電路和面積','最久','最高','改動越多，越可能帶來新的問題'],'如果沒有預留電容，或還有其他問題要一起修，才需要這樣做。']
+];
+picker('#o-pick',O.map(o=>o[0]),i=>$('#o-out').innerHTML=`<h3>${O[i][2]}</h3><dl>${['消除原因了嗎？','需要的時間','費用','要注意的事'].map((l,j)=>`<div><dt>${l}</dt><dd>${O[i][1][j]}</dd></div>`).join('')}</dl>`,0);
+
+/* ── 測試條件與數量：[名稱, B 版在此條件的重現率, 說明] ── */
+const V=[
+ ['室溫',0,'B 版在室溫不會重新開機。'],
+ ['-10℃',.05,'假設 B 版每 100 顆約有 5 顆會重新開機。'],
+ ['-20℃ 加電容下限',.6,'這是規格內最嚴苛的組合：溫度最低，外接電容也取誤差範圍的最小值。假設 B 版每 100 顆約有 60 顆會重新開機。']
+];
+let v=0;
+const sim=()=>{const n=+$('#s-n').value,p=V[v][1],q=(1-p)**n,need=p?Math.ceil(Math.log(.05)/Math.log(1-p)):0;
+ $('#o-n').textContent=n+' 顆';$('#v-t').textContent=V[v][2];
+ $('#s-q').textContent=q===1?'100%':q<.01?'不到 1%':Math.round(q*100)+'%';
+ $('#s-w').textContent=!p?'連有問題的 B 版都會合格，測再多顆也證明不了什麼。':q<.05?'機會很低，「全部合格」是有力的證據。':`證據還不夠。在這個條件下，至少要測 ${need} 顆都合格。`};
+$('#s-n').oninput=sim;
+picker('#v-pick',V.map(x=>x[0]),i=>{v=i;sim()},0);
+}
+</script>
+<!-- 瀏覽人次統計（GoatCounter，不使用 cookie） -->
+<script data-goatcounter="https://brianyehquality-class.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

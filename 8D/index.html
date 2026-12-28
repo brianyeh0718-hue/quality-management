@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8D 問題解決法教學</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../FMEA/共用/case.css">
+<link rel="stylesheet" href="共用/8d.css">
+<style>
+:root{--hero:#f5a898;--on:#3a1210;--deep:#4a1a17;--bg:light-dark(#fff,#1e100e);--ink:light-dark(#3a1714,#fbe9e5);--soft:light-dark(#fdeeea,#331d1a);--line:light-dark(#e2bfb7,#64413b);--dim:light-dark(#7b534c,#cda9a2)}
+</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><div class="in"><a href="../index.html">品質管理教學</a><a href="#what">認識 8D</a><a href="#steps">九個步驟</a><a href="#desc">描述問題</a><a href="#clue">比對線索</a><a href="#root">追問原因</a><a href="#act">三種措施</a><a href="#verify">驗證效果</a><a href="#find">審查報告</a><a href="#work">動手做</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+
+<header class="hero"><div class="in">
+  <div class="top">
+    <div>
+      <h1>8D：問題發生後，<br>讓它不再發生第二次</h1>
+      <p>行李箱才賣出兩週，就有 12 位客人說右後輪鬆了。工廠該怎麼辦？點選步驟，看團隊從接到客訴到結案，每一步做了什麼。</p>
+    </div>
+    <svg viewBox="0 0 230 210" aria-hidden="true"><path fill="none" stroke="#3a1210" stroke-width="9" stroke-linejoin="round" d="M82 46V12H138V46"/><rect x="42" y="42" width="136" height="136" rx="16" fill="#fff" stroke="#3a1210" stroke-width="6"/><path stroke="#3a1210" stroke-width="5" stroke-linecap="round" d="M76 66V154M110 66V154M144 66V154"/><path fill="#3a1210" d="M54 178H78V186H54Z"/><circle cx="66" cy="192" r="13" fill="#3a1210"/><circle cx="66" cy="192" r="4" fill="#fff"/><path fill="#c41e34" d="M142 178H166V184H142Z"/><circle cx="196" cy="192" r="13" fill="#c41e34"/><circle cx="196" cy="192" r="4" fill="#fff"/><path stroke="#c41e34" stroke-width="4" stroke-linecap="round" d="M194 168L202 156M208 174L220 166"/></svg>
+  </div>
+  <div class="picks" id="h-pick" role="group" aria-label="選擇 8D 步驟"></div>
+  <dl class="line" id="h-line" aria-live="polite"></dl>
+</div></header>
+
+<main>
+<section id="what"><div class="in">
+  <h2>8D 是團隊解決問題的固定步驟</h2>
+  <p>8D 的 D 是 Disciplines，可以理解成「必須做到的步驟」。它要求團隊<strong>先止血，再找出真正的原因，最後修改制度，避免問題再發生</strong>。</p>
+  <p>生活例子：家裡天花板漏水。先拿水桶接水，是圍堵；找到破裂的水管並換掉，是永久對策；把其他老水管也檢查一遍，並訂出定期檢查的時間，是預防再發。只換水桶，永遠修不好漏水。</p>
+  <p>想看科技業的例子，可以接著學<a class="in-text" href="IC設計/index.html">案例二：IC 設計公司</a>。</p>
+  <div class="three">
+    <div><h3>什麼時候用？</h3>客訴、重複發生的不良，或影響安全的問題，而且<strong>原因還不清楚</strong>、需要跨部門合作。</div>
+    <div><h3>什麼時候不必用？</h3>原因很明顯、一個人當場就能修好的小問題。每件小事都開 8D，大家只會應付了事。</div>
+    <div><h3>它和 FMEA 差在哪？</h3><a class="in-text" href="../FMEA/index.html">FMEA</a> 在出錯之前先想風險，8D 在出錯之後解決問題。8D 找到的原因，要再寫回 FMEA。</div>
+  </div>
+  <p class="note" style="margin-top:28px">8D 來自福特汽車（Ford）1987 年的團隊導向問題解決（TOPS）手冊。原本是 D1 到 D8，後來才加上準備階段 D0，所以現在常見的 8D 其實有九個步驟。</p>
+</div></section>
+
+<section id="steps" class="soft"><div class="in">
+  <h2>D0 到 D8：每一步要交出什麼</h2>
+  <p>步驟有先後，但不是走過就不能回頭。D6 發現對策沒有效，就要回到 D4 重新找原因。</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>步驟</th><th>要做的事</th><th>怎樣才算完成</th></tr></thead><tbody>
+    <tr><th scope="row">D0 準備與緊急應變</th><td>了解嚴重程度，判斷需不需要開 8D。有立即危險就先處理。</td><td>決定要不要開案，並記下理由</td></tr>
+    <tr><th scope="row">D1 組成團隊</th><td>找懂產品、懂製程、能做決定的人一起來。</td><td>有負責人、成員和各自的任務</td></tr>
+    <tr><th scope="row">D2 描述問題</th><td>用事實和數字說清楚：什麼東西、出了什麼錯、在哪裡、何時、多少。</td><td>沒參與的人看了也懂，而且沒有猜測原因</td></tr>
+    <tr><th scope="row">D3 暫時圍堵</th><td>先保護客戶，不讓不良品繼續流出去。</td><td>所有可能受影響的產品都有數量和去向</td></tr>
+    <tr><th scope="row">D4 找出根本原因</th><td>找出為什麼會發生，也找出為什麼沒有被擋下來。</td><td>原因經過驗證，能解釋所有線索</td></tr>
+    <tr><th scope="row">D5 選擇永久對策</th><td>比較幾個做法，小規模試過，再決定用哪一個。</td><td>證明對策能消除原因，也不會帶來新問題</td></tr>
+    <tr><th scope="row">D6 執行並確認效果</th><td>正式實施，用數據確認有效，再取消圍堵。</td><td>有改善前後的數據比較</td></tr>
+    <tr><th scope="row">D7 預防再發</th><td>修改制度和文件，並推廣到類似的產品和產線。</td><td>PFMEA、管制計畫和標準都已更新</td></tr>
+    <tr><th scope="row">D8 肯定團隊</th><td>感謝成員、整理學到的經驗，正式結案。</td><td>成果已分享，客戶同意結案</td></tr>
+  </tbody></table></div>
+  <p class="note" style="margin-top:18px">許多客戶會要求很快先回覆 D3 的圍堵結果，再另訂完整報告的期限。實際時限以客戶的規定為準。</p>
+</div></section>
+
+<section id="desc"><div class="in">
+  <h2>D2：先把問題說清楚</h2>
+  <p>「輪子品質不好」沒辦法調查。可以用 5W2H（七個問題）把事實補齊：</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>問題</th><th>行李箱案例</th></tr></thead><tbody>
+    <tr><th scope="row">What 什麼東西、什麼毛病</th><td>20 吋行李箱，右後輪的固定螺絲鬆脫</td></tr>
+    <tr><th scope="row">Where 在哪裡</th><td>都是 B 線生產，在客人使用時發現</td></tr>
+    <tr><th scope="row">When 什麼時候</th><td>3 月 17 日接到客訴，產品是 3 月 3 日之後生產的</td></tr>
+    <tr><th scope="row">Who 誰發現的</th><td>買了行李箱的客人，由門市通報</td></tr>
+    <tr><th scope="row">Why 為什麼是問題</th><td>輪子可能在路上脫落，讓人跌倒</td></tr>
+    <tr><th scope="row">How 怎麼發現的</th><td>拖行時有異音，輪子搖晃</td></tr>
+    <tr><th scope="row">How many 有多少</th><td>已出貨 600 個，目前通報 12 個</td></tr>
+  </tbody></table></div>
+  <p style="margin-top:18px">這裡的 Why 是問「為什麼這件事重要」，不是問原因。原因要留到 D4 再找。</p>
+  <h3 style="margin:34px 0 14px">練習：哪一種寫法最好？</h3>
+  <div id="d2q"></div>
+</div></section>
+
+<section id="clue" class="soft"><div class="in">
+  <h2>比對線索：哪個原因說得通？</h2>
+  <p>找原因之前，先比較「有發生」和「可能會發生、卻沒有發生」的地方。這種方法叫<strong>是／非分析（Is / Is Not）</strong>，兩邊的差異就是線索。</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>比較項目</th><th>有發生</th><th>沒有發生</th></tr></thead><tbody>
+    <tr><th scope="row">位置</th><td>右後輪</td><td>其他三個輪子</td></tr>
+    <tr><th scope="row">產線</th><td>B 線</td><td>A 線（做同一款）</td></tr>
+    <tr><th scope="row">時間</th><td>3 月 3 日起生產的</td><td>3 月 3 日以前生產的</td></tr>
+    <tr><th scope="row">現象</th><td>螺絲鬆脫</td><td>輪子破裂</td></tr>
+  </tbody></table></div>
+  <h3 style="margin-top:32px">換你當偵探：點選一個可能原因，用四條線索檢查它</h3>
+  <div class="picks" id="c-pick" role="group" aria-label="選擇可能原因"></div>
+  <div class="panel" id="c-out" aria-live="polite"></div>
+</div></section>
+
+<section id="root"><div class="in">
+  <h2>D4：一直追問，直到找到制度的漏洞</h2>
+  <p>5 Why（五個為什麼）是連續追問原因的方法。「五」只是提醒你多問幾次，不是一定要剛好五次。8D 要問兩條線：<strong>為什麼會發生</strong>，以及<strong>為什麼沒有擋下來</strong>。</p>
+  <div class="picks" id="y-pick" role="group" aria-label="選擇追問方向"></div>
+  <ol class="why5" id="y-list"></ol>
+  <div id="y-ask"></div>
+  <p id="y-fb" aria-live="polite"></p>
+  <button class="btn" id="y-reset">重新追問</button>
+  <div class="two" style="margin-top:34px">
+    <div><h3>怎麼知道找對了？</h3>倒過來唸一次，每一句用「所以」連起來還說得通。再做實驗：把扭力調低，輪子會鬆；調回正確值，就不會鬆。問題能「開」也能「關」，才算驗證過。</div>
+    <div><h3>什麼時候可以停？</h3>找到公司能改變、而且改了就能防止再發的制度或做法。停在「人不小心」通常太早，因為換一個人還是可能犯錯。</div>
+  </div>
+</div></section>
+
+<section id="act" class="soft"><div class="in">
+  <h2>三種措施，不要混在一起</h2>
+  <div class="three">
+    <div><h3>D3 圍堵：先止血</h3>時間緊急，目的是保護客戶。通常靠隔離、全數檢查，花錢又花人力，不能當成長久的做法。</div>
+    <div><h3>D5、D6 永久對策：治本</h3>針對已驗證的根本原因。發生的原因和沒擋下的原因，都要有對策。</div>
+    <div><h3>D7 預防再發：改制度</h3>更新標準和文件，並檢查類似的產品、產線會不會有同樣的漏洞。</div>
+  </div>
+  <h3 style="margin:36px 0 14px">練習：這是哪一種措施？</h3>
+  <div id="kinds"></div>
+</div></section>
+
+<section id="verify"><div class="in">
+  <h2>D6：「抽了幾個都沒問題」就是有效嗎？</h2>
+  <p>假設改善前，每 100 個行李箱做拖行測試，約有 2 個會鬆脫。對策實施後，你抽了一些來測，全部合格。先別急著高興：<strong>就算對策完全沒用，也可能剛好都抽到好的</strong>。</p>
+  <div class="calc">
+    <div>
+      <label for="s-p">改善前的不良率<output id="o-p" for="s-p"></output></label><input type="range" id="s-p" min="1" max="20" step="1" value="2">
+      <label for="s-n">改善後測了幾個<output id="o-n" for="s-n"></output></label><input type="range" id="s-n" min="5" max="300" step="5" value="50">
+    </div>
+    <div class="res" aria-live="polite">對策沒有用，卻全部合格的機會<div class="big" id="s-q"></div><p id="s-w"></p></div>
+  </div>
+  <p id="g-t" style="margin-top:24px"></p>
+  <div class="grid100" id="g" aria-hidden="true"></div>
+  <p>除了增加測試數量，更有力的做法是<strong>直接量根本原因</strong>。這個案例的原因是扭力不足，所以要量改善後每一顆螺絲的扭力，並用 <a class="in-text" href="../SPC/index.html">SPC</a> 持續監看，不必等到輪子鬆掉才知道。</p>
+  <p class="note">計算假設每個產品是否不良互不影響。機會低於 5% 是常用的參考線，涉及安全的產品可能需要更嚴格。</p>
+</div></section>
+
+<section id="find" class="soft"><div class="in">
+  <h2>你來當客戶：找出報告的 5 個問題</h2>
+  <p>另一家工廠也遇到輪子鬆脫，交來這份 8D 報告。表面上每一步都有寫，但其中 5 處你不應該接受。點出有問題的那一行。</p>
+  <p id="f-no" style="font-weight:900;font-size:19px" aria-live="polite"></p>
+  <div class="docs" id="docs"></div>
+  <p class="fb" id="f-fb" aria-live="polite"></p>
+  <div class="row"><button class="btn" id="f-hint">給我提示</button><button class="btn" id="f-reset">重新開始</button></div>
+</div></section>
+
+<section id="work"><div class="in">
+  <h2>動手做：自己的 8D 報告</h2>
+  <div class="intro"><p>這是行李箱案例的示範（虛構資料），<strong>其中有兩格故意沒寫好</strong>。看「檢查」的說明，試著改到全部通過。也可以換成空白報告，寫自己的問題。內容存在這台電腦的瀏覽器裡。</p></div>
+  <div class="spec"><label>產品名稱<input type="text" id="w-part"></label><label>客戶<input type="text" id="w-cust"></label><label>發生日期<input type="text" id="w-date" style="width:150px"></label></div>
+  <div class="verdict" id="sum" aria-live="polite"></div>
+  <div class="row"><button class="btn" id="b-undo">復原</button><button class="btn" id="b-blank">換成空白報告</button><button class="btn" id="b-demo">載入示範</button><button class="btn" id="b-csv">下載 CSV</button><button class="btn" id="b-print">列印</button></div>
+  <div class="rep" id="rep"></div>
+  <p class="note" style="margin-top:14px">「檢查」只會找出漏填、缺少數字和常見的模糊用語，不能判斷原因是否正確，仍要由團隊驗證。人員請寫職稱，不必寫姓名。正式報告請用客戶指定的格式。</p>
+</div></section>
+
+<section id="trap" class="soft"><div class="in">
+  <h2>8D 常見的錯誤</h2>
+  <ul class="gap">
+    <li><h3>把原因寫成「人員疏失」</h3>接著對策就變成「加強教育訓練」。要繼續問：為什麼制度允許這個錯誤發生？</li>
+    <li><h3>還沒找原因，就先寫好對策</h3>先有答案再補理由，常常會修錯地方。</li>
+    <li><h3>圍堵只顧到倉庫</h3>門市、運送途中、客人手上和正在生產的產品，都可能受影響。</li>
+    <li><h3>只查「為什麼發生」</h3>忘了查「為什麼沒擋下來」，下一種不良還是會從同一個漏洞流出去。</li>
+    <li><h3>圍堵一直沒有取消</h3>全數檢查做了半年，表示永久對策沒有做完，或沒有人確認效果。</li>
+    <li><h3>一個人在辦公室寫完</h3>報告很漂亮，現場卻不知道改了什麼。8D 的重點是解決問題，不是交報告。</li>
+  </ul>
+</div></section>
+
+<section id="quiz"><div class="in" style="max-width:900px"><h2>測驗：八題確認學會了</h2><div id="qs"></div><p id="q-score" aria-live="polite" style="font-weight:900;font-size:22px"></p><button class="btn" id="q-reset">重新作答</button></div></section>
+</main>
+
+<footer><div class="in"><p><a href="../index.html">回到品質管理教學</a></p>
+<p>案例與數字皆為教學用虛構資料，不能當作行李箱的設計或生產標準。正式使用請以客戶要求為準。</p>
+<p>延伸閱讀：<a href="https://asq.org/quality-resources/eight-disciplines-8d">ASQ：Eight Disciplines（8D）</a>；<a href="https://en.wikipedia.org/wiki/Eight_disciplines_problem_solving">維基百科：Eight disciplines problem solving</a>。下一個案例：<a href="IC設計/index.html">IC 設計公司</a>。相關單元：<a href="../FMEA/index.html">FMEA</a>、<a href="../Control%20Plan/index.html">Control Plan</a>、<a href="../SPC/index.html">SPC</a>、<a href="../MSA/index.html">MSA</a>。</p></div></footer>
+
+<script>
+/* 本案例的內容：要改案例或題目，改這裡就好 */
+const HS=[
+ ['D0 準備',['這件事有多嚴重？需要開 8D 嗎？','輪子脫落可能讓人跌倒，而且原因不明。決定開案，並請門市先暫停販售。','開案紀錄與判斷理由']],
+ ['D1 團隊',['誰要一起解決？','由品保主管帶領，找來製造、設備、設計、倉儲和門市窗口。','成員名單與分工']],
+ ['D2 描述',['到底發生什麼事？','已出貨的 600 個中，有 12 個右後輪螺絲鬆脫，都是 B 線 3 月 3 日起生產的。','是／非分析表與客訴照片']],
+ ['D3 圍堵',['怎麼先保護客戶？','B 線先停工。隔離倉庫 600 個和門市 250 個，逐一量扭力並重新鎖緊。通知已購買的 350 位客人停用並免費檢修。','每個地點的數量與檢查結果']],
+ ['D4 原因',['為什麼會發生？為什麼沒擋下？','新換的電動起子只鎖到 1.2 牛頓米，規格是 2.0 ± 0.2。換工具後沒有規定要確認扭力，出貨檢查也沒有量扭力。','用 1.2 會鬆、用 2.0 不會鬆的重現實驗']],
+ ['D5 選對策',['哪個做法能消除原因？','改用扭力不足就不放行的起子，並在管制計畫加入扭力抽查。先試做 30 個確認可行。','對策比較表與試做數據']],
+ ['D6 執行',['真的有效嗎？','正式實施後，連續 300 個的扭力都在 1.8 到 2.2 之間，才取消全數檢查。','改善前後的扭力數據']],
+ ['D7 預防',['怎麼避免再發生？','更新 PFMEA 和管制計畫，規定換工具後要先確認扭力。A 線和其他款式也一起檢查、一起適用。','新版文件與各產線檢查結果']],
+ ['D8 肯定',['誰值得感謝？學到什麼？','向全廠分享案例，感謝團隊和主動通報的門市。客戶確認後結案。','經驗分享紀錄與結案回覆']]
+];
+/* 線索與可能原因：[原因, 四條線索的 [是否符合, 說明]] */
+const FACT=['只有右後輪','只有 B 線','3 月 3 日才開始','螺絲鬆脫，輪子沒破'];
+const SUS=[
+ ['托運時被摔壞',[[0,'四個輪子都可能被摔到。'],[0,'A 線的行李箱也會托運。'],[0,'3 月 3 日以前的也會托運。'],[0,'用力摔到時，輪子或外殼通常會有損傷。']]],
+ ['3 月 3 日換了新螺絲',[[0,'四個輪子都用同一種螺絲。'],[0,'A、B 兩線共用同一批螺絲。'],[1,'開始的時間符合。'],[1,'螺絲不良可能會鬆脫。']]],
+ ['3 月 1 日來了貼標新人',[[0,'貼標和輪子的位置無關。'],[1,'新人只在 B 線。'],[0,'3 月 1 日和 2 日的產品卻沒有問題。'],[0,'貼標不會動到輪子螺絲。']]],
+ ['3 月 3 日換了電動起子',[[1,'這支起子只用在右後輪那一站。'],[1,'只有 B 線更換，A 線沒有換。'],[1,'更換當天就開始出現。'],[1,'鎖得不夠緊，螺絲就會慢慢鬆掉。']]]
+];
+const CONFIRM='團隊接著去量那支起子的扭力，再做重現實驗，才確定原因。';
+/* 追問：[問題, 選項, 正解, 每個選項的回饋] */
+const WHY=[
+ [['右後輪為什麼會鬆？',['螺絲沒有鎖到規定的力道','客人拖得太用力','輪子品質不好'],0,['實際量測，扭力（轉緊螺絲的力道）只有 1.2 牛頓米，規格是 2.0 ± 0.2。','其他三個輪子一樣被拖行，卻沒有鬆。','輪子沒有破損，鬆的是螺絲。']],
+  ['扭力為什麼不夠？',['作業員力氣太小','新換的電動起子，扭力設定成 1.2','螺絲太短'],1,['電動起子到達設定值就會停，和力氣無關。','起子的設定值和量到的結果一致。','用同樣的螺絲，A 線並沒有鬆脫。']],
+  ['設定錯了，為什麼沒有人發現就開始生產？',['設備人員太粗心','那天產量太多','換工具後，沒有規定要先量扭力'],2,['就算這次換一個細心的人，下次還是可能發生。要問：制度為什麼沒有攔住這個錯誤？','產量少的時候，沒有規定一樣不會有人量。','檢查作業標準，確實沒有這一條。']],
+  ['為什麼沒有這項規定？',['變更管理和 PFMEA 都沒有考慮到「更換工具」','主管忘了提醒大家','從來沒有發生過'],0,['這是公司可以修改的制度，改了就能防止再發。','靠提醒撐不久，換了主管又會忘記。','沒發生過，正好需要用 PFMEA 事先想到。']]],
+ [['有問題的行李箱，為什麼能出貨？',['檢驗員不認真','出貨檢查只用手搖輪子，搖不出扭力不足','客戶催得很急'],1,['檢驗員照著標準做了，標準本身才是漏洞。','剛鎖好時還沒鬆，用手搖感覺不出來。','不急的訂單一樣會通過這個檢查。']],
+  ['為什麼只用手搖？',['扭力工具太貴','大家習慣這樣做','檢驗標準只寫「輪子牢固」，沒有寫要量扭力'],2,['工廠裡本來就有扭力計。','習慣是結果。再往下看，標準是怎麼寫的？','每個人只能自己判斷什麼叫牢固。']],
+  ['標準為什麼沒有寫扭力？',['管制計畫沒有把輪子螺絲的扭力列為管制項目','寫標準的人經驗不足','扭力不重要'],0,['找到了制度的漏洞：要在鎖螺絲這一站就管扭力，不能等到出貨才檢查。','換有經驗的人寫，下次還是可能漏掉。要看有沒有可以對照的依據。','扭力直接影響輪子會不會脫落。']]]
+];
+/* 找問題：[文字, 第幾個問題（0 代表沒問題）, 說明] */
+const D=[
+ ['D1 團隊、D2 描述',[['團隊成員：品保一人',1,'一個人看不到製造、設備和設計的狀況，也很難推動改變。要找相關部門一起參與。'],['問題：出貨 400 個中，8 個左前輪螺絲鬆脫，5 月 6 日起生產',0,'有數量、位置和時間，寫得清楚。']]],
+ ['D3 圍堵',[['庫存 300 個：全部隔離，重新量扭力',0,'數量和做法都清楚。'],['已出貨的 400 個：等客人反映再處理',2,'輪子脫落有安全疑慮。已出貨的產品也要圍堵，主動通知客戶停用和檢修。']]],
+ ['D4 原因',[['發生原因：作業員疏忽，沒有鎖緊',3,'停在「人」就太早了。要追問制度為什麼允許沒鎖緊的產品往下一站走。'],['流出原因：出貨檢查只搖輪子，沒有量扭力',0,'有找出檢查方法的漏洞。']]],
+ ['D5 選擇對策',[['出貨檢查加入扭力量測',0,'有對應到流出原因。'],['先試做 20 個，確認不影響產線速度',0,'先小規模試做，再決定採用，做法很好。']]],
+ ['D6 執行與確認',[['5 月 20 日起正式實施',0,'有明確的實施日期。'],['抽查 5 個都沒問題，確認有效並結案',4,'原本的不良率是 2%。就算對策沒用，抽 5 個也有約 90% 的機會全部合格。']]],
+ ['D7 預防、D8 肯定',[['已更新 PFMEA 和管制計畫',0,'把學到的經驗寫回文件。'],['其他產線沒有客訴，不必檢查',5,'沒有客訴不代表沒有漏洞。使用同樣做法的產線都要檢查。'],['向團隊分享成果並致謝',0,'D8 有做到。']]]
+];
+const HINT=['看看 D1，這些人夠了解整個製程嗎？','看看 D3，每個可能受影響的產品都有照顧到嗎？','看看 D4，這個原因還能再追問嗎？','看看 D6，證據足夠嗎？','看看 D7，類似的地方有檢查嗎？'];
+const demo=()=>({part:'20 吋行李箱',cust:'旅行用品連鎖門市',date:'3 月 17 日',
+ d0:'輪子脫落可能讓人跌倒，屬於安全問題，而且原因不明，所以開立 8D。已請門市暫停販售。',
+ d1:'負責人：品保主管。成員：製造組長（現場調查）、設備工程師（工具檢查）、設計工程師（扭力規格）、倉儲人員（庫存清點）、門市窗口（聯絡客人）。',
+ d2:'已出貨的 600 個 20 吋行李箱中，有 12 個右後輪螺絲鬆脫。全部是 B 線 3 月 3 日起生產的，A 線和其他三個輪子沒有發生。',
+ d3:'B 線右後輪站停工。倉庫 600 個、門市 250 個全部隔離，逐一量扭力並重新鎖緊。已售出 350 個，由門市通知客人停用並免費檢修。',
+ d4a:'作業員疏忽，沒有鎖緊螺絲。',
+ d4b:'管制計畫沒有列入輪子螺絲的扭力，出貨檢查只用手搖輪子，搖不出扭力不足。',
+ d5:'針對發生原因：改用扭力不足就不放行的電動起子。針對流出原因：在管制計畫加入扭力抽查。已試做 30 個，扭力都在規格內。',
+ d6:'抽查結果正常，確認有效。',
+ d7:'更新 PFMEA、管制計畫和變更管理規定，換工具後要先確認扭力才能生產。A 線和 24 吋款已完成檢查，一起適用。',
+ d8:'在全廠會議分享案例，感謝團隊和主動通報的門市。客戶已同意結案。'});
+/* 測驗：[題目, 選項, 正解, 解說] */
+const Q=[
+ ['8D 最主要的目的是什麼？',['找出該處罰的人','解決問題，並防止再次發生','讓客戶收到一份完整的文件'],1,'報告只是紀錄，重點是問題真的解決，而且不再發生。'],
+ ['剛接到有安全疑慮的客訴，原因還不清楚。應該先做什麼？',['先圍堵，保護客戶','等找到根本原因再處理','先更新 PFMEA'],0,'找原因需要時間，這段期間不能讓不良品繼續流出去。'],
+ ['下面哪一句適合當作 D2 的問題描述？',['輪子常常壞掉','因為起子壞了，所以輪子鬆脫','600 個中有 12 個右後輪螺絲鬆脫，都是 B 線生產的'],2,'D2 只寫查得到的事實，不先猜原因。'],
+ ['只有 B 線發生，A 線沒有。這條線索可以怎麼用？',['比較兩條線有什麼不同','直接認定 B 線的人不認真','沒有用，可以忽略'],0,'「有發生」和「沒發生」的差異，能幫你縮小原因的範圍。'],
+ ['D4 為什麼要找兩種原因？',['讓報告看起來比較長','一種是為什麼發生，一種是為什麼沒擋下來','一種給客戶看，一種給自己看'],1,'只修好製造，沒有補上檢查的漏洞，下次的不良還是會流出去。'],
+ ['5 Why 問到「作業員忘記了」，接下來呢？',['對策寫加強教育訓練','換一位作業員','繼續問：為什麼忘記了也能做下去？'],2,'要找到制度或設計的漏洞，例如沒有防錯裝置。'],
+ ['原本不良率是 2%，改善後測 10 個都合格。可以結案嗎？',['可以，全部合格','不行，數量太少，沒改善也很可能全部合格','可以，只要主管同意'],1,'就算完全沒有改善，測 10 個也有約 82% 的機會全部合格。'],
+ ['下面哪一項屬於 D7 預防再發？',['更新 PFMEA 和管制計畫，並檢查其他產線','隔離倉庫裡的產品','請客人把行李箱送回來'],0,'後兩項是圍堵。D7 要修改制度，並推廣到類似的地方。']
+];
+const CASE={key:'qm-8d-v1',team:'行李箱團隊怎麼做',steps:HS,facts:FACT,suspects:SUS,confirm:CONFIRM,why:WHY,docs:D,hint:HINT,demo,quiz:Q};
+</script>
+<script src="共用/8d.js"></script>
+<script>
+{
+const {$,ask}=EightD;
+ask($('#d2q'),[
+ ['哪一句適合寫進 D2？',['輪子品質很差，客人非常生氣','作業員沒鎖緊，造成輪子鬆脫','已出貨 600 個中，有 12 個右後輪螺絲鬆脫，都是 B 線 3 月 3 日起生產的'],2,'它有產品、位置、數量和時間。第一句沒有事實可查，第二句還沒調查就先猜了原因。'],
+ ['客訴只有 12 個。D2 還應該查什麼？',['查另外 588 個和庫存有沒有同樣的問題','12 個很少，不必再查','先查是哪一位作業員做的'],0,'12 個只是已經通報的數量。還沒鬆脫或沒有通報的產品，也可能有問題。']
+]);
+
+const K=['D3 圍堵','D5、D6 永久對策','D7 預防再發'];
+ask($('#kinds'),[
+ ['隔離倉庫和門市的 850 個行李箱，逐一重新鎖緊',K,0,'這能保護客戶，但起子設定錯誤的原因還在。'],
+ ['B 線改用扭力不足就不放行的電動起子',K,1,'直接消除扭力不足這個原因。'],
+ ['出貨前暫時多加一站，每個都量扭力',K,0,'「暫時」是關鍵字。確認永久對策有效後，就要取消。'],
+ ['把「換工具後要先確認扭力」寫進變更管理規定，全廠適用',K,2,'改的是制度，也照顧到還沒出事的產線。'],
+ ['檢查 A 線和 24 吋行李箱，有沒有同樣的漏洞',K,2,'把學到的經驗推廣到類似的產品，常叫作水平展開。']
+]);
+
+/* ── 驗證數量 ── */
+const sim=()=>{const p=+$('#s-p').value/100,n=+$('#s-n').value,q=(1-p)**n,need=Math.ceil(Math.log(.05)/Math.log(1-p)),k=Math.round(q*100);
+ $('#o-p').textContent=Math.round(p*100)+'%';$('#o-n').textContent=n+' 個';
+ $('#s-q').textContent=q<.01?'不到 1%':k+'%';
+ $('#s-w').textContent=q<.05?'機會很低，「全部合格」是有力的證據。':`證據還不夠。至少要測 ${need} 個都合格，機會才會低於 5%。`;
+ $('#g-t').textContent=`假設對策完全沒用，把這個測試重複做 100 次，大約有 ${q<.01?'不到 1':k} 次會全部合格，讓你誤以為有效（紅色格子）：`;
+ $('#g').innerHTML=Array.from({length:100},(_,i)=>`<i${i<k?' class="on"':''}></i>`).join('')};
+$('#s-p').oninput=$('#s-n').oninput=sim;sim();
+}
+</script>
+<!-- 瀏覽人次統計（GoatCounter，不使用 cookie） -->
+<script data-goatcounter="https://brianyehquality-class.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
