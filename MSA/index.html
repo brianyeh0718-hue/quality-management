@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MSA 教學</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../FMEA/共用/case.css">
+<style>
+:root{--hero:#a9d3f7;--on:#0d2640;--deep:#0d2640;--bg:light-dark(#fff,#0b1a2a);--ink:light-dark(#0d2640,#e6f1fb);--soft:light-dark(#e8f3fc,#15293d);--line:light-dark(#bcd2e6,#3a546c);--dim:light-dark(#536a80,#9db4c9);--s1:light-dark(#2a78d6,#3987e5);--s2:light-dark(#eb6834,#d95926);--s3:light-dark(#1baf7a,#199e70)}
+.hero .in{display:block}.hero dl div{grid-template-columns:7.2em minmax(0,1fr)}
+.hero .btn{background:transparent;color:var(--on);border-color:var(--on)}
+.hero .btn[aria-pressed=true]{background:var(--deep);color:#fff}
+.panel{background:var(--bg);color:var(--ink);border-radius:12px;padding:14px 12px 8px}
+.chart{position:relative}.chart svg{display:block;width:100%}
+.chart text{fill:var(--ink);font-size:13px}.chart .dim{fill:var(--dim)}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:6px;padding:3px 9px;font-size:14px;white-space:nowrap;transform:translateX(-50%)}
+.cap{margin:0 0 4px;font-size:15px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:4px 0}
+.legend svg{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
+.picks{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.answer{border-top:4px solid var(--ink);padding-top:14px;margin-top:22px}
+.fb{min-height:3.4em;margin-top:14px}
+.formula{font-size:19px;font-weight:700;margin:0 0 6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px;margin:20px 0}
+.stats b{display:block;font-size:28px;line-height:1.3}
+.charts{display:grid;gap:26px;margin:20px 0}
+.game{display:grid;grid-template-columns:repeat(2,minmax(0,360px));gap:20px;margin:16px 0}
+.game figure{margin:0}.game svg{display:block;width:100%;height:auto}.game figcaption{font-size:15px;font-weight:700;margin-bottom:6px}
+.spec{display:flex;flex-wrap:wrap;gap:10px 24px;margin:18px 0}
+.spec input,#sheet input{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px;min-height:44px;width:84px}
+#sheet{min-width:1120px}#sheet thead th{text-align:center}#sheet .g{border-left:2px solid var(--line)}
+#sheet [aria-invalid=true],.spec [aria-invalid=true]{border:2px solid var(--red)}
+#sheet .v{padding-top:14px;white-space:nowrap}
+@media(max-width:600px){.game{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td,.stack th{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l)"：";font-weight:700}}
+@media print{#sheet input{font-size:9px;border:0;padding:1px;min-height:0;width:48px}#sheet .v{padding-top:3px}.charts,.stats{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><div class="in"><a href="../index.html">品質管理教學</a><a href="#what">認識 MSA</a><a href="#five">六種問題</a><a href="#sim">誤差模擬</a><a href="#how">GRR 步驟</a><a href="#judge">判斷標準</a><a href="#work">GRR 計算表</a><a href="#attr">你當檢驗員</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+
+<header class="hero"><div class="in">
+  <h1>MSA：相信數字之前，<br>先檢查「量」得準不準</h1>
+  <p>同一塊積木，實際寬度是 15.800 公釐。三個人用分厘卡（量微小尺寸的精密量具）各量 5 次，結果會一樣嗎？點選四種情況看看。</p>
+  <div class="picks" id="h-pick" role="group" aria-label="選擇量測情況"></div>
+  <div class="panel"><p class="cap">同一塊積木的量測結果（公釐）</p><div class="chart" id="h-chart"></div></div>
+  <dl aria-live="polite"><div><dt>圖上看到什麼</dt><dd id="h-see"></dd></div><div><dt>可能的原因</dt><dd id="h-why"></dd></div><div><dt>該怎麼做</dt><dd id="h-do"></dd></div></dl>
+</div></header>
+
+<main>
+<section id="what"><div class="in">
+  <h2>MSA 檢查的是「量測」，不是產品</h2>
+  <p>MSA（Measurement System Analysis，量測系統分析）用實驗和統計方法，確認量出來的數字<strong>能不能拿來做決定</strong>。</p>
+  <p>量測系統不只是量具。人員、方法、環境、治具（固定零件的工具）和被量的零件，都會影響最後的數字。</p>
+  <div class="three">
+    <div><h3>你看到的變異</h3>一批積木量出來有大有小。這個差異其實混了兩種來源。</div>
+    <div><h3>來源一：產品變異</h3>積木真的有大有小。這才是我們想知道的。</div>
+    <div><h3>來源二：量測變異</h3>積木沒變，是「量」造成的差異。MSA 要算出它占多少。</div>
+  </div>
+  <p style="margin-top:26px">生活例子：早上量體重 60.2 公斤，馬上再量變成 61.0 公斤。你沒有在十秒內變胖，是體重計或站法造成的。如果體重計每次都差 1 公斤，你就看不出這週是否瘦了 0.5 公斤。</p>
+  <h3 style="margin-top:34px">量測不可靠，後面全部會錯</h3>
+  <ul class="gap">
+    <li><strong>誤判產品：</strong>好的被丟掉，壞的被出貨。</li>
+    <li><strong>誤導製程：</strong><a href="../SPC/index.html" style="color:inherit">SPC</a> 管制圖上的波動，可能只是量測誤差。</li>
+    <li><strong>送件被退：</strong><a href="../PPAP/index.html" style="color:inherit">PPAP</a> 的 18 項要素就包含量測系統分析。</li>
+  </ul>
+</div></section>
+
+<section id="five" class="soft"><div class="in">
+  <h2>量測會出哪些問題？</h2>
+  <p>先看量具刻度夠不夠細，再看「準不準」和「穩不穩」。<strong>準</strong>是平均接近真正的值，<strong>穩</strong>是每次結果都很接近。</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>特性</th><th>要問的問題</th><th>積木的例子</th><th>常見改善方法</th></tr></thead><tbody>
+    <tr><th scope="row">解析度<br>Resolution</th><td>刻度夠細嗎？</td><td>公差範圍 0.2 公釐，用最小刻度 0.1 公釐的尺，分不出好壞</td><td>換更精細的量具</td></tr>
+    <tr><th scope="row">偏倚<br>Bias</th><td>平均和標準值差多少？</td><td>標準塊是 15.800，平均卻量到 15.820</td><td>歸零、校正</td></tr>
+    <tr><th scope="row">線性<br>Linearity</th><td>量大和量小時，偏倚都一樣嗎？</td><td>量小積木很準，量大積木就偏大</td><td>在整個使用範圍校正、檢查磨耗</td></tr>
+    <tr><th scope="row">穩定性<br>Stability</th><td>過一段時間，還一樣準嗎？</td><td>月初量標準塊是 15.800，月底變成 15.812</td><td>定期量標準件並畫管制圖</td></tr>
+    <tr><th scope="row">重複性<br>Repeatability</th><td>同一個人、同一把量具，重複量會一樣嗎？</td><td>小安連量三次，三次都不同</td><td>保養量具、加治具固定零件</td></tr>
+    <tr><th scope="row">再現性<br>Reproducibility</th><td>換人量，平均會一樣嗎？</td><td>小美量的總是比其他人小</td><td>統一量法、訓練人員</td></tr>
+  </tbody></table></div>
+  <p style="margin-top:22px"><strong>解析度的經驗法則：</strong>最小刻度不要超過公差範圍的十分之一；若用來監看製程，也不要超過製程變異的十分之一。</p>
+  <p><strong>校正不等於 MSA。</strong>校正主要確認量具準不準；MSA 還要看實際的人、方法和零件放在一起，結果可不可靠。</p>
+  <div class="answer"><h3>練習：這是哪一種問題？</h3><p id="r-no" class="note"></p><p id="r-q" style="font-size:20px;font-weight:700;min-height:3.4em"></p><div class="picks" id="r-pick"></div><p class="fb" id="r-fb" aria-live="polite"></p><button class="btn main" id="r-next">下一題</button></div>
+</div></section>
+
+<section id="sim"><div class="in">
+  <h2>量測誤差變大，會發生什麼事？</h2>
+  <p>積木規格是 15.80 ± 0.10 公釐。拉動滑桿，比較「真正的分布」和「你量到的分布」。</p>
+  <div class="row"><button class="btn" data-c="30,2">量測很好</button><button class="btn" data-c="30,8">勉強可用</button><button class="btn" data-c="30,20">量測很差</button></div>
+  <div class="calc">
+    <div>
+      <div class="chart" id="c-chart"></div>
+      <p class="legend"><span><svg viewBox="0 0 16 16" aria-hidden="true"><rect y="3" width="16" height="10" fill="var(--s1)" opacity=".35"/></svg>真正的分布</span><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 8H16" stroke="var(--s2)" stroke-width="3"/></svg>你量到的分布</span></p>
+      <label for="c-p">產品變異（標準差）<output id="o-p" for="c-p"></output></label><input type="range" id="c-p" min="10" max="50" step="1" value="30">
+      <label for="c-g">量測變異（標準差）<output id="o-g" for="c-g"></output></label><input type="range" id="c-g" min="1" max="40" step="1" value="8">
+    </div>
+    <div class="res" aria-live="polite">%GRR（量測變異占總變異）<div class="big" id="c-r"></div><p id="c-t"></p>ndc（能分出幾個等級）<div class="big" style="font-size:36px" id="c-n"></div><p>至少要 5</p><strong>實際 15.890 的合格積木</strong><p id="c-e"></p></div>
+  </div>
+  <p style="margin-top:22px">量到的變異不是直接相加，而是<strong>平方後相加再開根號</strong>：總變異² = 產品變異² + 量測變異²。所以把產品變異調小時，同一把量具的 %GRR 會變差。</p>
+</div></section>
+
+<section id="how" class="soft"><div class="in">
+  <h2>GRR 研究：六個步驟</h2>
+  <p>GRR（Gauge Repeatability and Reproducibility，量具重複性與再現性）是最常做的 MSA。典型做法是 <strong>10 個零件 × 3 個人 × 每人量 3 次</strong>，共 90 個數據。</p>
+  <ol class="steps">
+    <li><h3>先確認量具</h3><p>解析度足夠、在校正有效期內、已經歸零。</p></li>
+    <li><h3>挑 10 個零件</h3><p>要涵蓋平常生產的大小範圍。不要挑 10 個幾乎一樣的，也不要刻意只挑不良品。</p></li>
+    <li><h3>選 3 個平常會量的人</h3><p>用他們平常的方法量，不要找專家來代打。</p></li>
+    <li><h3>打亂順序、遮住編號</h3><p>量的人不知道是第幾號，也看不到上次的結果，避免「照答案量」。</p></li>
+    <li><h3>每人重複量 3 輪</h3><p>每一輪都重新打亂順序。量到什麼就記什麼，不要重量到滿意為止。</p></li>
+    <li><h3>計算、看圖、改善</h3><p>先看圖找出誰或哪裡不同，再看 %GRR。改善之後要重做一次確認。</p></li>
+  </ol>
+  <h3 style="margin-top:34px">平均與全距法怎麼算</h3>
+  <p>全距就是最大減最小。下面的數字來自示範數據「改善前」。</p>
+  <div class="two">
+    <div><h3>重複性 EV（量具造成）</h3><p class="formula">EV = 平均全距 × K₁</p><p id="ex-e"></p></div>
+    <div><h3>再現性 AV（人員造成）</h3><p class="formula">AV = √[(人員平均的差距 × K₂)² − EV² ÷ (n × r)]</p><p id="ex-a"></p></div>
+    <div><h3>量測變異 GRR</h3><p class="formula">GRR = √(EV² + AV²)</p><p id="ex-g"></p></div>
+    <div><h3>產品變異 PV 與總變異 TV</h3><p class="formula">PV = 零件平均的全距 × K₃<br>TV = √(GRR² + PV²)</p><p id="ex-t"></p></div>
+  </div>
+  <p style="margin-top:20px">n 是零件數，r 是每人量的次數。根號裡如果是負的，AV 就當作 0。</p>
+  <details><summary>查係數 K₁、K₂、K₃</summary><p>量 3 次：K₁ = 0.5908（量 2 次為 0.8862）。3 個人：K₂ = 0.5231（2 個人為 0.7071）。K₃ 依零件數決定：</p><div class="scroll"><table id="ktable"></table></div></details>
+  <p class="note" style="margin-top:14px">正式工作常用軟體做變異數分析（ANOVA），它還能看出「某人只在量某些零件時不同」的交互作用。全距法適合入門和手算。</p>
+</div></section>
+
+<section id="judge"><div class="in">
+  <h2>GRR 多少才合格？</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>%GRR</th><th>判斷</th><th>怎麼做</th></tr></thead><tbody>
+    <tr><th scope="row">低於 10%</th><td><span class="ap L">可接受</span></td><td>可以使用，定期確認即可。</td></tr>
+    <tr><th scope="row">10% 到 30%</th><td><span class="ap M">視情況</span></td><td>看特性重不重要、改善要花多少錢，通常要客戶同意。</td></tr>
+    <tr><th scope="row">超過 30%</th><td><span class="ap H">不可接受</span></td><td>先改善量測，不要用這些數據做決定。</td></tr>
+  </tbody></table></div>
+  <p style="margin-top:20px">這是 AIAG（美國汽車工業行動集團）MSA 手冊的常用準則，不是死規定。手冊也提醒不要只看一個數字就決定，實際以客戶要求為準。</p>
+  <div class="three">
+    <div><h3>和總變異比</h3><p class="formula">GRR ÷ TV</p>要用來監看製程（SPC）時看這個。問的是：看得出製程改變嗎？</div>
+    <div><h3>和公差比</h3><p class="formula">6 × GRR ÷ 公差範圍</p>要用來判定合格或不合格時看這個。問的是：分得出好壞嗎？</div>
+    <div><h3>ndc 可區分類別數</h3><p class="formula">1.41 × PV ÷ GRR</p>無條件捨去成整數，至少要 5。只有 1 表示完全分不出零件大小。</div>
+  </div>
+  <p style="margin-top:26px"><strong>小心名稱很像的「貢獻度 %」：</strong>它用變異數（標準差的平方）計算，所以 %GRR 30% 等於貢獻度 9%，10% 等於 1%。看報告時要先確認是哪一種。</p>
+</div></section>
+
+<section id="work" class="soft"><div class="in">
+  <h2>動手做：GRR 計算表</h2>
+  <div class="intro"><p>這是積木寬度的示範（虛構資料）。先看「改善前」的平均圖，找出誰量的和別人不同；再按「改善後」，看看數字怎麼變。</p><p>改善內容：小美原本直接用力轉緊分厘卡，把塑膠積木夾扁了一點。後來三個人都改用棘輪（固定力道的旋鈕）。</p><p>也可以換成空白表，輸入自己的數據。從 Excel 複製多格後，點一個數據格直接貼上即可。內容存在這台電腦的瀏覽器裡。</p></div>
+  <div class="row"><button class="btn main" id="b-before">載入改善前</button><button class="btn main" id="b-after">載入改善後</button><button class="btn" id="b-blank">換成空白表</button><button class="btn" id="b-undo">復原</button><button class="btn" id="b-csv">下載 CSV</button><button class="btn" id="b-print">列印</button></div>
+  <div class="spec"><label>規格下限 LSL <input type="text" inputmode="decimal" id="w-lsl"></label><label>規格上限 USL <input type="text" inputmode="decimal" id="w-usl"></label></div>
+  <p id="w-msg" aria-live="polite" style="font-size:19px;font-weight:700"></p><p id="w-hint"></p>
+  <div class="stats" id="w-stats"></div>
+  <div class="charts">
+    <div><p class="cap">平均圖：每個人量每個零件的平均</p><p class="legend" id="w-leg"></p><div class="chart" id="w-x"></div><p class="note" id="w-xn"></p></div>
+    <div><p class="cap">全距圖：每個人重複量 3 次的最大差距</p><div class="chart" id="w-r"></div><p class="note" id="w-rn"></p></div>
+  </div>
+  <div class="scroll" tabindex="0" role="region" aria-label="數據表，可左右捲動"><table id="sheet"><thead></thead><tbody></tbody></table></div>
+</div></section>
+
+<section id="attr"><div class="in">
+  <h2>你來當檢驗員：用眼睛判斷也要做 MSA</h2>
+  <p>外觀檢查沒有數字，只有「合格」或「不合格」，這叫<strong>計數型量測</strong>。標準是：刮痕<strong>超過 10 公釐</strong>就不合格。積木正面寬 32 公釐。</p>
+  <p>共 8 塊積木，打亂順序看兩輪，總共 16 次。看你前後的判斷是否一致。</p>
+  <p id="g-no" class="note" aria-live="polite"></p>
+  <div class="game" id="g-view"></div>
+  <div class="row" id="g-btn"><button class="btn" data-a="1">合格</button><button class="btn" data-a="0">不合格</button></div>
+  <div id="g-res" aria-live="polite"></div>
+  <div class="row"><button class="btn main" id="g-ref">有限度樣本，再測一次</button><button class="btn" id="g-new">沒有樣本，重新開始</button></div>
+  <h3 style="margin-top:34px">正式的做法看什麼</h3>
+  <p>常見做法是準備 50 個零件，3 個人各判斷 3 次，再和標準答案比較。零件要有明顯好的、明顯壞的，也要有接近界線的。</p>
+  <div class="three">
+    <div><h3>有效性</h3>判斷正確且前後一致的比例。常見目標是 90% 以上。</div>
+    <div><h3>漏失率</h3>把不合格看成合格。壞品會流到客戶手上，最嚴重，常見目標是 2% 以下。</div>
+    <div><h3>誤判率</h3>把合格看成不合格。會浪費好產品，常見目標是 5% 以下。</div>
+  </div>
+  <details><summary>進階：Kappa 值，扣掉「剛好猜中」的一致性</summary>
+    <p>兩個人都亂猜，也會有一部分剛好相同。Kappa 把這部分扣掉：1 是完全一致，0 是和亂猜差不多。常用準則是高於 0.75 算良好，低於 0.40 算差。</p>
+    <p>例子：兩人看 50 塊積木，都說合格 40 塊，都說不合格 5 塊，意見不同 5 塊（其中 2 塊只有第一個人說合格，3 塊只有第二個人說合格）。</p>
+    <ul class="gap"><li>實際一致：45 ÷ 50 = 0.90</li><li>猜中的一致：(42 × 43 + 8 × 7) ÷ 50² ≈ 0.745</li><li>Kappa =（0.90 − 0.745）÷（1 − 0.745）≈ <strong>0.61</strong></li></ul>
+    <p>看起來有 90% 一致，Kappa 卻只有 0.61，因為大部分積木本來就合格，很容易猜中。</p>
+  </details>
+</div></section>
+
+<section id="trap" class="soft"><div class="in">
+  <h2>MSA 常見的錯誤</h2>
+  <ul class="gap">
+    <li><h3>量具有校正，就說不用做 MSA</h3>校正通常在實驗室、由專人用標準件做。現場的人、方法和零件都不同。</li>
+    <li><h3>挑 10 個幾乎一樣的零件</h3>產品變異太小，%GRR 會不合理地偏高，不能代表實際情況。</li>
+    <li><h3>挑差異特別大的零件，讓數字變好看</h3>產品變異被灌水，%GRR 會假裝很低。</li>
+    <li><h3>讓量的人看到編號和前次結果</h3>人會不自覺地照著上次的數字讀，重複性看起來比實際好。</li>
+    <li><h3>%GRR 太高，就直接買新量具</h3>先看是重複性還是再現性的問題。如果是量法不同，訓練和治具更便宜有效。</li>
+    <li><h3>做完一次就永遠有效</h3>換量具、換治具、換量法或大修之後，都要重新評估。</li>
+    <li><h3>破壞性測試也照做重複量</h3>拉斷的零件不能再量一次。要改用同批、盡量相同的樣品，並採用專門的分析方法。</li>
+  </ul>
+</div></section>
+
+<section id="quiz"><div class="in" style="max-width:900px"><h2>測驗：八題確認學會了</h2><div id="qs"></div><p id="q-score" aria-live="polite" style="font-weight:900;font-size:22px"></p><button class="btn" id="q-reset">重新作答</button></div></section>
+</main>
+
+<footer><div class="in"><p><a href="../index.html">回到品質管理教學</a></p>
+<p>案例與數字皆為教學用虛構資料。正式使用請以公司程序與客戶要求為準。</p>
+<p>延伸閱讀：<a href="https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc4.htm">NIST 工程統計手冊：Gauge R&amp;R</a>；<a href="https://www.aiag.org/quality/quality-core-tools/msa">AIAG：MSA</a>；<a href="https://en.wikipedia.org/wiki/Measurement_system_analysis">維基百科 MSA 條目</a>。相關單元：<a href="../SPC/index.html">SPC</a>、<a href="../PPAP/index.html">PPAP</a>、<a href="../APQP/index.html">APQP</a>。</p></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sum=a=>a.reduce((x,y)=>x+y,0), mean=a=>sum(a)/a.length, range=a=>Math.max(...a)-Math.min(...a);
+const WHO=['小安','阿哲','小美'];
+$$('.stack').forEach(t=>t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.l=t.rows[0].cells[i].textContent)));
+
+/* ── 共用繪圖：三個人用不同顏色和形狀；寬度改變時重畫 ── */
+const mark=(k,x,y,r=5,t='')=>{const a=`fill="var(--s${k+1})" stroke="var(--bg)" stroke-width="2"`,c=t?`<title>${t}</title>`:'';
+ return k===0?`<circle cx="${x}" cy="${y}" r="${r+1}" ${a}>${c}</circle>`:k===1?`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" ${a}>${c}</rect>`:`<path d="M${x} ${y-r-2}l${r+2} ${2*r+2}h${-2*r-4}z" ${a}>${c}</path>`};
+const painters=new Map();
+const ro=new ResizeObserver(es=>es.forEach(({target:t})=>{if(t.clientWidth!==t._w){t._w=t.clientWidth;painters.get(t)?.()}}));
+const plot=(id,f)=>{const el=$(id),go=()=>{if(el.clientWidth)f(el,el.clientWidth)};painters.set(el,go);go();ro.observe(el)};
+const tip=(el,W,x,y,t)=>{let d=el.querySelector('.tip');if(!d){d=document.createElement('div');d.className='tip';el.append(d)}d.textContent=t;const h=d.offsetWidth/2;d.style.left=Math.max(h,Math.min(W-h,x))+'px';d.style.top=Math.max(0,y)+'px'};
+const hover=(el,f)=>{const s=el.querySelector('svg');s.onpointermove=s.onpointerdown=e=>f(e.clientX-s.getBoundingClientRect().left);s.onpointerleave=()=>el.querySelector('.tip')?.remove()};
+
+/* ── 首屏：數字為與 15.800 的差距，單位 0.001 公釐 ── */
+const HS=[
+ ['量測可靠',[[-2,1,0,3,-1],[1,-3,2,0,-1],[0,2,-2,1,-1]],'三個人的結果都集中在 15.800 附近，彼此也很接近。','量具夠好，三個人的量法也一致。','可以放心使用，並定期確認。'],
+ ['重複性差',[[-22,14,3,-9,24],[18,-17,-4,9,-25],[-13,21,6,-20,11]],'同一個人每次量都不一樣，散得很開。三個人的平均差不多。','量具鬆動或磨耗，或積木沒有放穩。','檢修量具，加治具固定積木。先不用責怪人員。'],
+ ['再現性差',[[1,-2,2,0,3],[-1,2,0,-3,1],[-28,-25,-30,-26,-23]],'每個人自己都很穩，但是小美量的都比較小。','量法不同。小美夾得太用力，把塑膠積木夾扁了。','統一量法並練習，例如都用棘輪控制力道。'],
+ ['有偏倚',[[20,22,19,21,24],[21,18,23,20,19],[22,20,24,19,21]],'三個人都很一致，但是全部偏大約 0.02 公釐。','分厘卡沒有歸零，或校正跑掉了。','重新歸零並校正。注意：只做 GRR 看不出這個問題。']
+];
+$('#h-pick').innerHTML=HS.map((s,i)=>`<button class="btn" data-i="${i}">${s[0]}</button>`).join('');
+const hero=i=>{const s=HS[i];$$('#h-pick button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ plot('#h-chart',(el,W)=>{const H=224,L=56,R=16,X=v=>L+(v+35)/70*(W-L-R),ys=[60,110,160];
+  el.innerHTML=`<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${s[0]}：${WHO.map((w,k)=>w+'量到 '+s[1][k].map(v=>(15.8+v/1000).toFixed(3)).join('、')).join('；')}">`
+  +[-30,-20,-10,0,10,20,30].map(v=>`<path d="M${X(v)} ${v?192:28}V200" stroke="${v?'var(--dim)':'var(--ink)'}" stroke-width="2"/>${W<560&&v%20?'':`<text class="dim" x="${X(v)}" y="217" text-anchor="middle">${(15.8+v/1000).toFixed(2)}</text>`}`).join('')
+  +`<path d="M${L} 200H${W-R}" stroke="var(--dim)" stroke-width="2"/><text x="${X(0)}" y="18" text-anchor="middle">實際寬度 15.800</text>`
+  +ys.map((y,k)=>`<text x="4" y="${y+5}" style="font-weight:700">${WHO[k]}</text><path d="M${L} ${y}H${W-R}" stroke="var(--line)"/>`+s[1][k].map((v,j)=>mark(k,X(v),y+[0,-10,10,-5,5][j],6,`${WHO[k]}第 ${j+1} 次：${(15.8+v/1000).toFixed(3)}`)).join('')).join('')+'</svg>'});
+ $('#h-see').textContent=s[2];$('#h-why').textContent=s[3];$('#h-do').textContent=s[4]};
+$('#h-pick').onclick=e=>{const b=e.target.closest('button');if(b)hero(+b.dataset.i)};
+hero(2);
+
+/* ── 練習：六種問題 ── */
+const KIND=['解析度','偏倚','線性','穩定性','重複性','再現性'];
+const PR=[
+ ['標準塊是 20.000 公釐。同一個人量 10 次，平均是 20.015 公釐。',1,'平均和標準值有固定差距，就是偏倚。先歸零和校正。'],
+ ['同一塊積木，早班的人都量到 15.80，晚班的人都量到 15.83。兩班用同一把量具。',5,'換人量，平均就不同，是再現性問題。比較兩班的量法。'],
+ ['每一塊積木量出來都是 15.8，看不出任何差別。',0,'刻度太粗，產品的差異全被蓋掉了。要換更精細的量具。'],
+ ['小安把同一塊積木連量三次，得到 15.78、15.83、15.80。',4,'同人、同量具、同零件還差很多，是重複性問題。'],
+ ['量 5 公釐的標準塊剛好準確，量 25 公釐偏大 0.01，量 50 公釐偏大 0.02。',2,'偏倚隨著尺寸改變，是線性問題。'],
+ ['每週一量同一個標準塊，五週的平均依序是 15.800、15.803、15.806、15.809、15.813。',3,'同一個標準塊，結果隨時間慢慢漂移，是穩定性問題。']
+];
+let ri=0,rs=0,rd=false;
+$('#r-pick').innerHTML=KIND.map((r,i)=>`<button class="btn" data-n="${i}">${r}</button>`).join('');
+const rhead=()=>$('#r-no').textContent=`第 ${ri+1} / ${PR.length} 題，目前答對 ${rs} 題`;
+const rdraw=()=>{rd=false;rhead();$('#r-q').textContent=PR[ri][0];$('#r-fb').textContent='';$('#r-next').disabled=true;$('#r-next').textContent=ri===PR.length-1?'看結果':'下一題';$$('#r-pick button').forEach(b=>{b.disabled=false;b.classList.remove('main')})};
+$('#r-pick').onclick=e=>{const b=e.target.closest('button');if(!b||rd||ri<0)return;rd=true;const a=PR[ri][1],ok=+b.dataset.n===a;if(ok)rs++;rhead();
+ $('#r-fb').textContent=(ok?'答對了。':`不對，答案是「${KIND[a]}」。`)+PR[ri][2];$$('#r-pick button').forEach(x=>{x.disabled=+x.dataset.n!==a;x.classList.toggle('main',+x.dataset.n===a)});$('#r-next').disabled=false};
+$('#r-next').onclick=()=>{if(ri<0){ri=rs=0;rdraw();return}if(ri<PR.length-1){ri++;rdraw();return}
+ $('#r-no').textContent='練習完成';$('#r-q').textContent=`答對 ${rs} / ${PR.length} 題。`;$('#r-fb').textContent=rs===PR.length?'全部正確！':'可以對照上面的表格，再做一次。';$$('#r-pick button').forEach(b=>{b.disabled=true;b.classList.remove('main')});$('#r-next').textContent='再做一次';ri=-1};
+rdraw();
+
+/* ── 量測誤差模擬 ── */
+const LS=15.7,US=15.9;
+const Phi=z=>{const t=1/(1+.2316419*Math.abs(z)),p=Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>0?1-p:p};
+const grade=r=>r<10?'可接受':r<=30?'視情況接受，看用途和客戶要求':'不可接受，先改善量測';
+const cap=()=>{const p=+$('#c-p').value/1000,g=+$('#c-g').value/1000,t=Math.hypot(p,g),r=g/t*100,bad=(1-Phi((US-15.89)/g))*100;
+ $('#o-p').textContent=p.toFixed(3);$('#o-g').textContent=g.toFixed(3);$('#c-r').textContent=r.toFixed(0)+'%';$('#c-t').textContent=grade(r);$('#c-n').textContent=Math.floor(1.41*p/g);
+ $('#c-e').textContent=bad<.1?'幾乎不會被量成不合格':`約有 ${bad.toFixed(bad<1?1:0)}% 的機會被量成不合格`;
+ plot('#c-chart',(el,W)=>{const H=230,lo=15.62,hi=15.98,X=x=>(x-lo)/(hi-lo)*W,pk=1/(p*Math.sqrt(2*Math.PI)),Y=y=>H-26-y/pk*(H-60),f=(x,s)=>Math.exp(-(((x-15.8)/s)**2)/2)/(s*Math.sqrt(2*Math.PI));
+  const ln=s=>Array.from({length:121},(_,i)=>{const x=lo+(hi-lo)*i/120;return X(x).toFixed(1)+' '+Y(f(x,s)).toFixed(1)}).join('L');
+  el.innerHTML=`<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="真正的標準差 ${p.toFixed(3)}，量到的標準差 ${t.toFixed(3)}，規格 15.70 到 15.90"><path d="M0 ${Y(0)}L${ln(p)}L${W} ${Y(0)}Z" fill="var(--s1)" opacity=".35"/><path d="M${ln(t)}" fill="none" stroke="var(--s2)" stroke-width="3"/><path d="M0 ${Y(0)}H${W}" stroke="var(--dim)"/>`
+  +[[LS,'規格下限'],[US,'規格上限']].map(a=>`<path d="M${X(a[0])} 22V${Y(0)}" stroke="var(--ink)" stroke-width="2"/><text x="${X(a[0])}" y="14" text-anchor="middle">${a[1]}</text>`).join('')+[15.7,15.75,15.8,15.85,15.9].map(x=>`<text class="dim" x="${X(x)}" y="${H-7}" text-anchor="middle">${x.toFixed(2)}</text>`).join('')+'</svg>'})};
+$('#c-p').oninput=$('#c-g').oninput=cap;
+$$('[data-c]').forEach(b=>b.onclick=()=>{const [p,g]=b.dataset.c.split(',');$('#c-p').value=p;$('#c-g').value=g;cap()});
+cap();
+
+/* ── GRR 計算（平均與全距法，3 人 × 3 次） ── */
+const K1=.5908,K2=.5231,K3={2:.7071,3:.5231,4:.4467,5:.4030,6:.3742,7:.3534,8:.3375,9:.3249,10:.3146},D4=2.574,A2=1.023;
+$('#ktable').innerHTML=`<thead><tr><th>零件數</th>${Object.keys(K3).map(k=>`<th>${k}</th>`).join('')}</tr></thead><tbody><tr><th scope="row">K₃</th>${Object.values(K3).map(k=>`<td>${k.toFixed(4)}</td>`).join('')}</tr></tbody>`;
+const num=s=>{s=String(s).trim();return s===''?NaN:Number(s)};
+const calc=st=>{const use=st.rows.map((r,i)=>({i,x:r.map(num)})).filter(r=>r.x.every(Number.isFinite)).map(r=>{const g=[0,1,2].map(k=>r.x.slice(k*3,k*3+3));return {...r,m:g.map(mean),R:g.map(range),avg:mean(r.x)}});
+ const n=use.length;if(n<2)return {use,n};
+ const rb=mean(use.flatMap(r=>r.R)),xa=[0,1,2].map(k=>mean(use.map(r=>r.m[k]))),dx=range(xa),rp=range(use.map(r=>r.avg));
+ const EV=rb*K1,AV=Math.sqrt(Math.max(0,(dx*K2)**2-EV*EV/(n*3))),G=Math.hypot(EV,AV),PV=rp*K3[n],TV=Math.hypot(G,PV),l=num(st.lsl),u=num(st.usl),sp=Number.isFinite(l)&&Number.isFinite(u)&&u>l;
+ return {use,n,rb,xa,dx,rp,EV,AV,G,PV,TV,sp,pct:TV?G/TV*100:NaN,tol:sp?6*G/(u-l)*100:NaN,ndc:G?Math.floor(1.41*PV/G+1e-9):Infinity,ucl:D4*rb,xb:mean(xa),w:A2*rb}};
+/* 示範數據：每列一個零件，依序為三個人各三次，15 + 數字 ÷ 1000 */
+const BEFORE=[[815,810,810,811,814,807,784,785,783],[770,771,768,769,766,770,746,746,748],[849,850,844,840,845,845,814,819,820],[797,795,788,796,788,788,764,762,774],[743,745,740,741,739,737,708,708,711],[825,829,829,822,827,830,802,799,799],[803,805,803,801,799,801,775,773,777],[862,863,860,862,865,868,838,836,835],[778,782,781,775,779,776,749,751,750],[822,814,815,820,817,819,793,790,791]];
+const AFTER=[[814,812,812,812,814,813,813,817,812],[769,770,769,773,765,766,768,774,764],[847,844,844,848,847,843,845,844,842],[790,794,797,789,788,796,795,792,790],[743,742,740,737,742,739,741,738,738],[830,826,829,827,828,826,825,826,825],[801,804,804,807,803,804,802,797,799],[862,860,862,861,861,859,860,857,859],[779,781,775,776,775,779,781,774,773],[817,823,819,821,820,817,819,821,820]];
+const demo=d=>({lsl:'15.70',usl:'15.90',rows:d.map(r=>r.map(v=>(15+v/1000).toFixed(3)))});
+const blank=()=>({lsl:'',usl:'',rows:Array.from({length:10},()=>Array(9).fill(''))});
+{const c=calc(demo(BEFORE)),f=v=>v.toFixed(4);
+ $('#ex-e').textContent=`${f(c.rb)} × ${K1} = ${f(c.EV)}`;
+ $('#ex-a').textContent=`三人平均最多差 ${f(c.dx)}，零件 10 個、各量 3 次，得到 ${f(c.AV)}`;
+ $('#ex-g').textContent=`√(${f(c.EV)}² + ${f(c.AV)}²) = ${f(c.G)}`;
+ $('#ex-t').textContent=`PV = ${f(c.rp)} × ${K3[10]} = ${f(c.PV)}；TV = ${f(c.TV)}。所以 %GRR = ${f(c.G)} ÷ ${f(c.TV)} = ${c.pct.toFixed(1)}%`}
+
+const KEY='qm-msa-v1';
+let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(!st||!Array.isArray(st.rows)||st.rows.length!==10||!st.rows.every(r=>Array.isArray(r)&&r.length===9))st=demo(BEFORE);
+let undo=[],editing=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const snap=()=>{undo.push(JSON.stringify(st));if(undo.length>30)undo.shift()};
+$('#w-leg').innerHTML=WHO.map((w,k)=>`<span><svg viewBox="0 0 16 16" aria-hidden="true">${mark(k,8,8)}</svg>${w}</span>`).join('')+'<span><svg viewBox="0 0 16 16" aria-hidden="true"><rect y="3" width="16" height="10" fill="var(--dim)" opacity=".3"/></svg>量測誤差範圍</span>';
+
+const drawX=c=>plot('#w-x',(el,W)=>{if(!c.G&&!c.TV){el.innerHTML='<p class="note">輸入至少兩個零件的完整數據，就會畫出圖。</p>';return}
+ const H=280,L=54,R=12,T=14,B=42,all=[...c.use.flatMap(r=>r.m),c.xb+c.w,c.xb-c.w];let lo=Math.min(...all),hi=Math.max(...all);const pd=(hi-lo||.01)*.08;lo-=pd;hi+=pd;
+ const X=i=>L+14+i*(W-L-R-28)/(c.n-1),Y=y=>T+(hi-y)/(hi-lo)*(H-T-B);
+ el.innerHTML=`<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="三個人量各零件的平均。${WHO.map((w,k)=>w+'整體平均 '+c.xa[k].toFixed(4)).join('，')}">`
+ +[0,1,2,3].map(i=>{const v=lo+pd+(hi-lo-2*pd)*i/3;return `<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--line)"/><text class="dim" x="0" y="${Y(v)+4}">${v.toFixed(3)}</text>`}).join('')
+ +`<rect x="${L}" y="${Y(c.xb+c.w)}" width="${W-L-R}" height="${Math.max(2,Y(c.xb-c.w)-Y(c.xb+c.w))}" fill="var(--dim)" opacity=".3"/>`
+ +[0,1,2].map(k=>`<polyline points="${c.use.map((r,i)=>X(i)+','+Y(r.m[k])).join(' ')}" fill="none" stroke="var(--s${k+1})" stroke-width="2" stroke-linejoin="round"/>`+c.use.map((r,i)=>mark(k,X(i),Y(r.m[k]),4)).join('')).join('')
+ +c.use.map((r,i)=>`<text class="dim" x="${X(i)}" y="${H-24}" text-anchor="middle">${r.i+1}</text>`).join('')+`<text class="dim" x="${(L+W-R)/2}" y="${H-5}" text-anchor="middle">零件編號</text></svg>`;
+ hover(el,px=>{const i=Math.max(0,Math.min(c.n-1,Math.round((px-X(0))/(X(1)-X(0)))));tip(el,W,X(i),0,`零件 ${c.use[i].i+1}：${WHO.map((w,k)=>w+' '+c.use[i].m[k].toFixed(3)).join('、')}`)})});
+
+const drawR=c=>plot('#w-r',(el,W)=>{if(!c.G&&!c.TV){el.innerHTML='';return}
+ const H=210,L=54,R=12,T=24,B=42,pts=[0,1,2].flatMap(k=>c.use.map(r=>({k,i:r.i,v:r.R[k]}))),hi=Math.max(c.ucl,...pts.map(p=>p.v))*1.1||.01,g=(W-L-R)/3,X=j=>{const k=Math.floor(j/c.n);return L+k*g+10+(j%c.n)*(g-20)/(c.n-1)},Y=y=>T+(hi-y)/hi*(H-T-B),E=1e-9;
+ el.innerHTML=`<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="全距圖，上限 ${c.ucl.toFixed(4)}。${WHO.map((w,k)=>w+'：'+c.use.map(r=>r.R[k].toFixed(3)).join('、')).join('；')}">`
+ +`<path d="M${L} ${Y(0)}H${W-R}" stroke="var(--dim)"/><text class="dim" x="0" y="${Y(0)+4}">0</text><path d="M${L} ${Y(c.ucl)}H${W-R}" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="6 5"/><text x="0" y="${Y(c.ucl)+4}">${c.ucl.toFixed(3)}</text><text x="${L+4}" y="${Y(c.ucl)-6}">管制上限</text>`
+ +[1,2].map(k=>`<path d="M${L+k*g} ${T}V${Y(0)}" stroke="var(--line)"/>`).join('')
+ +WHO.map((w,k)=>`<polyline points="${pts.slice(k*c.n,(k+1)*c.n).map((p,i)=>X(k*c.n+i)+','+Y(p.v)).join(' ')}" fill="none" stroke="var(--s${k+1})" stroke-width="2"/><text x="${L+(k+.5)*g}" y="${H-14}" text-anchor="middle" style="font-weight:700">${w}</text>`).join('')
+ +pts.map((p,j)=>p.v>c.ucl+E?`<path d="M${X(j)} ${Y(p.v)-8}l8 8-8 8-8-8z" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>`:mark(p.k,X(j),Y(p.v),4)).join('')+'</svg>';
+ hover(el,px=>{let b=0;pts.forEach((_,j)=>{if(Math.abs(X(j)-px)<Math.abs(X(b)-px))b=j});const p=pts[b];tip(el,W,X(b),Y(p.v)-36,`${WHO[p.k]}，零件 ${p.i+1}：${p.v.toFixed(3)}`)})});
+
+const totals=()=>{const c=calc(st),ok=c.TV!=null,f=(v,d=4)=>Number.isFinite(v)?v.toFixed(d):'–',l=num(st.lsl),u=num(st.usl),sp=Number.isFinite(l)&&Number.isFinite(u)&&u>l;
+ st.rows.forEach((r,i)=>{const a=c.use.find(z=>z.i===i);$('#m-'+i).textContent=a?a.avg.toFixed(4):r.some(v=>String(v).trim())?'不完整':'–';r.forEach((s,j)=>$(`#c-${i}-${j}`).setAttribute('aria-invalid',String(s).trim()!==''&&!Number.isFinite(num(s))))});
+ $('#w-lsl').setAttribute('aria-invalid',!sp&&st.lsl!=='');$('#w-usl').setAttribute('aria-invalid',!sp&&st.usl!=='');
+ $('#b-undo').disabled=!undo.length;
+ if(!ok||!c.TV){$('#w-msg').textContent=ok?'所有數據都相同，無法分析。請檢查量具的解析度。':'至少需要兩個零件的完整數據（每個零件 9 格都要填）。';$('#w-hint').textContent=$('#w-xn').textContent=$('#w-rn').textContent='';$('#w-stats').innerHTML='';drawX({});drawR({});return}
+ $('#w-msg').textContent=`%GRR 是 ${c.pct.toFixed(1)}%：${grade(c.pct)}。`+(c.n<10?`目前只有 ${c.n} 個零件，建議用 10 個。`:'');
+ const lo=c.xa.indexOf(Math.min(...c.xa)),hi=c.xa.indexOf(Math.max(...c.xa)),md=3-lo-hi,odd=c.xa[hi]-c.xa[md]<c.xa[md]-c.xa[lo]?[lo,'偏小']:[hi,'偏大'];
+ $('#w-hint').textContent=c.pct<10?'量測變異很小，三個人的結果也接近。':c.AV>c.EV?`主要問題是再現性（換人量就不同）。${WHO[odd[0]]}的平均${odd[1]}，先比較量法。`:'主要問題是重複性（同一人重複量就不同）。先檢查量具、固定方式和零件本身。';
+ $('#w-stats').innerHTML=[['重複性 EV',f(c.EV)],['再現性 AV',f(c.AV)],['量測變異 GRR',f(c.G)],['產品變異 PV',f(c.PV)],['總變異 TV',f(c.TV)],['%GRR（占總變異）',f(c.pct,1)+'%'],['占公差',c.sp?f(c.tol,1)+'%':'–'],['ndc（至少 5）',Number.isFinite(c.ndc)?c.ndc:'–']].map(a=>`<div>${a[0]}<b>${a[1]}</b></div>`).join('');
+ const out=c.use.flatMap(r=>r.m).filter(m=>Math.abs(m-c.xb)>c.w+1e-9).length,nr=c.use.flatMap(r=>r.R).filter(v=>v>c.ucl+1e-9).length;
+ $('#w-xn').textContent=`三條線越重疊越好。灰色帶是量測誤差範圍，有 ${out} / ${c.n*3} 點在外面。和 SPC 相反，這裡要有一半以上的點在外面，才表示看得出零件的差異。`;
+ $('#w-rn').textContent=nr?`有 ${nr} 點超過上限（紅色菱形）。先查原因，例如讀錯或沒放穩，再相信計算結果。`:'沒有點超過上限，三個人重複量的穩定程度沒有異常。';
+ drawX(c);drawR(c)};
+$('#sheet thead').innerHTML=`<tr><th rowspan="2" scope="col">零件</th>${WHO.map(w=>`<th colspan="3" scope="colgroup" class="g">${w}</th>`).join('')}<th rowspan="2" scope="col" class="g">零件平均</th></tr><tr>${WHO.map(()=>[1,2,3].map(n=>`<th scope="col"${n===1?' class="g"':''}>第 ${n} 次</th>`).join('')).join('')}</tr>`;
+const draw=()=>{$('#w-lsl').value=st.lsl;$('#w-usl').value=st.usl;
+ $('#sheet tbody').innerHTML=st.rows.map((r,i)=>`<tr><th scope="row" class="v">${i+1}</th>${r.map((v,j)=>`<td${j%3?'':' class="g"'}><input type="text" inputmode="decimal" id="c-${i}-${j}" data-i="${i}" data-j="${j}" value="${esc(v)}" aria-label="零件 ${i+1}，${WHO[j/3|0]}第 ${j%3+1} 次"></td>`).join('')}<td class="v g" id="m-${i}"></td></tr>`).join('');totals()};
+const change=f=>{snap();f();editing=null;save();draw()};
+const edit=t=>{if(editing!==t.id){snap();editing=t.id}};
+$('#work').addEventListener('focusin',()=>editing=null);
+$('#sheet').addEventListener('input',e=>{const t=e.target,{i,j}=t.dataset;if(i==null)return;edit(t);st.rows[i][j]=t.value;save();totals()});
+['lsl','usl'].forEach(k=>$('#w-'+k).addEventListener('input',e=>{edit(e.target);st[k]=e.target.value;save();totals()}));
+$('#sheet').addEventListener('paste',e=>{const {i,j}=e.target.dataset;if(j==null)return;const t=e.clipboardData.getData('text').replace(/\r/g,'').replace(/\n+$/,'');if(!/[\t\n]/.test(t))return;e.preventDefault();
+ change(()=>t.split('\n').forEach((l,a)=>{const r=st.rows[+i+a];if(r)l.split('\t').forEach((v,b)=>{if(+j+b<9)r[+j+b]=v.trim()})}));$(`#c-${i}-${j}`).focus()});
+$('#b-before').onclick=()=>change(()=>st=demo(BEFORE));
+$('#b-after').onclick=()=>change(()=>st=demo(AFTER));
+$('#b-blank').onclick=()=>change(()=>st=blank());
+$('#b-undo').onclick=()=>{if(undo.length){st=JSON.parse(undo.pop());editing=null;save();draw()}};
+$('#b-print').onclick=()=>print();
+$('#b-csv').onclick=()=>{const c=calc(st),q=v=>{v=String(v);if(/^[=+\-@]/.test(v)&&!Number.isFinite(num(v)))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const out=[['零件',...WHO.flatMap(w=>[1,2,3].map(n=>`${w} 第 ${n} 次`)),'零件平均'],...st.rows.map((r,i)=>[i+1,...r,c.use.find(z=>z.i===i)?.avg.toFixed(4)??''])];
+ if(c.TV)out.push([],['重複性 EV',c.EV.toFixed(5)],['再現性 AV',c.AV.toFixed(5)],['GRR',c.G.toFixed(5)],['產品變異 PV',c.PV.toFixed(5)],['總變異 TV',c.TV.toFixed(5)],['%GRR',c.pct.toFixed(1)+'%'],['占公差',c.sp?c.tol.toFixed(1)+'%':''],['ndc',Number.isFinite(c.ndc)?c.ndc:'']);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+out.map(l=>l.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='MSA量具GRR數據.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+draw();
+
+/* ── 外觀檢查遊戲：刮痕長度（公釐），超過 10 不合格 ── */
+const SC=[6.5,8,9,9.5,10.6,11,12,14];
+const brick=(len,ang,x,y,c)=>{const a=ang*Math.PI/180,dx=Math.cos(a)*len*5,dy=Math.sin(a)*len*5;
+ return `<svg viewBox="0 0 360 262" role="img" aria-label="積木正面，上面有一道刮痕"><g fill="${c}" stroke="#0d2640" stroke-width="3"><rect x="50" y="12" width="60" height="30" rx="5"/><rect x="150" y="12" width="60" height="30" rx="5"/><rect x="250" y="12" width="60" height="30" rx="5"/><rect x="20" y="40" width="320" height="210" rx="6"/></g><path d="M${x-dx} ${y-dy}L${x+dx} ${y+dy}" stroke="#0d2640" stroke-width="3" stroke-linecap="round"/></svg>`};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let G;const past={};
+const gdraw=()=>{const n=G.ans.length,k=G.seq[n];$('#g-no').textContent=`第 ${n<8?1:2} 輪，第 ${n%8+1} / 8 塊`+(G.ref?'（旁邊有限度樣本可以比較）':'');
+ $('#g-view').innerHTML=`<figure><figcaption>請判斷這一塊</figcaption>${brick(SC[k],Math.random()*180,150+Math.random()*60,130+Math.random()*30,'#ffd23f')}</figure>`+(G.ref?`<figure><figcaption>限度樣本：刮痕剛好 10 公釐</figcaption>${brick(10,0,180,145,'#dfe7ee')}</figure>`:'')};
+const gstart=ref=>{G={ref,ans:[],seq:[...shuffle([0,1,2,3,4,5,6,7]),...shuffle([0,1,2,3,4,5,6,7])]};$('#g-btn').hidden=false;$('#g-btn').style.display='';$('#g-res').innerHTML='';gdraw()};
+const gend=()=>{const p=SC.map((_,k)=>G.seq.flatMap((s,i)=>s===k?[G.ans[i]]:[])),good=SC.map(l=>l<=10?1:0);
+ const r={same:p.filter(a=>a[0]===a[1]).length,right:p.filter((a,k)=>a[0]===good[k]&&a[1]===good[k]).length,miss:p.flatMap((a,k)=>good[k]?[]:a).filter(a=>a===1).length,false:p.flatMap((a,k)=>good[k]?a:[]).filter(a=>a===0).length};
+ past[G.ref]=r;$('#g-no').textContent='檢查完成';$('#g-view').innerHTML='';$('#g-btn').style.display='none';
+ const cols=[[false,'沒有樣本'],[true,'有限度樣本']].filter(c=>past[c[0]]);
+ $('#g-res').innerHTML=`<div class="scroll"><table><thead><tr><th>你的結果</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${[['兩輪判斷相同（重複性）','same',' / 8 塊'],['兩輪都判斷正確（有效性）','right',' / 8 塊'],['漏失：不合格看成合格','miss',' / 8 次'],['誤判：合格看成不合格','false',' / 8 次']].map(a=>`<tr><th scope="row">${a[0]}</th>${cols.map(c=>`<td>${past[c[0]][a[1]]}${a[2]}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p style="margin-top:14px">${G.ref?'限度樣本把「大概多長」變成「和樣本比」。這是改善外觀檢查最常用、也很便宜的方法。':'接近 10 公釐的積木最容易判斷錯。接著按「有限度樣本，再測一次」，看看結果有沒有變好。'}</p>`};
+$('#g-btn').onclick=e=>{const b=e.target.closest('button');if(!b||G.ans.length>=16)return;G.ans.push(+b.dataset.a);G.ans.length===16?gend():gdraw()};
+$('#g-ref').onclick=()=>gstart(true);$('#g-new').onclick=()=>gstart(false);
+gstart(false);
+
+/* ── 測驗 ── */
+const Q=[
+ ['MSA 主要在檢查什麼？',['產品的尺寸合不合格','量出來的數字能不能相信','機器的生產速度'],1,'MSA 檢查的是量測系統，包括量具、人員、方法和環境。'],
+ ['同一個人用同一把量具，重複量同一個零件，結果差很多。這是什麼問題？',['重複性','再現性','線性'],0,'人、量具、零件都沒變，差異來自重複量測本身。'],
+ ['三個人各自都量得很穩，但其中一人的平均總是偏小。最先該做什麼？',['買更貴的量具','刪掉這個人的數據','比較量法並統一做法'],2,'這是再現性問題，通常來自量法不同。'],
+ ['依照常用準則，%GRR 是 36%，該怎麼判斷？',['不可接受，先改善量測','可接受','只要量具有校正就可以'],0,'超過 30% 一般視為不可接受。'],
+ ['GRR 研究的 10 個零件該怎麼挑？',['挑 10 個尺寸幾乎相同的','從平常生產中挑，涵蓋大小範圍','全部挑不良品'],1,'零件要代表實際的產品變異，%GRR 和 ndc 才有意義。'],
+ ['GRR 結果很好，能不能確定量具沒有偏倚？',['可以，GRR 包含所有問題','可以，只要 ndc 大於 5','不行，要和標準值比較才知道'],2,'大家可以一起偏同樣多，GRR 還是很漂亮。偏倚要用標準件檢查。'],
+ ['ndc 是 2，代表什麼？',['量測只能把零件粗分成約兩類','只有兩個零件不合格','需要兩個人來量'],0,'ndc 至少要 5，才適合用來分析製程。'],
+ ['外觀檢查只分合格與不合格，哪一種錯誤會讓壞品流到客戶手上？',['誤判率高','漏失率高','解析度太細'],1,'漏失是把不合格看成合格，所以要求最嚴。']
+];
+let ans;
+const score=()=>{const n=Object.keys(ans).length,k=Object.entries(ans).filter(([q,x])=>Q[q][2]===x).length;$('#q-score').textContent=n<Q.length?`已作答 ${n} / ${Q.length} 題`:`答對 ${k} / ${Q.length} 題。${k===Q.length?'全部正確！':'看看解說，再試一次。'}`};
+const quiz=()=>{ans={};$('#qs').innerHTML=Q.map((q,i)=>`<fieldset><legend>${i+1}. ${q[0]}</legend><div>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-a="${j}">${o}</button>`).join('')}</div><p class="why" aria-live="polite"></p></fieldset>`).join('');score()};
+$('#qs').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=+b.dataset.q,a=+b.dataset.a,f=b.closest('fieldset');ans[q]=a;
+ f.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===Q[q][2]){x.classList.add('ok');x.prepend('✓ ')}else if(j===a){x.classList.add('no');x.prepend('✗ ')}});
+ f.querySelector('.why').textContent=(a===Q[q][2]?'答對了。':'不對。')+Q[q][3];score()};
+$('#q-reset').onclick=()=>{quiz();$('#quiz').scrollIntoView()};
+quiz();
+}
+</script>
+<!-- 瀏覽人次統計（GoatCounter，不使用 cookie） -->
+<script data-goatcounter="https://brianyehquality-class.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
