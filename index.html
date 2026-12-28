@@ -10,70 +10,62 @@
 :root{--ink:#1E293B;--muted:#475569;--bg:#F8FAFC;--line:#CBD5E1;--soft:#EAEFF3;--accent:#2563EB;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
-main{max-width:960px;margin:0 auto;padding:72px 24px}
+main{max-width:960px;margin:0 auto;padding:52px 24px}
 h1{font-size:clamp(2.4rem,8vw,4rem);line-height:1.2;margin:0 0 1rem}
-h2{font-size:1.4rem;line-height:1.4;margin:3.5rem 0 1rem}
+h2{font-size:1.4rem;line-height:1.4;margin:2.2rem 0 1rem}
 p{margin:0 0 1rem;max-width:38em}
 .lead{font-size:1.2rem}
-.unit{display:grid;grid-template-columns:150px 1fr;gap:32px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:6px;padding:28px;color:inherit;text-decoration:none;transition:border-color .2s}
+.units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.unit{position:relative;background:#fff;border:1px solid var(--line);border-radius:6px;padding:24px 28px 28px;transition:border-color .2s}
 .unit:hover{border-color:var(--accent)}
-.unit:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.unit svg{width:100%;display:block}
-.unit strong{display:block;font-size:1.6rem;line-height:1.35}
-.unit .d{display:block;margin:.5rem 0 .8rem}
-.go{color:var(--accent);font-weight:700;text-decoration:underline}
+.unit svg{width:120px;display:block}
+.unit h3{font-size:2.2rem;line-height:1.2;margin:14px 0 0}
+.unit p{margin:0 0 .7rem}
+.main{color:inherit;text-decoration:none}
+.main::after{content:"";position:absolute;inset:0;border-radius:6px}
+.main:focus-visible{outline:0}.main:focus-visible::after{outline:3px solid var(--accent);outline-offset:3px}
+.full{font-weight:700}
+.unit .go{display:inline-block;background:var(--accent);color:#fff;font-weight:700;border-radius:6px;padding:7px 20px;margin:.3rem 0 1rem}
+.unit .pick{margin:0 0 .5rem;color:var(--muted);font-size:16px}
+.unit ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.unit li a{position:relative;z-index:1;display:block;color:var(--accent);border:1px solid var(--line);border-radius:6px;padding:7px 13px;font-size:16px;text-decoration:none}
+.unit li a:hover{border-color:var(--accent);text-decoration:underline}
+.unit li a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .note{color:var(--muted);margin-top:1.2rem}
-@media(max-width:600px){main{padding:44px 16px}.unit{grid-template-columns:1fr;gap:16px;padding:20px}.unit svg{width:110px}}
+@media(max-width:640px){main{padding:32px 16px}h2{margin-top:2rem}.units{grid-template-columns:minmax(0,1fr)}.unit{padding:18px 20px 22px}.unit svg{width:84px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.unit+.unit{margin-top:20px}
 </style>
 </head>
 <body>
 <main>
   <h1>品質管理教學</h1>
   <p class="lead">品質管理就是想辦法讓產品和服務每次都做對。這裡用白話和實際案例，一次學會一個工具。</p>
-  <h2>FMEA 失效模式與效應分析</h2>
-  <a class="unit" href="FMEA/index.html">
-    <svg viewBox="0 0 150 130" aria-hidden="true"><path fill="#334155" d="M15 24Q15 14 25 14H125Q135 14 135 24V86H125V52H107V64H43V52H25V86H15Z"/><path fill="#94A3B8" d="M28 68H39V122H28ZM111 68H122V122H111Z"/><path fill="#BFDBFE" d="M39 88H111V122H39Z"/><rect x="27" y="54" width="14" height="12" rx="5" fill="#F59E0B"/><rect x="109" y="54" width="14" height="12" rx="5" fill="#F59E0B"/></svg>
-    <span>
-      <strong>案例一：保溫瓶上蓋</strong>
-      <span class="d">在出問題之前找出風險、排好優先順序。用一個保溫瓶上蓋案例做完全部步驟，附互動練習和 10 題評量。</span>
-      <span class="go">開始學習</span>
-    </span>
-  </a>
-  <a class="unit" href="FMEA/珍珠奶茶版/index.html">
-    <svg viewBox="0 0 150 130" aria-hidden="true"><path fill="#DC2626" d="M82 26L90 2l9 3-7 21z"/><path fill="#FDE9CF" d="M42 32H108L99 124H51z"/><path fill="#C98A56" d="M44 50H106L99 124H51z"/><g fill="#334155"><circle cx="60" cy="116" r="6"/><circle cx="75" cy="116" r="6"/><circle cx="90" cy="116" r="6"/><circle cx="67" cy="104" r="6"/><circle cx="83" cy="104" r="6"/></g><rect x="36" y="24" width="78" height="9" rx="4.5" fill="#94A3B8"/></svg>
-    <span>
-      <strong>案例二：珍珠奶茶店</strong>
-      <span class="d">從一杯珍奶學 FMEA，看漏杯、加錯奶、貼錯標籤怎麼預防。附可編輯的分析表和 6 題測驗。</span>
-      <span class="go">開始學習</span>
-    </span>
-  </a>
-  <a class="unit" href="FMEA/IC設計/index.html">
-    <svg viewBox="0 0 150 130" aria-hidden="true"><path stroke="#F59E0B" stroke-width="7" d="M46 8V122M65 8V122M85 8V122M104 8V122M18 36H132M18 56H132M18 75H132M18 94H132"/><rect x="30" y="20" width="90" height="90" rx="5" fill="#334155"/><path fill="#5EAAA0" d="M40 30H78V60H40Z"/><path fill="#DC6B4C" d="M84 30H110V60H84Z"/><path fill="#BFDBFE" d="M40 66H62V100H40Z"/><path fill="#94A3B8" d="M68 66H110V100H68Z"/></svg>
-    <span>
-      <strong>案例三：IC 設計</strong>
-      <span class="d">用電源管理晶片學設計 FMEA（DFMEA），在投片前找出電路弱點。附可編輯的分析表和 5 題測驗。</span>
-      <span class="go">開始學習</span>
-    </span>
-  </a>
-  <a class="unit" href="FMEA/封裝測試/index.html">
-    <svg viewBox="0 0 150 130" aria-hidden="true"><path fill="#D97B45" d="M34 66H16V96H4V104H25V75H34ZM116 66H134V96H146V104H125V75H116Z"/><path fill="#334155" d="M34 34H116L122 66L116 98H34L28 66Z"/><path fill="#D97B45" d="M46 82H104V89H46Z"/><path fill="#BFDBFE" d="M54 62H96V82H54Z"/><path fill="none" stroke="#F59E0B" stroke-width="3.5" d="M62 62C60 42 42 46 34 70M88 62C90 42 108 46 116 70"/></svg>
-    <span>
-      <strong>案例四：封裝測試</strong>
-      <span class="d">跟著切割、黏晶、打線、封膠到最終測試，學製程 FMEA（PFMEA）。附可編輯的分析表和 5 題測驗。</span>
-      <span class="go">開始學習</span>
-    </span>
-  </a>
-  <h2>APQP 先期產品品質規劃</h2>
-  <a class="unit" href="APQP/index.html">
-    <svg viewBox="0 0 150 130" aria-hidden="true"><path stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 4" d="M44 10V120M82 10V120M120 10V120"/><rect x="8" y="16" width="52" height="15" rx="4" fill="#334155"/><rect x="30" y="37" width="56" height="15" rx="4" fill="#2563EB"/><rect x="54" y="58" width="56" height="15" rx="4" fill="#F59E0B"/><rect x="82" y="79" width="44" height="15" rx="4" fill="#5EAAA0"/><rect x="108" y="100" width="36" height="15" rx="4" fill="#94A3B8"/></svg>
-    <span>
-      <strong>案例：車用手機無線充電座</strong>
-      <span class="d">從構想到量產的五個階段，把 FMEA、管制計畫、PPAP 等工具串起來。附關卡審查練習、專案追蹤表和 7 題測驗。</span>
-      <span class="go">開始學習</span>
-    </span>
-  </a>
+  <h2>學習單元</h2>
+  <div class="units">
+    <!-- 新增單元：複製一個 <article class="unit"> 區塊，改連結與文字即可 -->
+    <article class="unit">
+      <svg viewBox="0 0 150 130" aria-hidden="true"><path fill="#334155" d="M15 24Q15 14 25 14H125Q135 14 135 24V86H125V52H107V64H43V52H25V86H15Z"/><path fill="#94A3B8" d="M28 68H39V122H28ZM111 68H122V122H111Z"/><path fill="#BFDBFE" d="M39 88H111V122H39Z"/><rect x="27" y="54" width="14" height="12" rx="5" fill="#F59E0B"/><rect x="109" y="54" width="14" height="12" rx="5" fill="#F59E0B"/></svg>
+      <h3><a class="main" href="FMEA/index.html">FMEA</a></h3>
+      <p class="full">失效模式與效應分析</p>
+      <p>在出錯之前，找出哪裡會錯、多嚴重、該先改哪一個。</p>
+      <p class="go" aria-hidden="true">開始學習</p>
+      <p class="pick">也可以直接選案例：</p>
+      <ul>
+        <li><a href="FMEA/index.html">保溫瓶上蓋</a></li>
+        <li><a href="FMEA/珍珠奶茶版/index.html">珍珠奶茶店</a></li>
+        <li><a href="FMEA/IC設計/index.html">IC 設計</a></li>
+        <li><a href="FMEA/封裝測試/index.html">封裝測試</a></li>
+      </ul>
+    </article>
+    <article class="unit">
+      <svg viewBox="0 0 150 130" aria-hidden="true"><path stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 4" d="M44 10V120M82 10V120M120 10V120"/><rect x="8" y="16" width="52" height="15" rx="4" fill="#334155"/><rect x="30" y="37" width="56" height="15" rx="4" fill="#2563EB"/><rect x="54" y="58" width="56" height="15" rx="4" fill="#F59E0B"/><rect x="82" y="79" width="44" height="15" rx="4" fill="#5EAAA0"/><rect x="108" y="100" width="36" height="15" rx="4" fill="#94A3B8"/></svg>
+      <h3><a class="main" href="APQP/index.html">APQP</a></h3>
+      <p class="full">先期產品品質規劃</p>
+      <p>新產品從構想到量產的五個階段，每一關都先把品質規劃好。</p>
+      <p class="go" aria-hidden="true">開始學習</p>
+      <p class="pick">案例：車用手機無線充電座</p>
+    </article>
+  </div>
   <p class="note">之後的新單元會加在這裡。</p>
 </main>
 <!-- 瀏覽人次統計（GoatCounter，不使用 cookie） -->
