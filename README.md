@@ -30,3 +30,7 @@
 ## 單元：MSA 量測系統分析
 
 `MSA/index.html`，案例為積木寬度，含六種量測問題練習、量測誤差模擬、GRR 計算表與外觀檢驗小遊戲，也使用 `FMEA/共用/case.css`。
+
+## 單元：Control Plan 管制計畫
+
+`Control Plan/index.html`，案例為鳳梨酥工廠，含特性分類練習、抽檢頻率模擬、反應計畫情境、稽核找碴與管制計畫表，也使用 `FMEA/共用/case.css`。

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control Plan 管制計畫教學</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../FMEA/共用/case.css">
+<style>
+:root{--hero:#d5de62;--on:#23290a;--deep:#2b330f;--bg:light-dark(#fff,#14180a);--ink:light-dark(#262c10,#f1f5dc);--soft:light-dark(#f3f6d9,#242b12);--line:light-dark(#ccd3a0,#4d5730);--dim:light-dark(#5d6540,#b1ba8b)}
+.hero .in{display:block}
+.hero .btn{background:transparent;color:var(--on);border-color:var(--on)}
+.hero .btn[aria-pressed=true]{background:var(--deep);color:#fff}
+.picks{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.line{margin:20px 0 0;border:2px solid var(--on);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--on)}
+.line div{display:block;background:#fff;color:#23290a;padding:12px 14px;border:0;min-height:112px}
+.line dt{font-size:15px;color:#5a6137}.line dd{font-size:18px;font-weight:700;line-height:1.5;margin-top:4px}
+.line .act{background:#ffe9a8}
+.chain{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.chain li{border:1px solid var(--line);border-radius:6px;padding:16px;background:var(--bg)}
+.panel{border-top:4px solid var(--ink);padding-top:14px;margin-top:20px}
+.phase{min-height:11em}
+.day svg{display:block;width:100%}.day text{fill:var(--ink);font-size:13px}
+.docs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.doc{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:14px}
+.doc h3{border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:6px}
+.doc button{display:block;width:100%;text-align:left;background:none;color:inherit;border:0;border-bottom:1px solid var(--line);padding:8px 6px;line-height:1.45}
+.doc button:last-child{border-bottom:0}.doc button:hover{text-decoration:underline}
+.doc button.hit{background:#c41e34;color:#fff;font-weight:700}.doc button.ok{opacity:.65}
+.fb{min-height:3.4em;margin-top:16px}
+.spec{display:flex;flex-wrap:wrap;gap:12px 24px;margin:18px 0}.spec label{font-weight:700}
+.spec input,.spec select{display:block;max-width:100%;font:inherit;font-size:16px;font-weight:400;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px;min-height:44px}
+.verdict{border-top:4px solid var(--ink);padding-top:14px;margin:20px 0}.verdict b{display:block;font-size:28px;line-height:1.35}
+#sheet{min-width:1780px}#sheet textarea{min-width:96px;min-height:80px}#sheet select{width:auto;min-width:84px}
+#sheet .chk{min-width:150px;font-size:15px;padding-top:12px}#sheet .bad{color:var(--red);font-weight:700}
+#day+p{margin-top:12px}.xb{text-decoration:overline}
+a.in-text{color:inherit}
+@media(max-width:1000px){.docs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.line{grid-template-columns:repeat(2,minmax(0,1fr))}.line div{padding:9px 10px}.line dd{font-size:16px}.docs,.chain{grid-template-columns:minmax(0,1fr)}
+.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td,.stack th{display:block;border:0;padding:2px 0}.stack td::before{content:attr(data-l)"：";font-weight:700}}
+@media print{.spec,.verdict{margin:6px 0}#sheet textarea{min-height:0}#sheet .chk{display:none}}
+</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><div class="in"><a href="../index.html">品質管理教學</a><a href="#what">認識管制計畫</a><a href="#cols">看懂欄位</a><a href="#type">產品與製程</a><a href="#how">制定步驟</a><a href="#phase">階段</a><a href="#freq">抽檢頻率</a><a href="#react">反應計畫</a><a href="#find">找出問題</a><a href="#work">動手做</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+
+<header class="hero"><div class="in">
+  <h1>Control Plan：把每一站<br>要管什麼，先說清楚</h1>
+  <p>鳳梨酥工廠每天做好幾萬顆。每一站要看什麼、多久看一次、出錯怎麼辦？選一站，看它在管制計畫裡的寫法。</p>
+  <div class="picks" id="h-pick" role="group" aria-label="選擇製程步驟"></div>
+  <dl class="line" id="h-line" aria-live="polite"></dl>
+</div></header>
+
+<main>
+<section id="what"><div class="in">
+  <h2>管制計畫是現場的「品質作戰表」</h2>
+  <p>Control Plan（管制計畫，也叫控制計畫）是一份表格，從進料到出貨，逐站寫明<strong>管什麼、標準是多少、怎麼量、多久量一次，以及出錯時怎麼處理</strong>。</p>
+  <p>生活例子：照顧發燒的家人時，只說「多注意一點」沒有用。寫成「每 4 小時量一次耳溫，超過 38.5 度就照醫師指示處理，並記錄時間」，換誰來照顧都做得到。</p>
+  <div class="three">
+    <div><h3>沒有它</h3>每個人憑經驗做事。老師傅請假那天，品質就跟著請假。</div>
+    <div><h3>有了它</h3>早班和晚班用同一套標準。出現異常時，不用臨時想該找誰。</div>
+    <div><h3>它不是什麼</h3>它不是作業指導書。作業指導書教一個人怎麼操作，管制計畫看的是整條製程怎麼管。</div>
+  </div>
+  <h3 style="margin-top:36px">風險怎麼變成現場動作</h3>
+  <p>三份文件的步驟編號要一致，才能從風險一路追到現場。以烘烤站為例：</p>
+  <ol class="chain">
+    <li><h3>製程流程圖</h3>第 40 站：烘烤。<br>說明「有這一站」。</li>
+    <li><h3><a class="in-text" href="../FMEA/index.html">PFMEA</a></h3>第 40 站：爐溫太低，中心沒烤熟。<br>說明「這一站會怎麼出錯」。</li>
+    <li><h3>管制計畫</h3>第 40 站：爐溫 170 ± 5℃，連續監測，超溫就停止進爐。<br>說明「所以現場怎麼管」。</li>
+  </ol>
+</div></section>
+
+<section id="cols" class="soft"><div class="in">
+  <h2>看懂欄位：一列回答九個問題</h2>
+  <p>各公司的表格長得不太一樣，但要回答的問題大致相同。下面以「包餡成型」的重量為例。</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>欄位</th><th>要回答的問題</th><th>鳳梨酥的寫法</th><th>不好的寫法</th></tr></thead><tbody>
+    <tr><th scope="row">步驟編號與名稱</th><td>在哪一站？</td><td>30 包餡成型</td><td>只寫「生產」</td></tr>
+    <tr><th scope="row">機台、治具</th><td>用什麼做？</td><td>包餡機 2 號</td><td>空白</td></tr>
+    <tr><th scope="row">特性</th><td>管哪一件事？</td><td>單顆重量</td><td>品質</td></tr>
+    <tr><th scope="row">特殊特性</th><td>影響安全、法規或重要功能嗎？</td><td>依客戶或公司規定的符號標示</td><td>每一項都標，等於沒標</td></tr>
+    <tr><th scope="row">規格與公差</th><td>多少才算合格？</td><td>50 ± 2 公克</td><td>重量適中</td></tr>
+    <tr><th scope="row">量測方法</th><td>用什麼量？</td><td>電子秤，最小刻度 0.1 公克</td><td>用手掂</td></tr>
+    <tr><th scope="row">樣本數與頻率</th><td>一次量幾個？多久一次？</td><td>5 顆，每 30 分鐘</td><td>定期抽查</td></tr>
+    <tr><th scope="row">管制方法</th><td>用什麼方式看出異常？</td><td><span class="xb">X</span>-R 管制圖</td><td>請同仁小心</td></tr>
+    <tr><th scope="row">反應計畫</th><td>出錯時，誰要做什麼？</td><td>操作員停機；品管隔離上次合格後的產品；組長調整後，連續 5 顆合格才復機</td><td>通知主管</td></tr>
+  </tbody></table></div>
+  <p style="margin-top:20px"><strong>檢查方法：</strong>把表交給第一天上班的同事。他看完能不能知道自己要做什麼？不能，就是寫得不夠清楚。</p>
+</div></section>
+
+<section id="type"><div class="in">
+  <h2>管結果，也要管原因</h2>
+  <div class="two">
+    <div><h3>產品特性：做出來的東西怎麼樣？</h3>重量、外觀顏色、包裝有沒有漏氣。量的是「產品」，可以從成品或半成品上量到。</div>
+    <div><h3>製程特性：做的過程怎麼樣？</h3>爐溫、烘烤時間、封口溫度。量的是「機器和過程」，它們會影響產品。</div>
+  </div>
+  <p style="margin-top:26px">只看產品，發現顏色太深時，整爐已經烤壞了。管好爐溫，就有機會在烤壞之前發現。所以好的管制計畫會<strong>盡量往源頭管製程特性</strong>，再用產品特性確認結果。</p>
+  <h3 style="margin:34px 0 14px">練習：這是哪一種特性？</h3>
+  <div id="kinds"></div>
+</div></section>
+
+<section id="how" class="soft"><div class="in">
+  <h2>六個步驟做出管制計畫</h2>
+  <ol class="steps">
+    <li><h3>找對人一起做</h3><p>製造、品保、工程、設備和現場操作員都要參與。只由品保在辦公室寫，現場常常做不到。</p></li>
+    <li><h3>照流程圖列出每一站</h3><p>從進料到出貨都要列，包含重工、搬運和存放。</p></li>
+    <li><h3>從 PFMEA 帶入要管的特性</h3><p>特殊特性和高風險項目一定要出現。每一列只寫一個特性。</p></li>
+    <li><h3>訂規格、量測和頻率</h3><p>規格要有數字或限度樣本。量測方法要先用 <a class="in-text" href="../MSA/index.html">MSA</a> 確認可靠。</p></li>
+    <li><h3>寫反應計畫</h3><p>逐項寫明動作和負責人，並確認這個人在每一班都找得到。</p></li>
+    <li><h3>到現場試走一遍</h3><p>拿著表去產線照做。做不到、看不懂的地方就修改，再正式發行。</p></li>
+  </ol>
+  <h3 style="margin-top:34px">發行後，什麼時候要更新？</h3>
+  <p>管制計畫是「活的文件」。遇到下面的情況，要連同 PFMEA 一起檢查：</p>
+  <ul class="gap">
+    <li>產品、製程、設備、量測方法或供應來源改變。</li>
+    <li>產量或物流方式改變。</li>
+    <li>發生客訴，或不良品流到客戶手上。</li>
+    <li>PFMEA 的風險評估更新，或數據顯示製程能力變差。</li>
+  </ul>
+</div></section>
+
+<section id="phase"><div class="in">
+  <h2>三個階段，加上安全投產</h2>
+  <p>管制計畫會跟著產品開發一起成長（可對照 <a class="in-text" href="../APQP/index.html">APQP</a> 單元）。越不了解製程時，檢查越嚴。點選階段，看「單顆重量」的管法怎麼改變。</p>
+  <div class="picks" id="p-pick" role="group" aria-label="選擇階段"></div>
+  <div class="panel phase" id="p-out" aria-live="polite"></div>
+  <p class="note" style="margin-top:20px">美國汽車工業行動集團（AIAG）在 2024 年 3 月把管制計畫從 APQP 手冊獨立出來，出版第一版 Control Plan 手冊，並加入安全投產（Safe Launch）。安全投產是額外加嚴的管制，可以搭配量產前或量產管制計畫使用。</p>
+</div></section>
+
+<section id="freq" class="soft"><div class="in">
+  <h2>多久檢查一次才夠？</h2>
+  <p>產線每分鐘做 60 顆。包餡機突然出問題後，有一部分產品變成不良。拉動滑桿，看看要多久才會發現。</p>
+  <div class="calc">
+    <div>
+      <label for="s-t">每隔多久抽查<output id="o-t" for="s-t"></output></label><input type="range" id="s-t" min="10" max="240" step="10" value="60">
+      <label for="s-n">每次抽幾顆<output id="o-n" for="s-n"></output></label><input type="range" id="s-n" min="1" max="30" step="1" value="5">
+      <label for="s-p">出問題後的不良率<output id="o-p" for="s-p"></output></label><input type="range" id="s-p" min="5" max="100" step="5" value="30">
+    </div>
+    <div class="res" aria-live="polite">發現之前，平均已經做出<div class="big" id="s-q"></div><p id="s-x"></p>每次抽查抓到問題的機會<div class="big" style="font-size:36px" id="s-c"></div><p id="s-w"></p></div>
+  </div>
+  <h3 style="margin-top:28px">模擬一天 8 小時</h3>
+  <div class="day" id="day"></div>
+  <p id="d-t" aria-live="polite" style="min-height:3.4em"></p>
+  <button class="btn main" id="d-go">再模擬一天</button>
+  <div class="three" style="margin-top:34px">
+    <div><h3>增加頻率</h3>縮短兩次檢查的間隔，可以減少每次出錯時要隔離的產品。</div>
+    <div><h3>增加樣本數</h3>不良率低時，只抽一兩顆很容易剛好都抽到好的。</div>
+    <div><h3>改用全數檢查或防錯</h3>金屬異物這種安全問題不能只靠抽樣，要讓每一顆都通過金屬檢測機。</div>
+  </div>
+  <p style="margin-top:24px">頻率沒有標準答案。要看風險高低、製程穩不穩、產量多大，以及出錯時能不能把產品找回來。製程穩定的證據可以來自 <a class="in-text" href="../SPC/index.html">SPC</a>。</p>
+</div></section>
+
+<section id="react"><div class="in">
+  <h2>反應計畫：出錯時照著做</h2>
+  <p>這是最常寫得太簡單的一欄。只寫「通知主管」，主管不在時，機器就繼續做不良品。</p>
+  <ol class="flow">
+    <li class="hot"><b>1. 停</b>停止生產，不讓問題繼續擴大。</li>
+    <li class="hot"><b>2. 隔離</b>圈出上次檢查合格之後的所有產品，貼上標示。</li>
+    <li><b>3. 通知</b>通知指定的負責人，並寫明代理人。</li>
+    <li><b>4. 修正</b>找出原因並排除，不是只把數字調回來。</li>
+    <li><b>5. 確認</b>重新檢查合格，才能恢復生產。</li>
+    <li><b>6. 處置與記錄</b>決定隔離品怎麼處理，留下紀錄。</li>
+  </ol>
+  <h3 style="margin:36px 0 14px">練習：你是當班人員，會怎麼做？</h3>
+  <div id="cases"></div>
+</div></section>
+
+<section id="find" class="soft"><div class="in">
+  <h2>你來當稽核員：找出 5 個問題</h2>
+  <p>這份管制計畫看起來每一格都有填，但其中 5 格在現場派不上用場。點出有問題的那一行。</p>
+  <p id="f-no" style="font-weight:900;font-size:19px" aria-live="polite"></p>
+  <div class="docs" id="docs"></div>
+  <p class="fb" id="f-fb" aria-live="polite"></p>
+  <div class="row"><button class="btn" id="f-hint">給我提示</button><button class="btn" id="f-reset">重新開始</button></div>
+</div></section>
+
+<section id="work"><div class="in">
+  <h2>動手做：自己的管制計畫</h2>
+  <div class="intro"><p>這是鳳梨酥的示範（虛構資料），<strong>其中有兩列故意沒寫好</strong>。看最右邊的「檢查」欄，試著改到全部通過。也可以換成空白表，寫自己的製程。內容存在這台電腦的瀏覽器裡。</p></div>
+  <div class="spec"><label>產品名稱<input type="text" id="w-part"></label><label>階段<select id="w-ph"></select></label><label>版次<input type="text" id="w-rev" style="width:110px"></label></div>
+  <div class="verdict" id="sum" aria-live="polite"></div>
+  <div class="row"><button class="btn main" id="b-add">新增一列</button><button class="btn" id="b-undo">復原</button><button class="btn" id="b-blank">換成空白表</button><button class="btn" id="b-demo">載入示範</button><button class="btn" id="b-csv">下載 CSV</button><button class="btn" id="b-print">列印</button></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="管制計畫表，可左右捲動"><table id="sheet"><thead></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:14px">「檢查」只會找出漏填和常見的模糊用語，不能判斷規格或頻率是否合理，仍要由團隊討論。正式表格常把產品特性和製程特性分成兩欄，請以客戶或公司的格式為準。</p>
+</div></section>
+
+<section id="trap" class="soft"><div class="in">
+  <h2>管制計畫常見的錯誤</h2>
+  <ul class="gap">
+    <li><h3>寫一套，做一套</h3>表上寫每 30 分鐘抽 5 顆，現場其實一班只抽一次。稽核時最容易在這裡被發現。</li>
+    <li><h3>和 PFMEA 對不起來</h3>PFMEA 的高風險項目，在管制計畫裡找不到。風險分析做了，卻沒有落實。</li>
+    <li><h3>只檢查成品</h3>等到最後才發現問題，前面的材料和工時都浪費了。</li>
+    <li><h3>直接複製別的產品</h3>可以參考類似產品，但要重新確認每一站的風險。共用同一製程的產品，才適合共用一份「產品族」管制計畫。</li>
+    <li><h3>把規格界限當成管制界限</h3>規格來自客戶要求，管制界限來自製程數據。超出管制界限就要調查，不必等到產品不合格。</li>
+    <li><h3>出了客訴，卻沒有更新</h3>同樣的漏洞還在，問題就會再發生。</li>
+  </ul>
+</div></section>
+
+<section id="quiz"><div class="in" style="max-width:900px"><h2>測驗：八題確認學會了</h2><div id="qs"></div><p id="q-score" aria-live="polite" style="font-weight:900;font-size:22px"></p><button class="btn" id="q-reset">重新作答</button></div></section>
+</main>
+
+<footer><div class="in"><p><a href="../index.html">回到品質管理教學</a></p>
+<p>案例與數字皆為教學用虛構資料，不能當作食品生產標準。正式使用請以法規、手冊與客戶要求為準。</p>
+<p>延伸閱讀：<a href="https://aiag.org/quality/quality-core-tools/control-plan">AIAG：Control Plan</a>；<a href="https://qualitymag.com/articles/98156-the-aiag-control-plan-manual">Quality Magazine：AIAG 管制計畫手冊介紹</a>。相關單元：<a href="../FMEA/index.html">FMEA</a>、<a href="../APQP/index.html">APQP</a>、<a href="../SPC/index.html">SPC</a>、<a href="../MSA/index.html">MSA</a>、<a href="../PPAP/index.html">PPAP</a>。</p></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+$$('.stack').forEach(t=>t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.l=t.rows[0].cells[i].textContent)));
+const picker=(box,names,show,first)=>{const b=$(box),go=i=>{[...b.children].forEach((x,j)=>x.setAttribute('aria-pressed',i===j));show(i)};
+ b.innerHTML=names.map((n,i)=>`<button class="btn" data-i="${i}">${n}</button>`).join('');b.onclick=e=>{const x=e.target.closest('button');if(x)go(+x.dataset.i)};go(first)};
+
+/* ── 首屏：每一站的一列 ── */
+const HL=['管什麼','標準是多少','怎麼量','一次幾個、多久一次','怎麼看出異常','出錯怎麼辦'];
+const HS=[
+ ['30 包餡成型',['單顆重量','50 ± 2 公克','電子秤','5 顆，每 30 分鐘','<span class="xb">X</span>-R 管制圖','操作員停機，品管隔離上次合格後的產品，組長調整並確認後復機']],
+ ['40 烘烤',['爐溫','170 ± 5℃','校正過的溫度感測器','全程連續監測','自動記錄，超出範圍就警報','操作員停止進爐，品管隔離受影響的爐次，設備人員檢修']],
+ ['50 冷卻',['包裝前中心溫度','30℃ 以下','探針式溫度計','3 顆，每一爐','檢查表，合格才放行','操作員延長冷卻，重新量測合格後才送去包裝']],
+ ['60 包裝封口',['封口是否漏氣','不得有氣泡冒出','水中測漏','5 包，每小時','檢查表','操作員停機，品管隔離上次合格後的產品，設備人員檢查封口溫度']],
+ ['70 金屬檢測',['金屬異物','依食安規範設定的靈敏度，不得檢出','金屬檢測機','每一包都檢測','自動剔除；每小時用標準片確認機器正常','操作員停線，品管隔離並重測上次確認正常後的全部產品，追查來源']]
+];
+picker('#h-pick',HS.map(s=>s[0]),i=>$('#h-line').innerHTML=HL.map((l,j)=>`<div${j===5?' class="act"':''}><dt>${l}</dt><dd>${HS[i][1][j]}</dd></div>`).join(''),0);
+
+/* ── 選擇題共用 ── */
+const ask=(box,Q,done)=>{const a={};box.innerHTML=Q.map((q,i)=>`<fieldset><legend>${i+1}. ${q[0]}</legend><div>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-a="${j}">${o}</button>`).join('')}</div><p class="why" aria-live="polite"></p></fieldset>`).join('');
+ box.onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=+b.dataset.q,k=+b.dataset.a,f=b.closest('fieldset');a[q]=k;f.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===Q[q][2]){x.classList.add('ok');x.textContent='✓ '+x.textContent}else if(j===k){x.classList.add('no');x.textContent='✗ '+x.textContent}});f.querySelector('.why').textContent=(k===Q[q][2]?'答對了。':'再想想。')+Q[q][3];done&&done(a)}};
+
+const K=['產品特性','製程特性'];
+ask($('#kinds'),[
+ ['烤爐的溫度',K,1,'爐溫是機器的狀態，會影響鳳梨酥熟不熟。'],
+ ['烤好的鳳梨酥外皮顏色',K,0,'顏色是從產品上看到的結果。'],
+ ['封口機的加熱溫度',K,1,'這是機器設定，會影響封口牢不牢。'],
+ ['包裝袋有沒有漏氣',K,0,'漏氣是從產品上檢查的結果，常見原因是封口溫度或壓力不對。'],
+ ['輸送帶的速度',K,1,'速度決定在爐內烤多久，屬於過程條件。']
+]);
+
+ask($('#cases'),[
+ ['抽查 5 顆，有 1 顆 53 公克，超過規格 50 ± 2 公克。第一步？',['再抽 5 顆，合格就當作沒事','停機，並隔離上次檢查合格之後的產品','把這一顆拿掉，繼續生產'],1,'先停止擴大，再圈出可能受影響的範圍。重抽到合格為止，只是在掩蓋問題。'],
+ ['10:00 檢查合格，10:30 檢查不合格。要隔離哪些產品？',['10:30 以後做的','只有抽到的那幾顆','10:00 到停機之間做的全部'],2,'不知道問題從幾點開始，所以要從最後一次確認合格的時間算起。'],
+ ['管制圖有一點超出管制界限，但重量還在規格內。怎麼做？',['調查製程發生了什麼事','產品合格，不用理它','把管制界限放寬'],0,'產品還合格，但製程已經改變。這正是在做出不良品之前處理的機會。'],
+ ['金屬檢測機每小時用標準片確認。這次標準片通過時，機器沒有反應。',['換一片標準片再繼續','停線修機器，並重測上次確認正常後的全部產品','記下來，下班再修'],1,'機器可能已經失效一段時間，這期間通過的產品都不能確定安全。']
+]);
+
+/* ── 階段 ── */
+const PH=['樣件','量產前','安全投產','量產'];
+picker('#p-pick',PH,i=>{const p=[
+ ['樣件管制計畫（Prototype）','剛開始試做，只有小量樣品。','每一顆都秤重並記錄。','確認設計可行，並收集第一批數據。'],
+ ['量產前管制計畫（Pre-launch）','用正式產線試產，還沒有足夠數據證明製程穩定。','每 10 分鐘抽 5 顆，並加做包餡後的外觀全檢。','比量產更嚴，及早找出沒想到的問題。'],
+ ['安全投產（Safe Launch）','剛開始正式供貨，人員和設備還在磨合。','每 15 分鐘抽 5 顆，出貨前再多抽檢一次。','保護客戶。要事先寫好退出條件，例如連續一段時間沒有不良，才能恢復正常頻率。'],
+ ['量產管制計畫（Production）','製程已經穩定，也有數據證明能力足夠。','每 30 分鐘抽 5 顆，畫 <span class="xb">X</span>-R 管制圖。','用合理的成本長期維持品質，並持續改善與更新。']
+ ][i];$('#p-out').innerHTML=`<h3>${p[0]}</h3><p>${p[1]}</p><p><strong>重量怎麼管：</strong>${p[2]}</p><p><strong>目的：</strong>${p[3]}</p>`},0);
+
+/* ── 抽檢頻率：每分鐘 60 顆 ── */
+const RATE=60, SHIFT=480, nf=n=>Math.round(n).toLocaleString('en-US');
+const par=()=>{const T=+$('#s-t').value,n=+$('#s-n').value,p=+$('#s-p').value/100;return {T,n,p,q:1-(1-p)**n}};
+const mins=m=>m<60?`${Math.round(m)} 分鐘`:`${(m/60).toFixed(1).replace('.0','')} 小時`;
+const day=()=>{const {T,n,p,q}=par(),bad=30+Math.random()*300;let hit=null,miss=0;
+ for(let t=T;t<=SHIFT;t+=T)if(t>bad){if(Math.random()<q){hit=t;break}miss++}
+ const el=$('#day'),W=el.clientWidth,X=m=>12+m/SHIFT*(W-24),end=hit??SHIFT,ticks=[];for(let t=T;t<=SHIFT;t+=T)ticks.push(t);
+ el.innerHTML=`<svg height="118" viewBox="0 0 ${W} 118" role="img" aria-label="一天 8 小時的時間軸"><rect x="${X(0)}" y="40" width="${X(SHIFT)-X(0)}" height="30" fill="var(--line)"/><rect x="${X(bad)}" y="40" width="${X(end)-X(bad)}" height="30" fill="#c41e34"/>`
+ +ticks.map(t=>`<path d="M${X(t)} 34V76" stroke="var(--ink)" stroke-width="${t===hit?5:2}"/>`).join('')
+ +`<text x="${X(bad)}" y="24" text-anchor="${bad>240?'end':'start'}" style="font-weight:700">開始出錯</text>${hit?`<text x="${X(hit)}" y="94" text-anchor="${hit>240?'end':'start'}" style="font-weight:700">發現</text>`:''}`
+ +[0,2,4,6,8].map(h=>`<text x="${X(h*60)}" y="114" fill="var(--dim)" text-anchor="${h===0?'start':h===8?'end':'middle'}">${h} 時</text>`).join('')+'</svg>';
+ const made=(end-bad)*RATE;
+ $('#d-t').textContent=(hit?`出錯後 ${mins(hit-bad)}才發現${miss?`，中間有 ${miss} 次抽查剛好都抽到好的`:''}。`:'到下班都沒有發現。')+`這段時間做了約 ${nf(made)} 顆，其中約 ${nf(made*p)} 顆不良。直線代表抽查，紅色代表出錯中。`};
+const freq=()=>{const {T,n,p,q}=par(),m=T*(1/q-.5);
+ $('#o-t').textContent=T+' 分鐘';$('#o-n').textContent=n+' 顆';$('#o-p').textContent=Math.round(p*100)+'%';
+ $('#s-q').textContent=nf(m*RATE)+' 顆';$('#s-x').textContent=`約 ${mins(m)}的產量，其中不良約 ${nf(m*RATE*p)} 顆。`;
+ $('#s-c').textContent=q>.995&&q<1?'超過 99%':(q*100).toFixed(0)+'%';$('#s-w').textContent=`代價：每天 8 小時要檢查 ${nf(Math.floor(SHIFT/T)*n)} 顆。`;day()};
+['t','n','p'].forEach(k=>$('#s-'+k).oninput=freq);$('#d-go').onclick=day;freq();
+let dw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==dw){dw=innerWidth;day()}});
+
+/* ── 找問題 ── */
+const D=[
+ ['30 包餡成型',[['特性：單顆重量 50 ± 2 公克',0,'有明確的規格和公差。'],['量測：電子秤，一次 5 顆',0,'量具和樣本數都清楚。'],['頻率：有空的時候量',1,'忙的時候最容易出錯，卻最沒空量。要寫成「每 30 分鐘」這種固定頻率。'],['反應：停機，隔離上次合格後的產品，組長確認後復機',0,'動作、範圍和負責人都有寫。']]],
+ ['40 烘烤',[['特性：爐溫，溫度適當即可',2,'每個人心中的「適當」不同。要寫成 170 ± 5℃。'],['量測：溫度感測器，全程連續監測',0,'重要的製程特性用連續監測，做法很好。'],['反應：停止進爐，隔離受影響的爐次，設備人員檢修',0,'動作清楚。']]],
+ ['50 冷卻',[['特性：中心溫度 30℃ 以下',0,'標準明確。'],['量測：探針式溫度計，每爐 3 顆',0,'方法、數量和頻率都有。'],['反應：操作員延長冷卻，重新量測合格才送包裝',0,'知道誰做，也知道做到什麼程度。']]],
+ ['60 包裝封口',[['特性：水中測漏，不得有氣泡',0,'合格條件很明確。'],['頻率：每小時 5 包',0,'樣本數和頻率明確。'],['管制方法：提醒同仁小心',3,'提醒無法看出異常。要用檢查表記錄測漏結果，並監測封口溫度。'],['反應：停機，隔離上次合格後的產品，設備人員檢查',0,'動作清楚。']]],
+ ['70 金屬檢測',[['特性：不得檢出金屬異物',0,'這是食品安全項目，應該列入。'],['量測：檢驗員目視',4,'包在內餡裡的金屬看不到。要讓每一包通過金屬檢測機，並定時用標準片確認機器。'],['反應：請注意改善',5,'沒有寫誰做、做什麼。要寫明停線、隔離重測，並追查金屬來源。']]]
+];
+const HINT=['看看包餡站，忙碌的時候做得到嗎？','看看烘烤站的標準，兩個人會有同樣的理解嗎？','看看封口站的管制方法，它能發現異常嗎？','看看金屬檢測站，這種量測方法看得到內餡裡的東西嗎？','看看金屬檢測站的反應計畫，誰要做什麼？'];
+let hit;
+const fno=()=>$('#f-no').textContent=`已找到 ${hit.size} / 5 個`;
+const freset=()=>{hit=new Set();$('#docs').innerHTML=D.map((d,i)=>`<div class="doc"><h3>${d[0]}</h3>${d[1].map((l,j)=>`<button data-i="${i}" data-j="${j}">${l[0]}</button>`).join('')}</div>`).join('');$('#f-fb').textContent='點任何一行，看它有沒有問題。';$('#f-hint').disabled=false;fno()};
+$('#docs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=D[b.dataset.i][1][b.dataset.j],k=l[1];
+ if(k){const fresh=!hit.has(k);hit.add(k);if(fresh){b.classList.add('hit');b.prepend('✗ ')}
+  $('#f-fb').textContent=(fresh?'找到了！':'')+l[2]+(hit.size===5?' 五個問題都找到了。':'');$('#f-hint').disabled=hit.size===5}
+ else{b.classList.add('ok');$('#f-fb').textContent='這一行沒有問題。'+l[2]}fno()};
+$('#f-hint').onclick=()=>{const k=[1,2,3,4,5].find(x=>!hit.has(x));if(k)$('#f-fb').textContent='提示：'+HINT[k-1]};
+$('#f-reset').onclick=freset;freset();
+
+/* ── 管制計畫表：[欄位, 名稱, 是否必填] ── */
+const KEY='qm-cp-v1';
+const F=[['no','步驟編號',1],['step','步驟名稱',1],['mc','機台、治具',1],['type','類別',0],['ch','特性',1],['sp','特殊特性',0],['spec','規格與公差',1],['how','量測方法',1],['n','樣本數',1],['fq','頻率',1],['ctl','管制方法',1],['act','反應計畫',1],['who','負責人',1]];
+const SEL={type:['產品','製程'],sp:['–','★']};
+const VAGUE=/適當|適量|適中|定期|小心|注意|視情況|盡量|隨時|有空|加強/;
+const mk=a=>Object.fromEntries(F.map((f,i)=>[f[0],a[i]]));
+const empty=()=>mk(['','','','產品','','–','','','','','','','']);
+const demo=()=>({part:'鳳梨酥 50 公克',ph:3,rev:'A',rows:[
+ ['10','原料驗收','–','產品','奶粉過敏原標示','★','標示與規格書一致','核對標籤','每批全部','每次進貨','驗收紀錄表','拒收並隔離該批，通知採購聯絡供應商','驗收員'],
+ ['20','攪拌','攪拌機','製程','攪拌時間','–','8 ± 1 分鐘','計時器','1 次','每一缸','自動計時、紀錄表','隔離該缸麵團，依品管判定處理','操作員'],
+ ['30','包餡成型','包餡機 2 號','產品','單顆重量','–','50 ± 2 公克','電子秤（0.1 公克）','5 顆','每 30 分鐘','Xbar-R 管制圖','停機，隔離上次合格後的產品，調整後連續 5 顆合格才復機','操作員、組長'],
+ ['40','烘烤','隧道烤爐','製程','爐溫','★','170 ± 5℃','溫度感測器','全程','連續','自動記錄與警報','停止進爐，隔離受影響的爐次，檢修後重新確認','操作員、設備人員'],
+ ['40','烘烤','隧道烤爐','產品','外皮顏色','–','顏色適中','目視','5 顆','每一爐','檢查表','隔離該爐，檢查爐溫紀錄','操作員'],
+ ['50','冷卻','冷卻輸送帶','產品','中心溫度','–','30℃ 以下','探針式溫度計','3 顆','每一爐','檢查表','延長冷卻，重新量測合格才放行','操作員'],
+ ['60','包裝封口','封口機','產品','封口漏氣','–','水中無氣泡','水中測漏','5 包','每小時','檢查表','通知主管',''],
+ ['70','金屬檢測','金屬檢測機','產品','金屬異物','★','依核定靈敏度，不得檢出','金屬檢測機','全部','每一包','自動剔除，每小時用標準片確認','停線，隔離並重測上次確認正常後的產品，追查來源','操作員、品管']
+].map(mk)});
+let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch{}
+if(!st||!PH[st.ph]||!Array.isArray(st.rows)||!st.rows.length||!st.rows.every(r=>r&&F.every(f=>typeof r[f[0]]==='string')))st=demo();
+let undo=[],editing=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const snap=()=>{undo.push(JSON.stringify(st));if(undo.length>30)undo.shift()};
+const isEmpty=r=>F.every(f=>!f[2]||!r[f[0]].trim());
+const check=r=>{const out=[],miss=F.filter(f=>f[2]&&!r[f[0]].trim()).map(f=>f[1]);if(miss.length)out.push('未填：'+miss.join('、'));
+ ['spec','how','n','fq','ctl','act'].forEach(k=>{const m=r[k].match(VAGUE);if(m)out.push(`「${m[0]}」太模糊`)});
+ if(/^(通知|告知|回報)[^，、；,;。\s]*。?$/.test(r.act.trim()))out.push('反應計畫只有通知，請補上停機、隔離等動作');return out};
+const verdict=()=>{const use=st.rows.filter(r=>!isEmpty(r)),bad=use.filter(r=>check(r).length).length;return {n:use.length,bad,h:!use.length?'還沒有內容':bad?`有 ${bad} 列需要修改`:'基本檢查全部通過'}};
+const totals=()=>{const v=verdict();$('#sum').innerHTML=`<b>${v.h}</b>${!v.n?'先從第一個製程步驟開始寫。':v.bad?`共 ${v.n} 列。看最右邊「檢查」欄的說明。`:`共 ${v.n} 列。接著和 PFMEA 對照，再拿到現場試走一遍。`}`;
+ st.rows.forEach((r,i)=>{const c=isEmpty(r)?null:check(r),el=$('#k-'+i);el.textContent=!c?'–':c.length?c.join('；'):'✓ 通過';el.className='chk'+(c?.length?' bad':'')});$('#b-undo').disabled=!undo.length};
+$('#sheet thead').innerHTML=`<tr>${F.map(f=>`<th scope="col">${f[1]}</th>`).join('')}<th scope="col" class="chk">檢查</th><th scope="col" class="x">刪除</th></tr>`;
+$('#w-ph').innerHTML=PH.map((p,i)=>`<option value="${i}">${p}</option>`).join('');
+const cell=(r,i,[k,l])=>{const a=`id="c-${i}-${k}" data-i="${i}" data-k="${k}" aria-label="第 ${i+1} 列的${l}"`;
+ return `<td>${SEL[k]?`<select ${a}>${SEL[k].map(o=>`<option${o===r[k]?' selected':''}>${o}</option>`).join('')}</select>`:`<textarea ${a}${k==='act'?' style="min-width:210px"':k==='no'?' style="min-width:62px"':''}>${esc(r[k])}</textarea>`}</td>`};
+const draw=()=>{$('#w-part').value=st.part;$('#w-ph').value=st.ph;$('#w-rev').value=st.rev;
+ $('#sheet tbody').innerHTML=st.rows.map((r,i)=>`<tr>${F.map(f=>cell(r,i,f)).join('')}<td class="chk" id="k-${i}"></td><td class="x"><button class="btn" data-del="${i}" aria-label="刪除第 ${i+1} 列">刪除</button></td></tr>`).join('');totals()};
+const change=f=>{snap();f();editing=null;save();draw()};
+const edit=t=>{if(editing!==t.id){snap();editing=t.id}};
+$('#work').addEventListener('focusin',()=>editing=null);
+$('#sheet').addEventListener('input',e=>{const {i,k}=e.target.dataset;if(!k)return;edit(e.target);st.rows[i][k]=e.target.value;save();totals()});
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)change(()=>{st.rows.splice(+b.dataset.del,1);if(!st.rows.length)st.rows=[empty()]})});
+['part','rev'].forEach(k=>$('#w-'+k).addEventListener('input',e=>{edit(e.target);st[k]=e.target.value;save();totals()}));
+$('#w-ph').onchange=e=>{const v=+e.target.value;change(()=>st.ph=v)};
+$('#b-add').onclick=()=>{change(()=>st.rows.push(empty()));$(`#c-${st.rows.length-1}-no`).focus()};
+$('#b-undo').onclick=()=>{if(undo.length){st=JSON.parse(undo.pop());editing=null;save();draw()}};
+$('#b-blank').onclick=()=>change(()=>st={part:'',ph:3,rev:'',rows:Array.from({length:5},empty)});
+$('#b-demo').onclick=()=>change(()=>st=demo());
+$('#b-print').onclick=()=>print();
+$('#b-csv').onclick=()=>{const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const out=[['產品名稱',st.part],['階段',PH[st.ph]],['版次',st.rev],[],[...F.map(f=>f[1]),'檢查'],...st.rows.filter(r=>!isEmpty(r)).map(r=>[...F.map(f=>r[f[0]]),check(r).join('；')||'通過'])].map(l=>l.map(q).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+out],{type:'text/csv'}));a.download='管制計畫.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+draw();
+
+/* ── 測驗 ── */
+const Q=[
+ ['管制計畫最主要的用途是什麼？',['記錄每位員工的績效','說明每一站管什麼、怎麼管、出錯怎麼辦','計算產品成本'],1,'它把整條製程的管制方法寫清楚，讓每一班都照同一套標準做。'],
+ ['下面哪一個規格寫得最好？',['溫度適當','溫度不要太高','170 ± 5℃'],2,'有數字和範圍，每個人的理解才會一樣。'],
+ ['下面哪一個是製程特性？',['烤爐溫度','鳳梨酥重量','外皮顏色'],0,'爐溫是過程條件，重量和顏色是產品的結果。'],
+ ['管制計畫要管的高風險項目，主要從哪一份文件帶過來？',['PFMEA','出貨單','採購合約'],0,'PFMEA 分析每一站會怎麼出錯，管制計畫負責落實到現場。'],
+ ['9:00 檢查合格，9:30 發現不合格並停機。應該隔離哪些產品？',['9:30 抽到的樣品','9:00 到停機之間的全部產品','今天之後要做的產品'],1,'不知道何時開始出錯，要追溯到最後一次確認合格的時間。'],
+ ['安全投產（Safe Launch）是什麼意思？',['剛開始量產時，暫時加嚴管制','取消檢查以加快出貨','只檢查工廠的消防設備'],0,'達到事先訂好的退出條件後，才恢復正常管制。'],
+ ['「反應計畫：通知主管」少了什麼？',['主管的簽名','要做什麼動作、隔離多少產品、怎樣才能復機','不缺什麼'],1,'主管可能不在。現場人員要能馬上知道該做的事。'],
+ ['換了新的包餡機後，管制計畫要怎麼處理？',['不用改，產品一樣','等客訴發生再改','和 PFMEA 一起重新檢查並更新'],2,'設備改變會帶來不同的風險，要先檢查再生產。']
+];
+const score=a=>{const n=Object.keys(a).length,k=Object.entries(a).filter(([q,x])=>Q[q][2]===x).length;$('#q-score').textContent=n<Q.length?`已作答 ${n} / ${Q.length} 題`:`答對 ${k} / ${Q.length} 題。${k===Q.length?'全部正確！':'看看解說，再試一次。'}`};
+const quiz=()=>{ask($('#qs'),Q,score);score({})};
+$('#q-reset').onclick=()=>{quiz();$('#quiz').scrollIntoView()};
+quiz();
+}
+</script>
+<!-- 瀏覽人次統計（GoatCounter，不使用 cookie） -->
+<script data-goatcounter="https://brianyehquality-class.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
