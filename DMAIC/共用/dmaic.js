@@ -33,7 +33,7 @@ freset();
 
 /* ── 專案章程：[欄位, 名稱, 說明, 檢查（回傳提醒文字，空字串表示通過）] ── */
 const num=v=>(v.match(/\d+(\.\d+)?/g)||[]).length, date=v=>/[月週周日季]|學期|\d\/\d/.test(v);
-const F=[
+const CHARTER=[
  ['name','專案名稱','看到名稱就知道要改善什麼',v=>''],
  ['why','為什麼現在要做','不處理會損失什麼？',v=>''],
  ['prob','問題陳述','什麼問題、在哪裡、何時、多嚴重',v=>/因為|由於|原因是|都怪/.test(v)?'好像寫了原因。有證據了嗎？':/應該要|需要買|需要增加|必須|建議/.test(v)?'好像寫了解法。先只寫問題。':!num(v)?'還沒有數字：多常發生？多嚴重？':''],
@@ -45,7 +45,8 @@ const F=[
  ['team','團隊','支持者、負責人、流程負責人、成員',v=>v.split(/[、，,。;；\n]/).filter(x=>x.trim()).length<2?'只有一個人嗎？找現場的人一起做。':''],
  ['plan','時程','五個階段各在什麼時候完成',v=>date(v)?'':'還沒有日期。']
 ];
-const charter=(KEY,FILE,DEMO)=>{
+/* 填寫表：預設是專案章程，也可以傳入其他欄位 */
+const charter=(KEY,FILE,DEMO,F=CHARTER,DONE='請主管確認後，就能進入量測階段（Measure）。',OK='可以送審了')=>{
 const demo=()=>({...DEMO}), blank=()=>Object.fromEntries(F.map(f=>[f[0],'']));
 let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch{}
 if(!st||!F.every(f=>typeof st[f[0]]==='string'))st=demo();
@@ -53,7 +54,7 @@ let undo=[],editing=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
 const snap=()=>{undo.push(JSON.stringify(st));if(undo.length>30)undo.shift()};
 const check=()=>{let ok=0,bad=0;F.forEach(f=>{const v=st[f[0]].trim(),m=v?f[3](v):'還沒填寫',c=$('#k-'+f[0]);c.textContent=m||'✓ 看起來可以';c.className='chk'+(v&&m?' bad':'');if(!m)ok++;else if(v)bad++});
- $('#w-sum').innerHTML=`<b>${ok===F.length?'可以送審了':bad?`有 ${bad} 項要再想想`:'繼續填寫'}</b>完成 ${ok} / ${F.length} 項。${ok===F.length?'請主管確認後，就能進入量測階段（Measure）。':''}`;$('#b-undo').disabled=!undo.length};
+ $('#w-sum').innerHTML=`<b>${ok===F.length?OK:bad?`有 ${bad} 項要再想想`:'繼續填寫'}</b>完成 ${ok} / ${F.length} 項。${ok===F.length?DONE:''}`;$('#b-undo').disabled=!undo.length};
 $('#rep').innerHTML=F.map(f=>`<div><label for="w-${f[0]}"><b>${f[1]}</b><span>${f[2]}</span></label><textarea id="w-${f[0]}" data-k="${f[0]}" aria-describedby="k-${f[0]}"></textarea><p class="chk" id="k-${f[0]}"></p></div>`).join('');
 const draw=()=>{F.forEach(f=>$('#w-'+f[0]).value=st[f[0]]);check()};
 const change=n=>{snap();st=n;editing=null;save();draw()};
@@ -81,3 +82,32 @@ quiz();
 const steps=(S,who)=>{$('#h-pick').innerHTML=S.map((x,i)=>`<button class="btn" data-i="${i}">${i+1} ${x[0]}</button>`).join('');
  const go=i=>{press('#h-pick button',b=>+b.dataset.i===i);$('#h-line').innerHTML=['要回答的問題',who,'完成後會有'].map((t,j)=>`<div><dt>${t}</dt><dd>${S[i][j+1]}</dd></div>`).join('')};
  $('#h-pick').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};go(0)};
+
+/* ══ Measure 階段加入 ══ */
+/* 常態分布：cdf 為累積機率，inv 為反函數 */
+const cdf=z=>{const t=1/(1+.2316419*Math.abs(z)),p=Math.exp(-z*z/2)/2.50662827463*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z>0?1-p:p};
+const inv=p=>{let a=-6,b=6;for(let i=0;i<50;i++){const m=(a+b)/2;cdf(m)<p?a=m:b=m}return (a+b)/2};
+/* 單選按鈕列：names 為按鈕文字，fn(i) 在選取時執行 */
+const picks=(s,names,fn,first=0)=>{$(s).innerHTML=names.map((n,i)=>`<button class="btn" data-i="${i}">${n}</button>`).join('');
+ const go=i=>{press(s+' button',b=>+b.dataset.i===i);fn(i)};$(s).onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};go(first)};
+/* 橫條圖：每列 [名稱, 數值, 顯示文字, 是否強調] */
+const bars=(s,R,max)=>$(s).innerHTML=R.map(r=>`<div class="${r[3]?'hot':''}"><dt>${r[0]}</dt><dd><i style="width:${r[1]/max*100}%"></i></dd><dd>${r[2]}</dd></div>`).join('');
+/* 勾選表格列。R：[[各欄文字…], 是否應該選, 解說] */
+const marker=(id,R,done)=>{const t=$('#'+id),H=[...t.tHead.rows[0].cells].map(c=>c.textContent),go=$('#'+id+'-go'),fb=$('#'+id+'-fb');let on;
+ const reset=()=>{on=new Set();fb.textContent='';go.disabled=false;t.tBodies[0].innerHTML=R.map((r,i)=>`<tr>${r[0].map((c,j)=>j?`<td data-l="${H[j]}">${c}</td>`:`<th scope="row" data-l="${H[j]}">${c}</th>`).join('')}<td data-l="${H[r[0].length]}"><button class="btn" data-i="${i}" aria-pressed="false">選取</button></td></tr>`).join('')};
+ t.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i;on.has(i)?on.delete(i):on.add(i);b.setAttribute('aria-pressed',on.has(i));b.textContent=on.has(i)?'已選':'選取'};
+ go.onclick=()=>{let ok=0;R.forEach((r,i)=>{const right=on.has(i)===!!r[1];if(right)ok++;const b=t.querySelector(`[data-i="${i}"]`);b.disabled=true;b.insertAdjacentHTML('afterend',`<p class="mk${right?'':' bad'}">${right?'✓':'✗'} ${r[2]}</p>`)});go.disabled=true;fb.textContent=`${R.length} 列中判斷正確 ${ok} 列。`+done};
+ $('#'+id+'-reset').onclick=reset;reset()};
+/* 數據收集計畫的欄位 */
+const PLAN=[
+ ['q','想回答的問題','收這些數據，是為了知道什麼？',v=>/[？?嗎]|多少|哪|是否/.test(v)?'':'寫成一個問題，會更清楚。'],
+ ['y','主要指標','量什麼？單位是什麼？',v=>''],
+ ['def','操作型定義','怎麼量，才會每個人都一樣？',v=>num(v)||/從[\s\S]*到/.test(v)?'':'還不夠清楚。寫出起點、終點或量測條件。'],
+ ['strat','分層資料','同時記下什麼，之後才能分組比較？',v=>v.split(/[、，,。;；\n]/).filter(x=>x.trim()).length<2?'至少記下兩種，例如時間和地點。':''],
+ ['src','來源和負責人','數據從哪裡來？由誰記錄？',v=>''],
+ ['n','數量和期間','收多少？收多久？怎麼選？',v=>/客訴|挑選|方便|順手/.test(v)?'這樣選會有偏差。要全部收，或隨機抽。':num(v)?'':'還沒有數量或期間。'],
+ ['msa','怎麼確認量得準','用什麼方法檢查量測系統？',v=>/應該沒|不用|沒問題|很準/.test(v)?'「覺得很準」不是證據。寫出檢查方法。':''],
+ ['base','目前的基準','現況是多少？',v=>/因為|由於|原因是|造成/.test(v)?'這裡只寫現況。原因留到分析階段。':num(v)?'':'還沒有數字。'],
+ ['upd','章程要更新什麼','新的事實和原本寫的一樣嗎？',v=>'']
+];
+const PLANDONE='可以帶著可信的基準，進入分析階段（Analyze）。';

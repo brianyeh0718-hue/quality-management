@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DMAIC Measure 案例：封裝測試廠</title>
+<meta name="description" content="用最終測試重測的案例，學封裝測試廠怎麼做 DMAIC 的 Measure 階段。">
+<link rel="icon" href="../../../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../../共用/base.css">
+<link rel="stylesheet" href="../../共用/dmaic.css">
+<style>
+:root{--hero:#c3dc92}
+.reps{margin:0;border:0}.reps div{display:grid;grid-template-columns:4em minmax(0,1fr) 6em;gap:16px;align-items:center;border:0;padding:12px 0}.reps dd:nth-child(2){display:grid;grid-template-columns:repeat(10,minmax(0,44px));gap:6px}.reps i{display:grid;place-items:center;aspect-ratio:1;border-radius:6px;background:#17694f;color:#fff;font-style:normal;font-weight:700}.reps .F{background:#c41e34}
+.panel>.reps{margin-top:28px}.calc input+label{margin-top:24px}.bars div{grid-template-columns:8.5em minmax(0,1fr) 4.5em}
+@media(max-width:600px){.reps div{grid-template-columns:1fr auto}.reps dd:nth-child(2){grid-row:2;grid-column:1/-1;gap:4px}.bars div{grid-template-columns:minmax(0,1fr) auto}}
+</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><div class="in"><a href="../../../index.html">品質實戰筆記</a><a href="#what">案例背景</a><a href="#clean">清理數據</a><a href="#msa">量得準嗎</a><a href="#strata">分組看</a><a href="#base">基準與直通率</a><a href="#gate">關卡審查</a><a href="#work">動手做</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+<div class="switch" role="navigation" aria-label="切換階段與案例"><div class="in">
+  <p class="st"><a class="all" href="../../index.html">DMAIC 階段總覽</a><a href="../../Define/封裝測試/index.html">D 定義</a><a href="../../Measure/封裝測試/index.html" aria-current="true">M 量測</a></p>
+  <p class="cs">案例：<a href="../index.html">披薩外送</a><a href="../IC設計/index.html">IC 設計公司</a><a href="../封裝測試/index.html" aria-current="page">封裝測試廠</a></p>
+</div></div>
+
+<header class="hero case"><div class="in">
+  <div class="top">
+    <div>
+      <h1>封裝測試 Measure：<br>同一顆晶片，測十次</h1>
+      <p>電源管理晶片（PMIC）在 B 群測試機的重測比例是 12%。團隊拿同一顆好的晶片反覆測試，結果有時合格，有時不合格。</p>
+    </div>
+    <svg viewBox="0 0 420 230" role="img" aria-label="同一顆好的晶片測 10 次。A 群測試機全部合格，B 群測試機有 2 次不合格。">
+      <rect width="420" height="230" rx="12" fill="#f4fae8"/>
+      <g font-size="17" font-weight="900" fill="#0c2e29"><text x="24" y="58">A 群測試機：10 次都合格</text><text x="24" y="148">B 群測試機：2 次不合格</text></g><rect x="24" y="72" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="35" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text><rect x="49" y="72" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="60" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text><rect x="74" y="72" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="85" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text><rect x="99" y="72" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="110" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text><rect x="124" y="72" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="135" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text><rect x="149" y="72" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="160" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text><rect x="174" y="72" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="185" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text><rect x="199" y="72" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="210" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text><rect x="224" y="72" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="235" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text><rect x="249" y="72" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="260" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text><rect x="24" y="162" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="35" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text><rect x="49" y="162" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="60" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text><rect x="74" y="162" width="22" height="22" rx="5" fill="#c41e34"/><text x="85" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✗</text><rect x="99" y="162" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="110" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text><rect x="124" y="162" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="135" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text><rect x="149" y="162" width="22" height="22" rx="5" fill="#c41e34"/><text x="160" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✗</text><rect x="174" y="162" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="185" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text><rect x="199" y="162" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="210" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text><rect x="224" y="162" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="235" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text><rect x="249" y="162" width="22" height="22" rx="5" fill="#1f6f5c"/><text x="260" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">✓</text>
+      <g fill="#0c2e29"><rect x="316" y="82" width="70" height="70" rx="8"/><path d="M304 94h12M304 108h12M304 122h12M304 136h12M386 94h12M386 108h12M386 122h12M386 136h12" stroke="#0c2e29" stroke-width="5"/></g><text x="351" y="112" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">同一顆</text><text x="351" y="134" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">PMIC</text>
+    </svg>
+  </div>
+  <div class="picks" id="h-pick" role="group" aria-label="選擇 Measure 的六件事"></div>
+  <dl class="line" id="h-line" aria-live="polite"></dl>
+</div></header>
+
+<main>
+<section id="what"><div class="in">
+  <h2>測試廠不缺數據，缺的是乾淨的數據</h2>
+  <p>在 <a class="in-text" href="../../../DMAIC/Define/封裝測試/index.html">Define 階段</a>，團隊決定把 PMIC 在 B 群測試機的重測比例，從 12% 降到 5% 以下。</p>
+  <p>測試機會自動記錄每一顆的結果，一個月就有幾十萬筆。但是<strong>自動記錄不等於正確</strong>，使用前要先整理。</p>
+  <div class="three">
+    <div><h3>要回答的問題</h3>重測比例真的是 12% 嗎？集中在哪些條件？</div>
+    <div><h3>要小心的事</h3>紀錄裡混著工程實驗、重複上傳和時間錯誤的資料。</div>
+    <div><h3>這一階段的成果</h3>可信的基準，以及值得往下查的線索。</div>
+  </div>
+  <p class="note">還不熟悉 Measure 的六件事，可以先看<a class="in-text" href="../index.html#what">案例一：披薩外送</a>。</p>
+</div></section>
+
+<section id="clean" class="soft"><div class="in">
+  <h2>第一步：清理數據，但不能挑數據</h2>
+  <p>清理是移除<strong>不屬於這次問題</strong>的紀錄。不能因為數字難看就刪掉。</p>
+  <div class="panel"><h3>哪些紀錄不該算進去？</h3>
+    <p>專案範圍是「PMIC 在 B 群的正常量產測試」。選出<strong>應該排除</strong>的紀錄。</p>
+    <div class="scroll"><table class="stack pick-table" id="cl"><thead><tr><th>批號</th><th>用途</th><th>機台</th><th>測試數量</th><th>重測比例</th><th>你的判斷</th></tr></thead><tbody></tbody></table></div>
+    <div class="row"><button class="btn main" id="cl-go">檢查答案</button><button class="btn" id="cl-reset">重新選擇</button></div>
+    <p class="fb" id="cl-fb" aria-live="polite"></p>
+  </div>
+  <p>排除了什麼、為什麼排除，都要留下紀錄，讓別人可以檢查。清理後重測比例是 <strong>11.8%</strong>，和原本的 12% 差不多，表示原來的估計可以用。</p>
+</div></section>
+
+<section id="msa"><div class="in">
+  <h2>第二步：測試機的判斷，前後一致嗎？</h2>
+  <p>對測試廠來說，測試機就是量具。同一顆晶片重複測，結果應該每次都一樣，這叫<strong>重複性</strong>（Repeatability）。</p>
+  <div class="panel"><h3>選一顆晶片，各測 10 次</h3>
+    <div class="picks" id="r-pick" role="group" aria-label="選擇晶片"></div>
+    <dl class="reps" id="r-out"></dl>
+    <div class="verdict" id="r-r" aria-live="polite"></div>
+  </div>
+  <div class="two">
+    <div><h3>誤宰：好的說成壞的</h3>會造成重測和浪費。英文是 False Reject，也叫<strong>生產者風險</strong>。</div>
+    <div><h3>誤放：壞的說成好的</h3>不良品會流到客戶手上。英文是 False Accept，也叫<strong>消費者風險</strong>。</div>
+  </div>
+  <p>B 群在這次實驗裡沒有誤放，但是有誤宰。不過這裡只測了三顆，正式評估要用更多好的、壞的和接近規格邊緣的晶片。</p>
+</div></section>
+
+<section id="strata" class="soft"><div class="in">
+  <h2>第三步：分組看，哪裡特別高？</h2>
+  <p>測試座（Socket）是晶片和測試機之間的接點。每測一顆，晶片就要插拔一次。用不同方式把 B 群的重測比例分組看看。</p>
+  <div class="panel"><h3>B 群的重測比例</h3>
+    <div class="picks" id="g-pick" role="group" aria-label="選擇分組方式"></div>
+    <dl class="bars" id="g-bars"></dl>
+    <div class="verdict" id="g-r" aria-live="polite"></div>
+  </div>
+  <p>看到兩件事一起變化，叫做<strong>相關</strong>。相關不一定是因果：插拔多的測試座，也可能剛好用在比較舊的機台上。這要留到分析階段確認。</p>
+</div></section>
+
+<section id="base"><div class="in">
+  <h2>第四步：算出基準，也看整條流程</h2>
+  <p>PMIC 在 B 群的首次測試良率是 88.2%，換算後大約是 <strong>2.7 個標準差</strong>。</p>
+  <p>但是晶片要連續通過好幾站。每一站都一次做好的機會，叫做<strong>直通率</strong>（RTY，Rolled Throughput Yield），算法是把每一站的首次良率相乘。</p>
+  <div class="panel"><h3>拉拉看：先改善哪一站？</h3>
+    <div class="calc">
+      <div><label for="y-0">最終測試<output id="yo-0"></output></label><input type="range" id="y-0" min="80" max="100" step="0.1" value="88.2">
+      <label for="y-1">外觀檢查<output id="yo-1"></output></label><input type="range" id="y-1" min="80" max="100" step="0.1" value="97">
+      <label for="y-2">包裝<output id="yo-2"></output></label><input type="range" id="y-2" min="80" max="100" step="0.1" value="99">
+      <button class="btn" id="y-x" style="margin-top:16px">回到現況</button></div>
+      <div class="res" aria-live="polite"><p>三站都一次就好的機會</p><div class="big" id="y-n"></div><p id="y-t"></p></div>
+    </div>
+  </div>
+  <p>三站看起來都不差，相乘以後卻只剩約 85%。那些重做的工作，常被稱為<strong>隱形工廠</strong>（Hidden Factory）：有人在做，報表上卻看不到。</p>
+</div></section>
+
+<section id="gate" class="soft"><div class="in">
+  <h2>你來當審查主管：可以進入分析階段嗎？</h2>
+  <p>四個小組來做關卡審查。看看他們的數據，決定放行還是退回。</p>
+  <div class="drill"><h3>放行，還是退回？</h3><div id="gate-q"></div></div>
+</div></section>
+
+
+<section id="work"><div class="in">
+  <h2>動手做：封裝測試廠的收集計畫</h2>
+  <div class="intro"><p>這是本案例的示範（虛構資料），<strong>其中有兩格故意沒寫好</strong>。看每一欄的提醒，試著改到全部通過。也可以換成空白表，寫別的題目。內容存在這台電腦的瀏覽器裡。</p></div>
+  <div class="verdict" id="w-sum" aria-live="polite"></div>
+  <div class="row"><button class="btn" id="b-undo">復原</button><button class="btn" id="b-blank">換成空白表</button><button class="btn" id="b-demo">載入示範</button><button class="btn" id="b-csv">下載 CSV</button><button class="btn" id="b-print">列印</button></div>
+  <div class="rep" id="rep"></div>
+  <p class="note">提醒只檢查有沒有數字和常見用語，不能判斷內容對不對。人員請寫職稱，不必寫姓名。</p>
+</div></section>
+
+<section id="trap" class="soft"><div class="in">
+  <h2>封裝測試廠做 Measure 常見的錯誤</h2>
+  <ul class="gap">
+    <li><h3>以為自動記錄就一定正確</h3>時間設定錯誤、重複上傳、機台編號漏填，都很常見。先抽查，再使用。</li>
+    <li><h3>把異常的批號刪掉</h3>刪掉以後數字變好看，線索也不見了。排除一定要有理由和紀錄。</li>
+    <li><h3>忘了測試機也是量具</h3>大家會檢查卡尺準不準，卻很少檢查測試機的判斷穩不穩定。</li>
+    <li><h3>只看單站良率</h3>每一站都有九成多，連起來卻有不少要重做。也要看直通率。</li>
+    <li><h3>沒有記錄測試座編號</h3>只知道是哪一台，不知道用了哪一個測試座，就看不出越用越高的規律。</li>
+  </ul>
+</div></section>
+
+<section id="quiz"><div class="in" style="max-width:900px"><h2>測驗：六題確認學會了</h2><div id="qs"></div><p id="q-score" aria-live="polite" style="font-weight:900;font-size:22px"></p><button class="btn" id="q-reset">重新作答</button></div></section>
+</main>
+
+<footer><div class="in"><p><a href="../../../index.html">回到品質實戰筆記</a></p>
+<p>案例與數字皆為教學用虛構資料，不能當作產品規格或測試標準。正式使用請以客戶要求和公司規定為準。</p>
+<p>其他案例：<a href="../index.html">案例一：披薩外送</a>、<a href="../IC設計/index.html">案例二：IC 設計公司</a>。上一階段：<a href="../../../DMAIC/Define/封裝測試/index.html">Define 的封裝測試案例</a>。相關單元：<a href="../../../MSA/index.html">MSA</a>、<a href="../../../Control%20Plan/index.html">Control Plan</a>。</p></div></footer>
+
+<script src="../../共用/dmaic.js"></script>
+<script>
+{
+steps([
+ ['拆開流程','晶片經過哪些動作？','把測試拆成拿取、放進測試座、通電量測、判定、分類，標出每一步留下的紀錄。','詳細流程圖'],
+ ['決定量什麼','結果和過程各量什麼？','結果是重測比例。過程包括機台、測試座編號、插拔次數、位置和班別。','指標清單'],
+ ['收集計畫','怎麼從大量紀錄裡取出需要的？','取 12 月連續四週，PMIC 在 B 群的量產紀錄，並約定哪些要排除、如何留下紀錄。','清理規則和乾淨的數據'],
+ ['確認量得準','測試機的判斷前後一致嗎？','把同一顆晶片重複測 10 次，比較 A 群和 B 群。','重複測試的結果'],
+ ['畫圖分組','問題集中在哪裡？','依班別、測試位置和插拔次數分組，發現插拔越多，重測越高。','分組圖'],
+ ['算出基準','真正的現況是多少？','重測比例 11.8%，首次測試良率 88.2%，三站直通率約 85%。','可信的基準']
+],'封測廠怎麼做');
+
+marker('cl',[
+ ['P1201','量產','B-03','20,000','11%',0,'正常量產，要保留。'],
+ ['E0077','工程實驗','B-03','300','64%',1,'這是工程師故意改條件做的實驗，不是正常量產。'],
+ ['P1202','量產','A-01','20,000','4%',1,'這是 A 群，不在這次的範圍。可以另外留著做比較。'],
+ ['P1203','量產','B-05','20,000','23%',0,'數字很高，但它是真實的量產結果。不能因為難看就刪掉。'],
+ ['P1203（重複上傳）','量產','B-05','20,000','23%',1,'同一批被上傳兩次，只能算一次。'],
+ ['P1204','量產','B-02','20,000','5%',0,'數字很好，也是真實的結果，要保留。']
+].map(r=>[r.slice(0,5),r[5],r[6]]),'排除的理由是「不屬於這次的問題」，不是「數字太高或太低」。');
+
+/* ── 重複測試 ── */
+const RP=[
+ ['甲：好的晶片','PPPPPPPPPP','PPFPPFPPPP','B 群判斷不一致','晶片沒有變，結果卻變了。所以差異來自測試的過程，不是晶片。'],
+ ['乙：不良的晶片','FFFFFFFFFF','FFFFFFFFFF','兩群都擋得住','每次都判定不合格。這顆不良品沒有被誤放。'],
+ ['丙：接近規格邊緣','PPPPPPPPFP','PFPPPFPPFP','越接近邊緣，越容易搖擺','A 群偶爾也會不一致，B 群更明顯。評估量測系統時，一定要包含這種晶片。']
+];
+picks('#r-pick',RP.map(r=>r[0]),i=>{const row=(n,s)=>`<div><dt>${n}</dt><dd>${[...s].map(c=>`<i class="${c}">${c==='P'?'✓':'✗'}</i>`).join('')}</dd><dd>合格 ${[...s].filter(c=>c==='P').length} 次</dd></div>`;
+ $('#r-out').innerHTML=row('A 群',RP[i][1])+row('B 群',RP[i][2]);$('#r-r').innerHTML=`<b>${RP[i][3]}</b>${RP[i][4]}`});
+
+/* ── 分組 ── */
+const GP=[
+ ['依班別',[['早班',11.7],['中班',11.6],['夜班',12.1]],'差不多','三個班別很接近。看起來和哪一班操作沒有明顯關係。'],
+ ['依測試位置',[['位置 1',11.5],['位置 2',12.0],['位置 3',11.9],['位置 4',11.8]],'差不多','一台測試機有四個位置，每個位置都差不多。'],
+ ['依測試座插拔次數',[['0 到 5 萬次',4],['5 到 10 萬次',7],['10 到 15 萬次',14],['15 到 20 萬次',22.2]],'越用越高','新的測試座只有 4%，和 A 群一樣。插拔越多，重測比例就越高。這是最值得深入調查的線索。']
+];
+picks('#g-pick',GP.map(g=>g[0]),i=>{bars('#g-bars',GP[i][1].map(r=>[r[0],r[1],r[1].toFixed(1)+'%',r[1]>13]),23);$('#g-r').innerHTML=`<b>${GP[i][2]}</b>${GP[i][3]}`});
+
+/* ── 直通率 ── */
+const Y0=[88.2,97,99],ry=()=>{const v=Y0.map((_,i)=>+$('#y-'+i).value);v.forEach((x,i)=>$('#yo-'+i).textContent=x.toFixed(1)+'%');const r=v.reduce((a,b)=>a*b/100,100);$('#y-n').textContent=r.toFixed(1)+'%';
+ $('#y-t').textContent=v.every((x,i)=>x===Y0[i])?'這是現況。每 100 顆約有 15 顆，至少在某一站要重來一次。':`和現況的 84.7% 相比，${Math.abs(r-84.7)<.05?'幾乎沒有改變':(r>84.7?'增加 ':'減少 ')+Math.abs(r-84.7).toFixed(1)+' 個百分點'}。`};
+Y0.forEach((_,i)=>$('#y-'+i).oninput=ry);$('#y-x').onclick=()=>{Y0.forEach((v,i)=>$('#y-'+i).value=v);ry()};ry();
+
+const G=['放行','退回修改'];
+ask($('#gate-q'),[
+ ['第一組：清理後的基準是 11.8%，排除的批號和理由都有紀錄，也完成重複測試。',G,0,'數據可信，別人也能檢查，可以進入分析階段。'],
+ ['第二組：把重測比例超過 20% 的批號都刪掉，理由是「太不正常」。',G,1,'這是挑數據。異常的批號可能藏著最重要的線索，除非查明它不屬於這次的問題，否則要保留。'],
+ ['第三組：數據只收了一天，剛好是測試座全部換新的隔天。',G,1,'這一天不能代表平常。要收集夠長的時間，涵蓋測試座從新到舊的變化。'],
+ ['第四組：發現插拔次數和重測比例有關。報告寫「有相關，原因待分析」。',G,0,'說法很恰當。看到相關，但是沒有急著下結論。']
+]);
+
+charter('qm-dmaic-measure-osat-v1','DMAIC數據收集計畫_封裝測試.csv',{
+ q:'PMIC 在 B 群測試機的重測比例是多少？集中在哪些機台、位置或測試座？',
+ y:'重測比例，單位是 %。同時記錄首次測試良率。',
+ def:'第一次測試不合格而需要重測的顆數，除以第一次測試的總顆數。同一顆只算 1 次。',
+ strat:'機台編號、測試位置、測試座編號、插拔次數、班別、批號。',
+ src:'測試機自動上傳。測試工程師每天檢查有沒有缺漏或重複。',
+ n:'挑選表現比較正常的批號。',
+ msa:'用好的、不良的和接近規格邊緣的晶片，在 A 群和 B 群各重複測 10 次。',
+ base:'重測比例 11.8%，因為測試座太舊。',
+ upd:'基準從 12% 更新為 11.8%。目標維持 5% 以下，期限不變。'
+},PLAN,PLANDONE,'計畫完整了');
+
+exam([
+ ['某一批的重測比例高達 23%，比其他批高很多。整理數據時該怎麼做？',['直接刪除','改成平均值','保留，並查明它是不是正常的量產紀錄'],2,'數字難看不是刪除的理由。只有不屬於這次問題的紀錄才能排除。'],
+ ['同一顆好的晶片，在 B 群測 10 次有 2 次不合格。這表示什麼？',['晶片壞了兩次','測試的過程不夠一致','客戶的規格太嚴'],1,'晶片沒有變，結果卻變了，問題在量測的重複性。'],
+ ['「把好的晶片判成不合格」叫做什麼？',['誤宰','誤放','直通率'],0,'誤宰（False Reject）會造成重測和浪費。誤放則會讓不良品流出。'],
+ ['三站的首次良率分別是 90%、90%、90%。直通率大約是多少？',['90%','73%','270%'],1,'0.9 × 0.9 × 0.9 = 0.729，大約 73%。'],
+ ['數據顯示測試座插拔越多，重測比例越高。現在可以說什麼？',['測試座就是根本原因','應該馬上全部換新','兩者有相關，要在分析階段確認是不是原因'],2,'可能有其他因素一起變化。要設計比較或實驗來確認。'],
+ ['清理後的重測比例是 11.8%，和原本的 12% 差不多。這次清理有意義嗎？',['沒有，數字沒有變','有，現在知道這個數字可以相信','沒有，應該讓數字變低'],1,'Measure 的目的不是讓數字改變，而是讓數字可信。']
+]);
+}
+</script>
+<!-- 瀏覽人次統計（GoatCounter，不使用 cookie） -->
+<script data-goatcounter="https://brianyehquality-class.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
