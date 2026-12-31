@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DMAIC 教學：第一階段 Define 定義</title>
+<meta name="description" content="用披薩外送太慢的案例，學會六標準差 DMAIC 的第一步：把問題定義清楚。">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../共用/base.css">
+<link rel="stylesheet" href="../共用/dmaic.css">
+<style>
+.scene{overflow:hidden;max-width:520px;width:100%;margin:auto;border-radius:14px;background:#dff4ec}
+.scene svg{display:block;width:100%;height:auto;transition:filter .5s}
+.say{font-size:22px;font-weight:700;line-height:1.7;margin:16px 0 6px;min-height:6.8em}
+.say i{font-style:normal;font-weight:400;border-bottom:2px dashed currentColor}
+.time{list-style:none;margin:0;padding:0}
+.time li{display:grid;grid-template-columns:4.2em minmax(0,1fr);padding:9px 14px;border-left:6px solid var(--line)}
+.time b{font-variant-numeric:tabular-nums}.time .in-range{border-color:var(--red);background:var(--bg);font-weight:700}
+.map{table-layout:fixed;max-width:640px}.map td{padding:4px;border:0}.map thead th,.map tbody th{border:0;vertical-align:middle}
+.map button{width:100%;min-height:86px;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:8px;line-height:1.4;padding:6px}
+.map button b{display:block;font-size:24px}.map button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.big{font-variant-numeric:tabular-nums}
+@media(max-width:820px){.say{font-size:19px}}
+@media(max-width:600px){.map th{padding:4px;font-size:15px}.map button{font-size:14px}.map button b{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.scene svg{transition:none}}
+</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><div class="in"><a href="../../index.html">品質實戰筆記</a><a href="#what">認識 DMAIC</a><a href="#define">六件事</a><a href="#problem">問題陳述</a><a href="#voc">顧客聲音</a><a href="#sipoc">SIPOC</a><a href="#scope">範圍</a><a href="#goal">目標</a><a href="#charter">專案章程</a><a href="#find">找碴</a><a href="#work">動手做</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+
+<header class="hero"><div class="in">
+  <div>
+    <h1>DMAIC 第一步 Define：<br>先把問題說清楚</h1>
+    <p>披薩店老闆說：「外送太慢了，快改善！」可是要改什麼？把五個問題一一補上，看問題慢慢變清楚。</p>
+    <div class="picks" id="h-pick" role="group" aria-label="補上問題的五個面向"></div>
+    <p class="say" id="h-say" aria-live="polite"></p>
+  </div>
+  <div>
+    <div class="scene"><svg id="h-svg" viewBox="0 0 440 310" role="img" aria-label="外送員騎車離開披薩店，客人在家門口等，時鐘顯示已經過了 41 分鐘">
+      <rect width="440" height="310" fill="#dff4ec"/>
+      <rect y="250" width="440" height="60" fill="#3d5c54"/><path d="M10 281H430" stroke="#dff4ec" stroke-width="4" stroke-dasharray="26 18"/>
+      <rect x="18" y="122" width="124" height="128" fill="#fff"/><rect x="30" y="170" width="54" height="50" fill="#0c2e29"/><rect x="96" y="170" width="34" height="80" fill="#8a4b22"/>
+      <path d="M10 122H150V146Q138 160 127 146Q115 160 103 146Q92 160 80 146Q68 160 57 146Q45 160 33 146Q22 160 10 146z" fill="#c41e34"/>
+      <text x="80" y="110" text-anchor="middle" font-size="20" font-weight="900" fill="#0c2e29">河堤店</text>
+      <path d="M57 180L74 212H40z" fill="#ffc83d"/><circle cx="54" cy="202" r="4" fill="#c41e34"/><circle cx="61" cy="194" r="3.5" fill="#c41e34"/>
+      <path d="M316 158L372 108L428 158z" fill="#0c2e29"/><rect x="328" y="158" width="88" height="92" fill="#fff"/><rect x="376" y="192" width="30" height="58" fill="#8a4b22"/><rect x="338" y="176" width="28" height="26" fill="#ffc83d"/>
+      <g fill="#0c2e29"><circle cx="350" cy="214" r="9"/><path d="M338 250V236Q338 225 350 225Q362 225 362 236V250z"/></g>
+      <g><circle cx="190" cy="252" r="16" fill="#0c2e29"/><circle cx="190" cy="252" r="7" fill="#dff4ec"/><circle cx="274" cy="252" r="16" fill="#0c2e29"/><circle cx="274" cy="252" r="7" fill="#dff4ec"/><path d="M184 240Q184 222 204 222H226V240H250L262 200H272L280 236" fill="none" stroke="#c41e34" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/><path d="M256 200H276" stroke="#0c2e29" stroke-width="7" stroke-linecap="round"/><rect x="168" y="178" width="42" height="38" rx="4" fill="#ffc83d"/><path d="M189 184L200 208H178z" fill="#c41e34"/><path d="M220 218L226 184L260 202" fill="none" stroke="#1f6f5c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M220 216L240 220L240 238" fill="none" stroke="#0c2e29" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="231" cy="163" r="14" fill="#0c2e29"/><path d="M234 160H247V169H234z" fill="#f5c9a0"/></g>
+      <circle cx="232" cy="72" r="56" fill="#fff" stroke="#0c2e29" stroke-width="7"/><path d="M232 72V26A46 46 0 1 1 188.300 86.200z" fill="#f7b3b9"/><path d="M232 72V30M232 72L190 86" stroke="#0c2e29" stroke-width="6" stroke-linecap="round"/><text x="244" y="104" text-anchor="middle" font-size="19" font-weight="900" fill="#0c2e29">41 分</text>
+    </svg></div>
+    <p id="h-msg" style="text-align:center;font-weight:700;margin:10px auto 0"></p>
+  </div>
+</div></header>
+
+<main>
+<section id="what"><div class="in">
+  <h2>DMAIC 是六標準差的改善五步驟</h2>
+  <p><strong>六標準差</strong>（Six Sigma）是用數據減少錯誤和變異的管理方法，1986 年由 Motorola 開始推動。「變異」就是每次結果不一樣：今天 20 分鐘送到，明天卻要 50 分鐘。</p>
+  <p><strong>DMAIC</strong>（唸作 də-MAY-ick）是它用來改善現有流程的五個步驟。順序很重要：先弄清楚問題，再量測、找原因，最後才談解法。</p>
+  <ol class="stages">
+    <li class="now"><b>D 定義 Define</b>問題是什麼？對誰重要？要改善到哪裡？<span>披薩：哪些外送算遲到？</span></li>
+    <li><b>M 量測 Measure</b>現在到底多糟？數據可信嗎？<span>披薩：每一段各花幾分鐘？</span></li>
+    <li><b>A 分析 Analyze</b>真正的原因是什麼？有什麼證據？<span>披薩：卡在接單、烤爐還是路上？</span></li>
+    <li><b>I 改善 Improve</b>哪個解法有效？先小規模試試看。<span>披薩：試行新的出餐方式</span></li>
+    <li><b>C 控制 Control</b>怎麼維持成果，不會又變回去？<span>披薩：每天看圖，異常就處理</span></li>
+  </ol>
+  <p class="note">這一頁教第一階段 Define。其他四個階段會用同一個披薩案例接著做。</p>
+  <p>學會以後，可以看產業案例：<a class="in-text" href="IC設計/index.html">IC 設計公司</a>、<a class="in-text" href="封裝測試/index.html">封裝測試廠</a>。</p>
+  <div class="panel"><h3>「六個標準差」有多準？拉拉看</h3>
+    <div class="calc">
+      <div><label for="s-r">標準差水準（Sigma Level）<output id="s-o"></output></label><input type="range" id="s-r" min="1" max="6" value="3"><p>數字越大，出錯越少。每多一級，錯誤都會大幅下降。</p><p class="note">這是業界慣用的換算，已經考慮流程長期會偏移 1.5 個標準差。學會怎麼看就好，不用背。</p></div>
+      <div class="res" aria-live="polite"><p>每 100 萬次機會，出錯</p><div class="big" id="s-n"></div><p id="s-t"></p></div>
+    </div>
+  </div>
+  <div class="two">
+    <div><h3>適合用 DMAIC</h3>現有流程一直表現不好、原因還不清楚、可以收集到數據，而且值得花幾個月處理。</div>
+    <div><h3>不需要用 DMAIC</h3>原因和解法都很清楚，直接去做。突發的客訴要先止血，可以用 <a class="in-text" href="../../8D/index.html">8D</a>。要開發全新產品，可以看 <a class="in-text" href="../../APQP/index.html">APQP</a>。</div>
+  </div>
+</div></section>
+
+<section id="define" class="soft"><div class="in">
+  <h2>Define 階段要完成六件事</h2>
+  <p>目的只有一個：讓所有人<strong>對「要解決什麼」有一樣的答案</strong>。這時還不找原因，也不談解法。</p>
+  <ol class="steps">
+    <li><h3>寫問題陳述</h3><p>用事實和數字說明：什麼問題、在哪裡、何時、多嚴重、有什麼影響。</p></li>
+    <li><h3>聽顧客的聲音</h3><p>把「太慢了」這種感受，變成可以量測的要求。</p></li>
+    <li><h3>畫 SIPOC</h3><p>用一張圖看完整個流程，確認起點和終點。</p></li>
+    <li><h3>縮小範圍</h3><p>先選影響最大、又做得完的一塊。</p></li>
+    <li><h3>訂目標</h3><p>從多少改善到多少？什麼時候完成？</p></li>
+    <li><h3>完成專案章程</h3><p>把上面的結果整理成一頁，由主管確認後才進入量測階段。</p></li>
+  </ol>
+  <p class="note">實際做的時候會來回修改。例如縮小範圍以後，問題陳述也要跟著改。</p>
+</div></section>
+
+<section id="problem"><div class="in">
+  <h2>問題陳述：只寫事實，不寫猜測</h2>
+  <p>好的問題陳述像新聞報導，看完就知道發生什麼事。寫完後檢查有沒有混進這三種東西：</p>
+  <div class="three">
+    <div><h3>原因</h3>「因為外送員太少」是猜測。寫進去以後，大家就不會再找其他原因。原因留到分析階段。</div>
+    <div><h3>解法</h3>「需要多買兩台機車」是答案，不是問題。解法留到改善階段。</div>
+    <div><h3>責怪</h3>「店員不用心」會讓人防備，不願意說實話。要寫流程的結果，不要寫人的態度。</div>
+  </div>
+  <div class="drill"><h3>練習：這樣寫可以嗎？</h3><div id="p-q"></div></div>
+</div></section>
+
+<section id="voc" class="soft"><div class="in">
+  <h2>把顧客的話，變成量得出來的要求</h2>
+  <p>顧客說的話叫做<strong>顧客聲音</strong>（VOC，Voice of the Customer），可以從客訴、評論、訪談和現場觀察收集。其中對顧客最重要、又能量測的項目，叫做<strong>關鍵品質特性</strong>（CTQ，Critical to Quality）。</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>客人說的話（VOC）</th><th>真正在意什麼</th><th>可以量測的要求（CTQ）</th></tr></thead><tbody>
+    <tr><th scope="row">「等到肚子好餓！」</th><td>準時</td><td>從送出訂單到拿到披薩，30 分鐘以內</td></tr>
+    <tr><th scope="row">「披薩都冷掉了。」</th><td>熱度</td><td>客人拿到時，披薩溫度在 60°C 以上</td></tr>
+    <tr><th scope="row">「我說過不要洋蔥。」</th><td>正確</td><td>餐點和訂單內容完全相同</td></tr>
+    <tr><th scope="row">「不知道還要等多久。」</th><td>安心</td><td>披薩離店後，2 分鐘內通知客人</td></tr>
+  </tbody></table></div>
+  <p>這次客訴最多的是「準時」，所以專案先處理第一項。</p>
+  <div class="panel"><h3>同一份披薩，算準時還是遲到？</h3>
+    <p>「30 分鐘」要從哪裡算到哪裡？換換看起點和終點。把量測方法講清楚，叫做<strong>操作型定義</strong>（Operational Definition）。</p>
+    <div class="split">
+      <ol class="time" id="t-list"></ol>
+      <div><b>從什麼時候開始算？</b><div class="picks" id="t-a" role="group" aria-label="起點"></div><b>算到什麼時候？</b><div class="picks" id="t-b" role="group" aria-label="終點"></div><div class="verdict" id="t-r" aria-live="polite"></div></div>
+    </div>
+  </div>
+  <div class="drill"><h3>練習：哪一個是好的 CTQ？</h3><div id="v-q"></div></div>
+</div></section>
+
+<section id="sipoc"><div class="in">
+  <h2>SIPOC：一張圖看完整個流程</h2>
+  <p>SIPOC（唸作 SIGH-pock）是五個英文字的字首。它只畫大步驟，讓團隊確認流程從哪裡開始、到哪裡結束。</p>
+  <ul class="rows">
+    <li><b>S 供應者 Supplier</b>誰提供東西？<br><strong>食材廠商、包材廠商、訂餐平台</strong></li>
+    <li><b>I 輸入 Input</b>需要什麼？<br><strong>麵團和配料、披薩盒、訂單內容和地址</strong></li>
+    <li class="hot"><b>P 流程 Process</b>做哪些大步驟？<br><strong>接單 → 做餅 → 烘烤 → 裝盒 → 外送</strong></li>
+    <li><b>O 輸出 Output</b>產出什麼？<br><strong>熱騰騰、內容正確的披薩，收據</strong></li>
+    <li><b>C 顧客 Customer</b>誰收到結果？<br><strong>訂外送的客人</strong></li>
+  </ul>
+  <p><strong>不用照字母順序寫。</strong>先寫 P（4 到 7 個大步驟），再寫 O 和 C，最後寫 I 和 S，會比較好想。</p>
+  <div class="drill"><h3>練習：洗衣店的 SIPOC</h3>
+  <p id="i-no" class="note" style="margin:0" aria-live="polite"></p>
+  <p id="i-item" style="font-size:28px;font-weight:900;line-height:1.35;margin:4px 0"></p>
+  <div class="picks" id="i-pick"></div>
+  <p class="fb" id="i-fb" aria-live="polite"></p>
+  <button class="btn main" id="i-next">下一題</button></div>
+</div></section>
+
+<section id="scope" class="soft"><div class="in">
+  <h2>縮小範圍：先打最痛的地方</h2>
+  <p>披薩店有三家分店。下表是 11 月的外送遲到比例。你的團隊只有五個人、四個月，要先處理哪裡？點格子選擇，可以複選。</p>
+  <div class="split">
+    <table class="map" id="c-map"></table>
+    <div><div class="verdict" id="c-r" style="margin-top:0" aria-live="polite"></div><button class="btn" id="c-x">清除選擇</button></div>
+  </div>
+  <p>也要寫下<strong>不包含什麼</strong>，例如「不含內用、不含假日」。沒有寫清楚，專案就會越做越大，叫做<strong>範圍蔓延</strong>（Scope Creep）。</p>
+</div></section>
+
+<section id="goal"><div class="in">
+  <h2>訂目標：從多少，到多少，什麼時候</h2>
+  <p>用 SMART 五個字檢查目標。披薩店的目標是：<strong>「隔年 4 月底以前，把河堤店平日晚餐的外送遲到比例，從 25% 降到 8% 以下。」</strong></p>
+  <div class="scroll"><table class="stack"><thead><tr><th>檢查</th><th>要問的問題</th><th>披薩店的答案</th></tr></thead><tbody>
+    <tr><th scope="row">S 具體 Specific</th><td>說得出是哪裡的什麼嗎？</td><td>河堤店、平日晚餐、外送遲到</td></tr>
+    <tr><th scope="row">M 可量測 Measurable</th><td>有現況和目標的數字嗎？</td><td>25% 降到 8% 以下</td></tr>
+    <tr><th scope="row">A 做得到 Achievable</th><td>有理由相信做得到嗎？</td><td>同一家店的假日已經是 8%</td></tr>
+    <tr><th scope="row">R 相關 Relevant</th><td>顧客或公司在乎嗎？</td><td>準時是客訴最多的項目</td></tr>
+    <tr><th scope="row">T 有期限 Time-bound</th><td>什麼時候要完成？</td><td>隔年 4 月底以前</td></tr>
+  </tbody></table></div>
+  <div class="calc">
+    <div><label for="g-r">如果遲到比例降到<output id="g-o"></output></label><input type="range" id="g-r" min="0" max="25" value="8"><p id="g-t" aria-live="polite"></p><p class="note">假設每月 600 張外送單不變，每張遲到單退款 200 元。</p></div>
+    <div class="res" aria-live="polite"><p>每個月少遲到</p><div class="big" id="g-n"></div><p id="g-m"></p></div>
+  </div>
+  <div class="panel"><h3>別忘了：什麼不能變差？</h3><p>只追求快，外送員可能會超速，披薩也可能沒烤熟。所以要同時看<strong>副作用指標</strong>（Consequential Metric）。披薩店選的是：行車違規和事故 0 件、餐點錯誤不增加、人事成本不增加。</p></div>
+</div></section>
+
+<section id="charter" class="soft"><div class="in">
+  <h2>專案章程：一頁講完整個專案</h2>
+  <p>專案章程（Project Charter）是團隊和主管之間的約定。後面有爭議時，就回來看這一頁。</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>項目</th><th>要寫什麼</th></tr></thead><tbody>
+    <tr><th scope="row">為什麼現在要做</th><td>不處理會損失什麼？改善後有什麼好處？也叫商業理由（Business Case）</td></tr>
+    <tr><th scope="row">問題與目標</th><td>問題陳述、目標、不能變差的指標</td></tr>
+    <tr><th scope="row">範圍</th><td>流程的起點和終點，包含什麼、不包含什麼</td></tr>
+    <tr><th scope="row">團隊</th><td>誰負責、誰參加、誰支持</td></tr>
+    <tr><th scope="row">時程</th><td>五個階段各在什麼時候完成</td></tr>
+  </tbody></table></div>
+  <h3>團隊裡有哪些角色？</h3>
+  <div class="three">
+    <div><h3>支持者 Champion</h3>有權力給人力和預算的主管，負責排除障礙和審查。披薩店：區經理。</div>
+    <div><h3>專案負責人</h3>帶團隊走完五個步驟。受過訓練的人常稱為黑帶（Black Belt）或綠帶（Green Belt）。披薩店：營運專員。</div>
+    <div><h3>流程負責人和成員</h3>每天在做這件事的人，最了解現場，也要接手維持成果。披薩店：店長、廚房、外送員、客服。</div>
+  </div>
+</div></section>
+
+<section id="find"><div class="in">
+  <h2>你來當審查主管：找出 5 個問題</h2>
+  <p>每個階段結束時都有<strong>關卡審查</strong>（Tollgate Review），通過才往下走。這份章程還不能過關，點出有問題的那一行。</p>
+  <p id="f-no" style="font-weight:900;font-size:19px" aria-live="polite"></p>
+  <div class="docs" id="docs"></div>
+  <p class="fb" id="f-fb" aria-live="polite"></p>
+  <div class="row"><button class="btn" id="f-hint">給我提示</button><button class="btn" id="f-reset">重新開始</button></div>
+</div></section>
+
+<section id="work" class="soft"><div class="in">
+  <h2>動手做：寫一份專案章程</h2>
+  <div class="intro"><p>這是披薩店的示範（虛構資料）。可以換成空白表，寫自己的題目，例如「早上上學常遲到」或「社團器材常找不到」。每一欄都會提醒你漏了什麼。內容存在這台電腦的瀏覽器裡。</p></div>
+  <div class="verdict" id="w-sum" aria-live="polite"></div>
+  <div class="row"><button class="btn" id="b-undo">復原</button><button class="btn" id="b-blank">換成空白表</button><button class="btn" id="b-demo">載入示範</button><button class="btn" id="b-csv">下載 CSV</button><button class="btn" id="b-print">列印</button></div>
+  <div class="rep" id="rep"></div>
+  <p class="note">提醒只檢查有沒有數字、日期和常見用語，不能判斷內容對不對。寫完還是要請別人看一次。</p>
+</div></section>
+
+<section id="trap"><div class="in">
+  <h2>Define 常見的錯誤</h2>
+  <ul class="gap">
+    <li><h3>一開始就決定解法</h3>「我們要買新系統」不是專案，是採購。先問：要解決什麼問題？</li>
+    <li><h3>題目太大</h3>「提升顧客滿意度」做三年也做不完。縮小到一家店、一個時段、一個指標。</li>
+    <li><h3>用感覺代替數字</h3>「常常遲到」每個人想的都不一樣。還沒有數字時，先抽查一週，量測階段再仔細收集。</li>
+    <li><h3>猜顧客要什麼</h3>你以為客人要便宜，其實客人要準時。要去問，也要去看。</li>
+    <li><h3>沒有找現場的人</h3>只有主管開會，會漏掉外送員每天遇到的事。</li>
+    <li><h3>寫完就不再更新</h3>量測之後，發現遲到其實是 28%，就要回來修改章程，並請主管再確認。</li>
+  </ul>
+</div></section>
+
+<section id="quiz" class="soft"><div class="in" style="max-width:900px"><h2>測驗：八題確認學會了</h2><div id="qs"></div><p id="q-score" aria-live="polite" style="font-weight:900;font-size:22px"></p><button class="btn" id="q-reset">重新作答</button></div></section>
+</main>
+
+<footer><div class="in"><p><a href="../../index.html">回到品質實戰筆記</a></p>
+<p>案例與數字皆為教學用虛構資料。各公司的章程格式和審查規定不同，請以公司規定為準。</p>
+<p>其他案例：<a href="IC設計/index.html">案例二：IC 設計公司</a>、<a href="封裝測試/index.html">案例三：封裝測試廠</a>。</p>
+<p>參考資料：<a href="https://www.isixsigma.com/methodology/six-sigma-dmaic/">iSixSigma：DMAIC 各階段</a>；<a href="https://www.isixsigma.com/dictionary/critical-to-quality-ctq/">iSixSigma：CTQ</a>；<a href="https://pressbooks.ulib.csuohio.edu/applyingleansixsigmaoe/chapter/chapter-6-the-dmaic-methodology/">克里夫蘭州立大學：DMAIC 方法</a>；<a href="https://mep.purdue.edu/news-folder/selecting-defining-and-scoping-successful-lean-six-sigma-projects-part-2">普渡大學 MEP：選題與範圍</a>；<a href="https://www.iso.org/standard/52901.html">ISO 13053-1：六標準差 DMAIC 方法</a>（只核對公開簡介）；<a href="https://en.wikipedia.org/wiki/Six_Sigma">維基百科 Six Sigma 條目</a>。</p></div></footer>
+
+<script src="../共用/dmaic.js"></script>
+<script>
+{
+/* ── 首屏：把問題補清楚 ── */
+const HP=[['什麼問題？','從送出訂單到拿到披薩，超過 30 分鐘'],['在哪裡？','河堤店'],['什麼時候？','11 月的平日晚餐時段'],['多嚴重？','600 張訂單有 150 張遲到，占 25%'],['有什麼影響？','退款約 3 萬元，客人也開始抱怨']];
+const HM=['還很模糊：每個人想的都不一樣。','清楚一點了，繼續補。','有輪廓了，繼續補。','快看清楚了。','只差一個。','清楚了！全部是事實，沒有猜原因，也沒有寫解法。'];
+const on=new Set();
+$('#h-pick').innerHTML=HP.map((h,i)=>`<button class="btn" data-i="${i}">${h[0]}</button>`).join('');
+const hero=()=>{const p=i=>on.has(i)?HP[i][1]:`<i>（${HP[i][0]}）</i>`;press('#h-pick button',b=>on.has(+b.dataset.i));
+ $('#h-say').innerHTML=on.size?`${p(2)}，${p(1)}的外送${p(0)}。${p(3)}。${p(4)}。`:'「外送太慢了，快改善！」';
+ $('#h-msg').textContent=HM[on.size];$('#h-svg').style.filter=on.size===5?'none':`blur(${(5-on.size)*2.2}px)`};
+$('#h-pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;on.has(i)?on.delete(i):on.add(i);hero()};
+hero();
+
+/* ── 標準差水準（含 1.5 個標準差偏移） ── */
+const DP=[691462,308538,66807,6210,233,3.4];
+const ST=['100 份披薩，約有 69 份出錯。','100 份披薩，約有 31 份出錯。遲到 25% 的披薩店，大約是 2.2 級。','100 份披薩，約有 7 份出錯。','1,000 份披薩，約有 6 份出錯。','1 萬份披薩，約有 2 份出錯。','賣 100 萬份披薩，只有 3 到 4 份出錯。'];
+const sig=()=>{const v=+$('#s-r').value;$('#s-o').textContent=v+' σ';$('#s-n').textContent=DP[v-1].toLocaleString('en-US')+' 次';$('#s-t').textContent=ST[v-1]};
+$('#s-r').oninput=sig;sig();
+
+/* ── 問題陳述 ── */
+const J=['可以，寫得清楚','不行，混進原因','不行，混進解法','不行，太模糊'];
+ask($('#p-q'),[
+ ['「最近外送常常很慢，客人都不開心。」',J,3,'多慢？多常？哪家店？每個人的想像都不同，要補上數字、地點和時間。'],
+ ['「因為外送員不夠，河堤店 11 月平日晚餐有 25% 的訂單遲到。」',J,1,'數字很好，但「外送員不夠」還沒有證據。也可能是烤爐太小，或接單太慢。'],
+ ['「河堤店需要第二台烤爐，才能趕上晚餐的訂單。」',J,2,'這是在提議買設備。要先說明發生什麼問題，才知道烤爐是不是正確的答案。'],
+ ['「11 月平日晚餐時段，河堤店 600 張外送單中有 150 張超過 30 分鐘才送到，退款約 3 萬元。」',J,0,'時間、地點、問題、嚴重程度和影響都有，而且全部是事實。']
+]);
+
+/* ── 操作型定義 ── */
+const T=[[0,'客人送出訂單'],[9,'店員按下接單'],[24,'披薩出爐'],[29,'外送員離開店'],[38,'外送員到達樓下'],[41,'客人拿到披薩']];
+let ta=1,tb=4;
+$('#t-a').innerHTML=[0,1,3].map(i=>`<button class="btn" data-i="${i}">${T[i][1]}</button>`).join('');
+$('#t-b').innerHTML=[4,5].map(i=>`<button class="btn" data-i="${i}">${T[i][1]}</button>`).join('');
+const tim=()=>{press('#t-a button',b=>+b.dataset.i===ta);press('#t-b button',b=>+b.dataset.i===tb);const m=T[tb][0]-T[ta][0],ok=m<=30;
+ $('#t-list').innerHTML=T.map((t,i)=>`<li class="${i>=ta&&i<=tb?'in-range':''}"><b>18:${String(t[0]).padStart(2,'0')}</b>${t[1]}</li>`).join('');
+ $('#t-r').innerHTML=`<b>${m} 分鐘，${ok?'算準時':'算遲到'}</b>${ta===0&&tb===5?'這是客人真正等待的時間，所以專案採用這個定義。':ok?'報表很好看，但是客人其實等了 41 分鐘。':'還是比客人真正等待的 41 分鐘短。'}`};
+$('#t-a').onclick=e=>{const b=e.target.closest('button');if(b){ta=+b.dataset.i;tim()}};
+$('#t-b').onclick=e=>{const b=e.target.closest('button');if(b){tb=+b.dataset.i;tim()}};
+tim();
+
+ask($('#v-q'),[
+ ['客人說：「客服電話都打不通。」',['客服態度要更好','電話在 20 秒內有人接聽','增加三位客服人員'],1,'「20 秒內接聽」量得出來，也對應客人在意的事。增加人手是解法，態度好則是另一件事。'],
+ ['學生說：「營養午餐的湯都不熱。」',['湯送到教室時，溫度在 65°C 以上','湯要讓大家滿意','廚房要換新的保溫桶'],0,'說明了量什麼、在哪裡量、多少才合格。換保溫桶是解法。'],
+ ['網購客人說：「收到的東西是壞的。」',['包裝要小心一點','使用更厚的紙箱','每 1,000 件包裹，破損不超過 2 件'],2,'有數字才能知道有沒有改善。「小心一點」沒有辦法量測。']
+]);
+
+/* ── SIPOC 練習 ── */
+const IP=['S 供應者','I 輸入','P 流程','O 輸出','C 顧客'];
+const IQ=[['沾到咖啡的襯衫',1,'這是流程開始時收到、要被處理的東西。'],['分類、清洗、烘乾、熨燙',2,'這些是動作，也就是流程的大步驟。'],['賣洗衣精的廠商',0,'它提供流程需要的材料。'],['乾淨平整的襯衫',3,'這是流程做完後的成果。'],['等著穿襯衫上班的人',4,'他收到並使用流程的成果。'],['洗衣精和衣架',1,'這是流程需要用到的材料。提供的廠商才是供應者。'],['寫著取件時間的收據',3,'這也是流程產出、要交給客人的東西。'],['提供用電的電力公司',0,'它提供能源。電力是輸入，電力公司是供應者。']];
+let ii=0,ic=0,idn=false;
+const ino=()=>$('#i-no').textContent=`第 ${ii+1} / ${IQ.length} 題，目前答對 ${ic} 題`;
+$('#i-pick').innerHTML=IP.map((p,i)=>`<button class="btn" data-n="${i}">${p}</button>`).join('');
+const idraw=()=>{idn=false;ino();$('#i-item').textContent=IQ[ii][0];$('#i-fb').textContent='';$('#i-next').disabled=true;$('#i-next').textContent=ii===IQ.length-1?'看結果':'下一題';$$('#i-pick button').forEach(b=>{b.disabled=false;b.classList.remove('main')})};
+$('#i-pick').onclick=e=>{const b=e.target.closest('button');if(!b||idn)return;idn=true;const k=IQ[ii][1],ok=+b.dataset.n===k;if(ok)ic++;$('#i-fb').textContent=(ok?'答對了。':`不對，是「${IP[k]}」。`)+IQ[ii][2];$$('#i-pick button').forEach(x=>{x.disabled=+x.dataset.n!==k;x.classList.toggle('main',+x.dataset.n===k)});ino();$('#i-next').disabled=false};
+$('#i-next').onclick=()=>{if(ii<0){ii=ic=0;idraw();return}if(ii<IQ.length-1){ii++;idraw();return}
+ $('#i-no').textContent='練習完成';$('#i-item').textContent=`答對 ${ic} / ${IQ.length} 題`;$('#i-fb').textContent=ic===IQ.length?'全部正確！':'分辨的方法：東西是輸入或輸出，人和公司是供應者或顧客，動作是流程。';$$('#i-pick button').forEach(b=>{b.disabled=true;b.classList.remove('main')});$('#i-next').textContent='再做一次';ii=-1};
+idraw();
+
+/* ── 縮小範圍：[訂單, 遲到] ── */
+const SH=['河堤店','車站店','公園店'],TM=['平日午餐','平日晚餐','假日'];
+const C=[[400,20],[600,150],[500,40],[300,12],[500,35],[400,24],[350,14],[450,27],[400,18]];
+const all=C.reduce((a,c)=>[a[0]+c[0],a[1]+c[1]],[0,0]);let pick=new Set();
+$('#c-map').innerHTML=`<thead><tr><td></td>${TM.map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${SH.map((s,r)=>`<tr><th scope="row">${s}</th>${TM.map((t,k)=>{const i=r*3+k,c=C[i];return `<td><button data-i="${i}" aria-label="${s}${t}，${c[0]} 張中遲到 ${c[1]} 張"><b>${+(c[1]/c[0]*100).toFixed(1)}%</b>${c[1]} / ${c[0]} 張</button></td>`}).join('')}</tr>`).join('')}</tbody>`;
+const sco=()=>{press('#c-map button',b=>pick.has(+b.dataset.i));const n=pick.size;let o=0,l=0;pick.forEach(i=>{o+=C[i][0];l+=C[i][1]});
+ const h=!n?'還沒有選擇':n===1&&pick.has(1)?'好選擇：小範圍，大影響':n===9?'太大了，等於沒有縮小':!pick.has(1)?'漏掉最嚴重的地方了':n<=3?'可以，但是可能太多':'範圍偏大，四個月很難做完';
+ const t=!n?'比比看哪一格的遲到張數最多、比例最高。':`選了 ${n} 格，占全部訂單的 ${Math.round(o/all[0]*100)}%，包含 ${l} 張遲到單，占全部遲到的 ${Math.round(l/all[1]*100)}%。`+(n===1&&pick.has(1)?'只看一家店的一個時段，就涵蓋將近一半的遲到。做出成果後，再推廣到其他店。':'');
+ $('#c-r').innerHTML=`<b>${h}</b>${t}`};
+$('#c-map').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;pick.has(i)?pick.delete(i):pick.add(i);sco()};
+$('#c-x').onclick=()=>{pick=new Set();sco()};
+sco();
+
+/* ── 目標試算 ── */
+const goal=()=>{const v=+$('#g-r').value,d=150-600*v/100;$('#g-o').textContent=v+'%';$('#g-n').textContent=Math.round(d)+' 張';$('#g-m').textContent=`少退款 ${(Math.round(d)*200).toLocaleString('en-US')} 元`;
+ $('#g-t').textContent=v===25?'和現在一樣，沒有改善。':v>12?'有進步，但是還是比其他時段差很多，值得花四個月嗎？':v>=8?'接近同一家店假日的表現，有挑戰，也有根據。':v>=4?'要追上三家店裡表現最好的時段，難度很高。先確認有沒有足夠的資源。':'目前三家店都沒有做到過。除非有證據，否則容易讓團隊放棄。'};
+$('#g-r').oninput=goal;goal();
+
+/* ── 找碴：[文字, 問題編號（0 表示沒問題）, 解說] ── */
+const D=[
+ ['問題陳述',[['11 月平日晚餐，河堤店 600 張外送單有 150 張遲到（25%）',0,'時間、地點、數字都有。'],['這是因為新來的外送員不熟悉道路',1,'這是還沒證實的原因。先刪掉，等分析階段用數據確認。']]],
+ ['顧客與 CTQ',[['顧客：訂外送的客人',0,'說清楚了是誰在意這件事。'],['CTQ：送餐要快',2,'「快」沒有辦法量測。要寫成「從送出訂單到拿到披薩，30 分鐘以內」。']]],
+ ['範圍',[['起點：客人送出訂單。終點：客人拿到披薩',0,'起點和終點都很明確。'],['包含：三家店的全部時段，內用和外送都算',3,'問題只發生在河堤店的平日晚餐外送，範圍卻變成全部。要縮小，並寫出不包含什麼。']]],
+ ['目標',[['盡量減少遲到',4,'沒有數字，也沒有期限。要寫成「隔年 4 月底以前，從 25% 降到 8% 以下」。'],['不能變差：行車安全、餐點正確率、人事成本',0,'有想到副作用，很好。']]],
+ ['團隊',[['支持者：區經理',0,'他可以決定人力和預算。'],['成員：店長、廚房、外送員、客服',0,'流程中的每一段都有人參加。']]],
+ ['時程',[['每週三開會檢查進度',0,'有固定的追蹤方式。'],['第一週先買兩台新機車',5,'還沒找到原因就先花錢。解法要等到改善階段，先試行有效再投入。']]]
+];
+const HINT=['問題陳述裡，有沒有還沒證實的猜測？','看看 CTQ，你要怎麼量「快」？','比較問題發生的地方和專案的範圍。','目標有數字和期限嗎？','時程裡，有沒有太早出現的解法？'];
+finder(D,HINT);
+
+/* ── 專案章程的示範內容 ── */
+charter('qm-dmaic-define-v1','DMAIC專案章程.csv',{
+ name:'減少河堤店平日晚餐的外送遲到',
+ why:'11 月退款約 3 萬元，準時也是客訴最多的項目。',
+ prob:'11 月平日晚餐時段，河堤店 600 張外送單中有 150 張超過 30 分鐘才送到，占 25%。',
+ ctq:'訂外送的客人。從送出訂單到拿到披薩，30 分鐘以內。',
+ scope:'從客人送出訂單，到客人拿到披薩。只做河堤店的平日晚餐外送。',
+ out:'內用、自取、假日，以及另外兩家店。',
+ goal:'隔年 4 月底以前，遲到比例從 25% 降到 8% 以下。',
+ guard:'行車違規和事故 0 件、餐點錯誤不增加、人事成本不增加。',
+ team:'支持者：區經理。負責人：營運專員。流程負責人：店長。成員：廚房、外送員、客服。',
+ plan:'D：12 月底。M：1 月底。A：2 月底。I：3 月底。C：4 月底。'
+});
+
+/* ── 測驗 ── */
+const Q=[
+ ['DMAIC 五個步驟的正確順序是？',['定義、分析、量測、改善、控制','定義、量測、分析、改善、控制','量測、定義、分析、控制、改善'],1,'先說清楚問題，再量測現況、分析原因、改善，最後維持成果。'],
+ ['Define 階段最主要的目的是什麼？',['找出根本原因','選出最好的解法','讓大家對要解決的問題有一樣的答案'],2,'原因要等分析階段，解法要等改善階段。'],
+ ['哪一個問題陳述寫得最好？',['3 月份，二廠 A 線的 5,000 件產品中，有 200 件刮傷，重工花了 8 萬元','A 線員工不小心，造成很多刮傷','A 線應該加裝保護墊'],0,'有時間、地點、數量和影響，而且沒有責怪、猜原因或寫解法。'],
+ ['CTQ 是什麼？',['公司最賺錢的產品','對顧客重要、又可以量測的要求','品保部門的檢查清單'],1,'CTQ 把顧客的感受變成有數字的要求。'],
+ ['為什麼要說清楚「從哪裡算到哪裡」？',['讓表格比較好看','讓報表的數字變漂亮','讓每個人量出一樣的結果，也符合顧客的感受'],2,'同一份披薩，換了起點和終點，就可能從遲到變成準時。'],
+ ['在 SIPOC 裡，「麵團和配料」屬於哪一項？',['輸入','供應者','輸出'],0,'它們是流程要用到的東西。提供的食材廠商才是供應者。'],
+ ['哪一個目標符合 SMART？',['讓客人更滿意','6 月底以前，把等候時間從平均 20 分鐘降到 12 分鐘','盡快把等候時間降到 0 分鐘'],1,'有現況、目標和期限。「0 分鐘」幾乎不可能，也沒有明確期限。'],
+ ['章程通過後，量測階段發現遲到其實是 28%，不是 25%。該怎麼做？',['維持原來的數字，免得麻煩','整個專案取消','更新章程，並請主管再確認'],2,'章程會隨著新的事實更新，更新後要讓大家都知道。']
+];
+exam(Q);
+}
+</script>
+<!-- 瀏覽人次統計（GoatCounter，不使用 cookie） -->
+<script data-goatcounter="https://brianyehquality-class.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

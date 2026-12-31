@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DMAIC Define 案例：IC 設計公司</title>
+<meta name="description" content="用電源管理晶片待機電流過高的案例，學 IC 設計公司怎麼做 DMAIC 的 Define 階段。">
+<link rel="icon" href="../../../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../../共用/base.css">
+<link rel="stylesheet" href="../../共用/dmaic.css">
+<style>
+:root{--hero:#8bd3dd}
+.flow{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><div class="in"><a href="../../../index.html">品質實戰筆記</a><a href="#what">案例背景</a><a href="#problem">問題陳述</a><a href="#voc">顧客聲音</a><a href="#sipoc">SIPOC</a><a href="#scope">範圍</a><a href="#goal">目標</a><a href="#find">找碴</a><a href="#work">動手做</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+
+<header class="hero case"><div class="in">
+  <div class="top">
+    <div>
+      <h1>IC 設計 Define：<br>每一季淘汰 9.6 萬顆晶片</h1>
+      <p>一顆智慧手錶用的電源管理晶片（PMIC），功能都正常，卻有 4.8% 因為待機時太耗電而被淘汰。點選六件事，看 IC 設計公司怎麼定義這個問題。</p>
+    </div>
+    <svg viewBox="0 0 420 230" role="img" aria-label="待機電流的分布圖。大部分晶片在 1.0 微安培的上限以下，右側有 4.8% 超過上限。">
+      <rect width="420" height="230" rx="12" fill="#e9f8f9"/><rect x="30" y="174" width="22" height="6" fill="#1f6f5c"/><rect x="55" y="158" width="22" height="22" fill="#1f6f5c"/><rect x="80" y="122" width="22" height="58" fill="#1f6f5c"/><rect x="105" y="76" width="22" height="104" fill="#1f6f5c"/><rect x="130" y="48" width="22" height="132" fill="#1f6f5c"/><rect x="155" y="54" width="22" height="126" fill="#1f6f5c"/><rect x="180" y="82" width="22" height="98" fill="#1f6f5c"/><rect x="205" y="114" width="22" height="66" fill="#1f6f5c"/><rect x="230" y="140" width="22" height="40" fill="#1f6f5c"/><rect x="255" y="158" width="22" height="22" fill="#1f6f5c"/><rect x="286" y="167" width="22" height="13" fill="#c41e34"/><rect x="311" y="172" width="22" height="8" fill="#c41e34"/><rect x="336" y="175" width="22" height="5" fill="#c41e34"/><rect x="361" y="177" width="22" height="3" fill="#c41e34"/>
+      <path stroke="#0c2e29" stroke-width="3" d="M20 180H404"/><path stroke="#0c2e29" stroke-width="3" stroke-dasharray="7 6" d="M281 34V188"/>
+      <g fill="#0c2e29" font-size="16" font-weight="700"><text x="281" y="24" text-anchor="middle">上限 1.0 µA</text><text x="150" y="212" text-anchor="middle">待機電流：低</text><text x="380" y="212" text-anchor="middle">高</text></g>
+      <text x="345" y="150" text-anchor="middle" font-size="18" font-weight="900" fill="#c41e34">4.8% 淘汰</text>
+    </svg>
+  </div>
+  <div class="picks" id="h-pick" role="group" aria-label="選擇 Define 的六件事"></div>
+  <dl class="line" id="h-line" aria-live="polite"></dl>
+</div></header>
+
+<main>
+<section id="what"><div class="in">
+  <h2>流程很長，而且大多不在自己公司</h2>
+  <p>IC 設計公司負責設計，生產交給晶圓廠，封裝和測試交給封測廠。晶片做好後，要通過<strong>最終測試</strong>（Final Test）才能出貨。通過的比例叫做<strong>良率</strong>（Yield）。</p>
+  <ol class="flow">
+    <li><b>晶圓製造</b>晶圓廠把電路做在晶圓上</li>
+    <li><b>晶圓測試</b>用探針先測一次，標出不良品</li>
+    <li><b>封裝</b>封測廠切割、接線、包上外殼</li>
+    <li class="hot"><b>最終測試</b>量待機電流等項目，問題在這裡被看見</li>
+    <li><b>出貨</b>合格的晶片交給手錶品牌</li>
+  </ol>
+  <div class="two">
+    <div><h3>什麼是待機電流？</h3>手錶螢幕關著、沒在用的時候，晶片仍會用掉一點點電，就像電器插著插頭也會耗電。單位是微安培（µA），也就是百萬分之一安培。</div>
+    <div><h3>為什麼適合用 DMAIC？</h3>每一批都有、持續了好幾季，原因還不清楚，而且有大量測試數據可以分析。如果是突然發生的客訴，就用 <a class="in-text" href="../../../8D/IC設計/index.html">8D</a>。</div>
+  </div>
+  <p class="note">看得見問題的地方，不一定是問題發生的地方。測試只是把它量出來，原因可能在設計、製造、封裝，或是測試本身。</p>
+  <p class="note">還不熟悉 Define 的六件事，可以先看<a class="in-text" href="../index.html#define">案例一：披薩外送</a>。</p>
+</div></section>
+
+<section id="problem" class="soft"><div class="in">
+  <h2>先看數據，再寫問題陳述</h2>
+  <p>上一季（7 到 9 月）測試了 200 萬顆，淘汰 16 萬顆，良率 92%。把淘汰原因從多排到少，叫做<strong>柏拉圖分析</strong>（Pareto Analysis）。</p>
+  <div class="split">
+    <dl class="bars" id="bars"></dl>
+    <div class="panel" style="margin-top:0"><h3>寫成問題陳述</h3><p style="font-size:19px;font-weight:700">「7 到 9 月，新一代 PMIC 在最終測試的 200 萬顆中，有 9.6 萬顆的待機電流超過 1.0 µA，占 4.8%，損失約 144 萬元。」</p><p class="note">假設每顆晶片的成本是 15 元。</p></div>
+  </div>
+  <div class="drill"><h3>練習：工程師寫了這些句子，可以嗎？</h3><div id="p-q"></div></div>
+</div></section>
+
+<section id="voc"><div class="in">
+  <h2>顧客不只一個：外部和內部都要聽</h2>
+  <p>買晶片的手錶品牌是<strong>外部顧客</strong>。公司裡接手你工作成果的人，則是<strong>內部顧客</strong>。</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>誰</th><th>說了什麼（VOC）</th><th>可以量測的要求（CTQ）</th></tr></thead><tbody>
+    <tr><th scope="row">手錶品牌</th><td>「手錶放著沒用，電也掉得很快。」</td><td>25°C 待機電流 1.0 µA 以下</td></tr>
+    <tr><th scope="row">手錶品牌</th><td>「你們常常交不出足夠的數量。」</td><td>每月準時交貨 98% 以上</td></tr>
+    <tr><th scope="row">公司營運部門</th><td>「付了 100 顆的錢，只有 92 顆能賣。」</td><td>最終測試良率 95% 以上</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>同一顆晶片，合格還是淘汰？</h3>
+    <p>規格寫「待機電流 1.0 µA 以下」還不夠。在幾度量？進入待機後等多久才量？換換看條件。</p>
+    <div class="split">
+      <div><b>量測時的溫度</b><div class="picks" id="t-a" role="group" aria-label="溫度"><button class="btn" data-i="0">25°C</button><button class="btn" data-i="1">60°C</button></div><b>進入待機後，等多久才量？</b><div class="picks" id="t-b" role="group" aria-label="等待時間"><button class="btn" data-i="0">5 毫秒</button><button class="btn" data-i="1">100 毫秒</button></div></div>
+      <div class="res" aria-live="polite"><p>量到的待機電流</p><div class="big" id="t-n"></div><p id="t-r"></p></div>
+    </div>
+    <p>所以操作型定義要寫完整：<strong>「25°C、電池電壓 3.8 V，進入待機 100 毫秒後，量電池端的電流。」</strong></p>
+    <p class="note">看到這裡，很容易猜「是不是測試等得不夠久？」這是很好的線索，先記下來，到量測和分析階段再用數據確認。現在還不能寫進章程當原因。</p>
+  </div>
+</div></section>
+
+<section id="sipoc" class="soft"><div class="in">
+  <h2>SIPOC：把外面的夥伴也畫進來</h2>
+  <ul class="rows pair">
+    <li><b>S 供應者</b>晶圓廠、封測廠、公司的設計部門</li>
+    <li><b>I 輸入</b>設計資料、晶圓、封裝材料、測試程式</li>
+    <li class="hot"><b>P 流程</b>晶圓製造 → 晶圓測試 → 封裝 → 最終測試 → 出貨</li>
+    <li><b>O 輸出</b>合格的晶片、測試數據</li>
+    <li><b>C 顧客</b>手錶品牌、公司營運部門</li>
+  </ul>
+  <p>流程的 P 幾乎都在別人的工廠。所以 Define 階段就要談好：<strong>誰提供數據、誰派窗口、資料怎麼保密</strong>。</p>
+  <div class="drill"><h3>練習：團隊該找誰？</h3><div id="i-q"></div></div>
+</div></section>
+
+<section id="scope"><div class="in">
+  <h2>縮小範圍：你會選哪一個題目？</h2>
+  <p>團隊有六個人、半年時間。點選題目，看看適不適合。</p>
+  <div class="picks" id="o-pick" role="group" aria-label="選擇專案題目"></div>
+  <div class="verdict" id="o-out" aria-live="polite"></div>
+</div></section>
+
+<section id="goal" class="soft"><div class="in">
+  <h2>訂目標：上一代做得到，這一代也有機會</h2>
+  <p>上一代 PMIC 在同一個測試項目，只淘汰 1.2%。團隊因此訂出目標：<strong>「隔年 3 月底以前，把新一代 PMIC 因待機電流淘汰的比例，從 4.8% 降到 1.5% 以下。」</strong></p>
+  <div class="calc">
+    <div><label for="g-r">如果淘汰比例降到<output id="g-o"></output></label><input type="range" id="g-r" min="0" max="4.8" step="0.1" value="1.5"><p id="g-t" aria-live="polite"></p><p class="note">假設每季測試 200 萬顆，每顆成本 15 元。</p></div>
+    <div class="res" aria-live="polite"><p>每季多出可以賣的晶片</p><div class="big" id="g-n"></div><p id="g-m"></p></div>
+  </div>
+  <div class="panel"><h3>什麼不能變差？</h3><p>有一個很快的「假改善」：把上限從 1.0 放寬到 1.3 µA，良率馬上變高，但手錶會更耗電。所以要同時看：<strong>客戶規格不放寬、客戶退貨不增加、測試時間不明顯變長</strong>。</p></div>
+</div></section>
+
+<section id="find"><div class="in">
+  <h2>你來當審查主管：找出 5 個問題</h2>
+  <p>下面是另一組人寫的章程。點出有問題的那一行。</p>
+  <p id="f-no" style="font-weight:900;font-size:19px" aria-live="polite"></p>
+  <div class="docs" id="docs"></div>
+  <p class="fb" id="f-fb" aria-live="polite"></p>
+  <div class="row"><button class="btn" id="f-hint">給我提示</button><button class="btn" id="f-reset">重新開始</button></div>
+</div></section>
+
+
+<section id="work"><div class="in">
+  <h2>動手做：IC 設計公司的專案章程</h2>
+  <div class="intro"><p>這是本案例的示範（虛構資料），<strong>其中有兩格故意沒寫好</strong>。看每一欄的提醒，試著改到全部通過。也可以換成空白表，寫別的題目，例如「樣品驗證常常延期」或「設計文件常要重做」。內容存在這台電腦的瀏覽器裡。</p></div>
+  <div class="verdict" id="w-sum" aria-live="polite"></div>
+  <div class="row"><button class="btn" id="b-undo">復原</button><button class="btn" id="b-blank">換成空白表</button><button class="btn" id="b-demo">載入示範</button><button class="btn" id="b-csv">下載 CSV</button><button class="btn" id="b-print">列印</button></div>
+  <div class="rep" id="rep"></div>
+  <p class="note">提醒只檢查有沒有數字、日期和常見用語，不能判斷內容對不對。人員請寫職稱，不必寫姓名。</p>
+</div></section>
+
+<section id="trap" class="soft"><div class="in">
+  <h2>IC 設計公司做 Define 常見的錯誤</h2>
+  <ul class="gap">
+    <li><h3>還沒看數據，就說是代工廠的問題</h3>對方會先防備，之後要數據和配合都會變難。先說清楚現象，再一起找原因。</li>
+    <li><h3>只寫良率，不寫是哪個測試項目</h3>良率 92% 是很多問題加起來的結果。要拆到單一項目，才找得到原因。</li>
+    <li><h3>只找設計部門開會</h3>測試程式、封裝和晶圓製造都可能有影響，要從一開始就一起參加。</li>
+    <li><h3>用放寬規格來達成目標</h3>數字變好看，客戶的手錶卻更耗電。把「規格不放寬」寫進不能變差的指標。</li>
+    <li><h3>忘了算流程的時間</h3>從晶圓投入到測試完成，常常要好幾個月。改善階段的時程要留足夠的時間。</li>
+  </ul>
+</div></section>
+
+<section id="quiz"><div class="in" style="max-width:900px"><h2>測驗：六題確認學會了</h2><div id="qs"></div><p id="q-score" aria-live="polite" style="font-weight:900;font-size:22px"></p><button class="btn" id="q-reset">重新作答</button></div></section>
+</main>
+
+<footer><div class="in"><p><a href="../../../index.html">回到品質實戰筆記</a></p>
+<p>案例與數字皆為教學用虛構資料，不能當作產品規格或測試標準。正式使用請以客戶要求和公司規定為準。</p>
+<p>其他案例：<a href="../index.html">案例一：披薩外送</a>、<a href="../封裝測試/index.html">案例三：封裝測試廠</a>。相關單元：<a href="../../../8D/IC設計/index.html">8D 的 IC 設計案例</a>、<a href="../../../FMEA/IC設計/index.html">FMEA 的 IC 設計案例</a>、<a href="../../../MSA/index.html">MSA</a>。</p></div></footer>
+
+<script src="../../共用/dmaic.js"></script>
+<script>
+{
+/* ── 六件事 ── */
+steps([
+ ['問題陳述','哪個產品、哪一站、多嚴重？','用上一季的測試數據，確認 200 萬顆中有 9.6 萬顆待機電流過高，占 4.8%。','有數字、沒有猜原因的問題陳述'],
+ ['顧客聲音','誰在意？要求是多少？','問手錶品牌和公司營運部門，把「很耗電」變成 25°C 下 1.0 µA 以下。','CTQ 和寫清楚的量測條件'],
+ ['SIPOC','流程經過哪些公司？','畫出晶圓製造到出貨的五大步驟，標出晶圓廠和封測廠各負責哪一段。','流程圖和各公司的窗口'],
+ ['範圍','先處理哪一塊？','只做新一代 PMIC 的待機電流，不處理其他產品和其他測試項目。','包含和不包含的清單'],
+ ['目標','從多少到多少？何時完成？','參考上一代的 1.2%，訂出隔年 3 月底以前從 4.8% 降到 1.5% 以下。','目標、預估效益和不能變差的指標'],
+ ['專案章程','主管同意往下走嗎？','由營運主管擔任支持者，出面請晶圓廠和封測廠提供數據和窗口。','核准的專案章程']
+],'IC 設計公司怎麼做');
+
+/* ── 柏拉圖：[項目, 淘汰數（千顆）] ── */
+const B=[['待機電流過高',96],['充電電壓偏移',32],['接觸不良',16],['其他',16]];
+$('#bars').innerHTML=B.map((b,i)=>`<div class="${i?'':'hot'}"><dt>${b[0]}</dt><dd><i style="width:${b[1]/96*100}%"></i></dd><dd>${b[1]/10} 萬，${b[1]/160*100}%</dd></div>`).join('');
+
+const J=['可以，寫得清楚','不行，混進原因','不行，混進解法','不行，太模糊'];
+ask($('#p-q'),[
+ ['「晶圓廠製程不穩，造成新一代 PMIC 有 4.8% 待機電流過高。」',J,1,'還沒有證據就怪晶圓廠，對方會先防備，也不想提供數據。原因留到分析階段。'],
+ ['「新一代 PMIC 需要修改電路並重新投片，降低待機電流。」',J,2,'投片很貴，也要等好幾個月。還沒找到原因，不能先決定解法。'],
+ ['「新產品的良率一直不理想，影響公司獲利。」',J,3,'哪個產品？哪一站？良率多少？影響多少錢？都沒有說。'],
+ ['「7 到 9 月，新一代 PMIC 有 3.2 萬顆在最終測試時充電電壓超出規格，占 1.6%。」',J,0,'時間、產品、站別、現象和數量都有。它是合格的問題陳述，只是影響比待機電流小。']
+]);
+
+/* ── 操作型定義 ── */
+const U=[[1.6,.8],[2.9,2.1]];let ta=0,tb=0;
+const tim=()=>{press('#t-a button',b=>+b.dataset.i===ta);press('#t-b button',b=>+b.dataset.i===tb);const v=U[ta][tb];
+ $('#t-n').textContent=v.toFixed(1)+' µA';$('#t-r').innerHTML=`<strong>${v<=1?'合格':'淘汰'}</strong>。${ta?'溫度越高，晶片漏掉的電越多。規格是在 25°C 訂的，不能用 60°C 的結果判定。':tb?'電流已經穩定，條件也和規格一致。':'剛進入待機，電路還沒完全安靜下來，量到的數字偏高。'}`};
+$('#t-a').onclick=e=>{const b=e.target.closest('button');if(b){ta=+b.dataset.i;tim()}};
+$('#t-b').onclick=e=>{const b=e.target.closest('button');if(b){tb=+b.dataset.i;tim()}};
+tim();
+
+ask($('#i-q'),[
+ ['最終測試的詳細數據在封測廠。Define 階段該怎麼做？',['等分析時需要再去要','請封測廠派窗口加入團隊，先談好要提供哪些數據','自己買一台測試機'],1,'跨公司拿數據常要簽核和保密約定，越晚談越容易卡住。'],
+ ['誰最適合當支持者（Champion）？',['能協調各部門和代工廠的營運主管','最熟悉電路的資深工程師','負責整理數據的助理'],0,'支持者要能給資源、排除障礙。資深工程師很重要，但更適合當團隊成員。'],
+ ['下面哪一位最容易被漏掉，但是一定要找？',['公司的行銷人員','手錶的使用者','撰寫測試程式的測試工程師'],2,'待機電流怎麼量、等多久，都寫在測試程式裡。沒有他，連數字代表什麼都說不清楚。']
+]);
+
+/* ── 選題 ── */
+const O=[
+ ['提升公司所有產品的良率','太大了','每個產品的流程、測試項目和代工廠都不同，半年做不完，也無法用同一個指標衡量。'],
+ ['降低新一代 PMIC 的待機電流淘汰','好選擇','一個產品、一個測試項目，就占全部淘汰的 60%。數據充足，上一代的 1.2% 也證明有機會做到。'],
+ ['減少「其他」類的淘汰','影響太小','只占全部淘汰的 10%，而且裡面混了很多種問題，每一種的數量都很少。'],
+ ['要求晶圓廠改善製程','這是解法，不是題目','還不知道原因是不是在晶圓廠。先定義問題，等分析有證據，再請對方改善。'],
+ ['把待機電流的上限放寬','這不是改善','晶片沒有變好，只是不良品改名叫良品。而且規格是和客戶約定的，不能自己改。']
+];
+$('#o-pick').innerHTML=O.map((o,i)=>`<button class="btn" data-i="${i}">${o[0]}</button>`).join('');
+const opt=i=>{press('#o-pick button',b=>+b.dataset.i===i);$('#o-out').innerHTML=`<b>${O[i][1]}</b>${O[i][2]}`};
+$('#o-pick').onclick=e=>{const b=e.target.closest('button');if(b)opt(+b.dataset.i)};
+opt(0);
+
+/* ── 目標試算 ── */
+const goal=()=>{const v=+$('#g-r').value,n=Math.round((4.8-v)*20000);$('#g-o').textContent=v.toFixed(1)+'%';$('#g-n').textContent=n.toLocaleString('en-US')+' 顆';$('#g-m').textContent=`少損失 ${(n*15).toLocaleString('en-US')} 元`;
+ $('#g-t').textContent=v>=4.8?'和現在一樣，沒有改善。':v>3?'有進步，但是效益不大，要再想想值不值得花半年。':v>=1.2?'接近上一代的水準，有挑戰，也有根據。':'比上一代還好。除非有新的證據，否則先不要承諾。'};
+$('#g-r').oninput=goal;goal();
+
+/* ── 找碴 ── */
+finder([
+ ['問題陳述',[['7 到 9 月，新一代 PMIC 有 4.8% 因待機電流過高而淘汰',0,'時間、產品、現象和比例都有。'],['主要是封測廠的測試機太舊',1,'還沒有證據，也容易傷害合作關係。先刪掉，等分析階段再確認。']]],
+ ['顧客與 CTQ',[['顧客：手錶品牌、公司營運部門',0,'外部和內部顧客都有想到。'],['CTQ：待機電流 1.0 µA 以下，量測條件由各廠自行決定',2,'條件不同，同一顆晶片可能有的合格、有的淘汰。要統一溫度、電壓和等待時間。']]],
+ ['範圍',[['起點：晶圓製造。終點：最終測試完成',0,'起點和終點都明確。'],['包含：新一代 PMIC 的待機電流',0,'範圍夠小，影響也夠大。']]],
+ ['目標',[['隔年 3 月底以前，淘汰比例從 4.8% 降到 1.5% 以下',0,'有現況、目標和期限。'],['做法：把判定上限調整為 1.3 µA',3,'這是放寬標準，不是改善。手錶會更耗電，也違反和客戶的約定。']]],
+ ['團隊',[['支持者：營運主管。負責人：產品工程師',0,'有人給資源，也有人帶領。'],['成員：全部都是電路設計工程師',4,'少了測試、品保、晶圓廠和封測廠的窗口。只有設計的人，很容易只看設計。']]],
+ ['時程',[['D 10 月、M 11 月、A 12 月',0,'前三個階段的時間都有安排。'],['10 月同時修改電路，準備重新投片',5,'還在定義問題就開始執行解法。如果原因不在電路，時間和費用就白花了。']]]
+],['有沒有還沒證實就怪別人的句子？','CTQ 的量測條件，每個地方都一樣嗎？','目標裡，有沒有只讓數字變好看的做法？','流程經過好幾家公司，團隊成員夠完整嗎？','時程裡，有沒有太早出現的解法？']);
+
+charter('qm-dmaic-define-ic-v1','DMAIC專案章程_IC設計.csv',{
+ name:'降低新一代 PMIC 的待機電流淘汰比例',
+ why:'每季損失約 144 萬元，也讓手錶品牌拿不到足夠的數量。',
+ prob:'因為晶圓廠製程不穩，新一代 PMIC 的待機電流淘汰比例達到 4.8%。',
+ ctq:'手錶品牌和公司營運部門。25°C、電池電壓 3.8 V，進入待機 100 毫秒後，電流在 1.0 µA 以下。',
+ scope:'從晶圓製造，到最終測試完成。只做新一代 PMIC 的待機電流項目。',
+ out:'其他產品、其他測試項目，以及客戶端的手錶軟體。',
+ goal:'盡量提升良率，減少公司損失。',
+ guard:'客戶規格不放寬、客戶退貨不增加、每顆測試時間不增加超過 5%。',
+ team:'支持者：營運主管。負責人：產品工程師。成員：電路設計、測試、品保、晶圓廠窗口、封測廠窗口。',
+ plan:'D：10 月底。M：11 月底。A：12 月底。I：隔年 2 月底。C：隔年 3 月底。'
+});
+
+exam([
+ ['最終測試量到待機電流過高。這表示問題一定發生在哪裡？',['最終測試','還不知道，測試只是把問題量出來','晶圓廠'],1,'原因可能在設計、製造、封裝或測試本身，要靠後面的階段找證據。'],
+ ['淘汰的 16 萬顆中，待機電流占 60%。這張由多到少的圖有什麼用？',['找出根本原因','證明設計有錯','幫忙決定先處理哪一項'],2,'柏拉圖告訴我們先做哪裡最划算，但是不會告訴我們為什麼。'],
+ ['為什麼要規定「進入待機 100 毫秒後才量」？',['讓每次量測的條件一致，數字才能比較','讓測試時間變長','讓良率看起來比較高'],0,'同一顆晶片，等待時間不同，結果就不同。條件一致才有意義。'],
+ ['把上限從 1.0 放寬到 1.3 µA，良率提高了。這算改善嗎？',['算，良率變高了','算，只要主管同意','不算，晶片沒有變好，還可能影響客戶'],2,'規格來自客戶的需求。改規格要和客戶討論，不能用來達成良率目標。'],
+ ['生產都在代工廠，Define 階段最需要先談好什麼？',['提供哪些數據、由誰當窗口','更換代工廠','要求代工廠降價'],0,'沒有數據，量測階段就無法開始。'],
+ ['下面哪一個目標寫得最好？',['讓待機電流越低越好','隔年 3 月底以前，待機電流淘汰比例從 4.8% 降到 1.5% 以下','良率要比同業高'],1,'有現況、目標和期限，而且上一代的表現證明有機會做到。']
+]);
+}
+</script>
+<!-- 瀏覽人次統計（GoatCounter，不使用 cookie） -->
+<script data-goatcounter="https://brianyehquality-class.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

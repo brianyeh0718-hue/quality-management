@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DMAIC Define 案例：封裝測試廠</title>
+<meta name="description" content="用最終測試重測太多的案例，學封裝測試廠怎麼做 DMAIC 的 Define 階段。">
+<link rel="icon" href="../../../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../../共用/base.css">
+<link rel="stylesheet" href="../../共用/dmaic.css">
+<style>
+:root{--hero:#c3dc92}
+.map{table-layout:fixed;max-width:640px}.map td{padding:4px;border:0}.map thead th,.map tbody th{border:0;vertical-align:middle}
+.map button{width:100%;min-height:86px;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:8px;line-height:1.4;padding:6px}
+.map button b{display:block;font-size:24px}.map button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:600px){.map th{padding:4px;font-size:15px}.map button{font-size:14px}.map button b{font-size:20px}}
+</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><div class="in"><a href="../../../index.html">品質實戰筆記</a><a href="#what">案例背景</a><a href="#metric">良率算法</a><a href="#voc">顧客聲音</a><a href="#sipoc">SIPOC</a><a href="#scope">範圍</a><a href="#goal">目標</a><a href="#gate">關卡審查</a><a href="#work">動手做</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+
+<header class="hero case"><div class="in">
+  <div class="top">
+    <div>
+      <h1>封裝測試 Define：<br>好的晶片，為什麼要測兩次？</h1>
+      <p>封測廠每個月測試 40 萬顆電源管理晶片（PMIC）。有 12% 第一次沒通過，再測一次，大部分又合格了。點選六件事，看封測廠怎麼定義這個問題。</p>
+    </div>
+    <svg viewBox="0 0 420 230" role="img" aria-label="每 10,000 顆晶片，第一次測試合格 8,800 顆，1,200 顆重測。重測後 1,000 顆合格，200 顆不良。">
+      <rect width="420" height="230" rx="12" fill="#f4fae8"/>
+      <path d="M96 40H300V128H96z" fill="#1f6f5c" opacity=".28"/><path d="M96 128H176V152H96z" fill="#d98a00" opacity=".6"/>
+      <path d="M176 128Q196 128 196 150V176H176V152z" fill="#d98a00" opacity=".6"/>
+      <path d="M246 178H330V194H246z" fill="#1f6f5c" opacity=".4"/><path d="M246 204H330V209H246z" fill="#c41e34"/>
+      <g fill="#0c2e29"><rect x="14" y="36" width="82" height="120" rx="6"/><rect x="300" y="36" width="106" height="96" rx="6" fill="#1f6f5c"/><rect x="146" y="172" width="100" height="44" rx="6" fill="#d98a00"/></g>
+      <g font-size="16" font-weight="700" text-anchor="middle"><g fill="#fff"><text x="55" y="88">投入</text><text x="55" y="112">10,000</text><text x="353" y="78">一次合格</text><text x="353" y="102">8,800</text></g><text x="196" y="191" fill="#0c2e29">重測</text><text x="196" y="209" fill="#0c2e29">1,200</text><text x="374" y="190" fill="#0c2e29">合格 1,000</text><text x="370" y="214" fill="#c41e34">不良 200</text></g>
+    </svg>
+  </div>
+  <div class="picks" id="h-pick" role="group" aria-label="選擇 Define 的六件事"></div>
+  <dl class="line" id="h-line" aria-live="polite"></dl>
+</div></header>
+
+<main>
+<section id="what"><div class="in">
+  <h2>重測是看不見的浪費</h2>
+  <p>晶片封裝完成後，要放進<strong>測試座</strong>（Socket），接上測試機通電檢查，合格才能出貨。沒通過的先不丟掉，再測一次，這叫<strong>重測</strong>（Retest）。</p>
+  <ol class="flow">
+    <li><b>進料</b>封裝好的晶片送到測試區</li>
+    <li class="hot"><b>第一次測試</b>分類機把晶片放進測試座，通電量測</li>
+    <li class="hot"><b>重測</b>沒通過的，再測一次</li>
+    <li><b>外觀檢查</b>檢查接腳和表面標示</li>
+    <li><b>包裝出貨</b>交給 IC 設計公司指定的地點</li>
+  </ol>
+  <div class="two">
+    <div><h3>最後都合格，有什麼關係？</h3>重測會占用測試機，讓交期變慢。而且第一次說不好、第二次說好，到底該相信哪一次？</div>
+    <div><h3>生活例子</h3>超商店員刷條碼，常常要刷兩次才會嗶。每次只多幾秒，但是一整天下來，排隊的人就變多了。</div>
+  </div>
+  <div class="drill"><h3>練習：該用 8D、DMAIC，還是直接處理？</h3><div id="w-q"></div></div>
+  <p class="note">還不熟悉 Define 的六件事，可以先看<a class="in-text" href="../index.html#define">案例一：披薩外送</a>。</p>
+</div></section>
+
+<section id="metric" class="soft"><div class="in">
+  <h2>同一批貨，良率是 88% 還是 98%？</h2>
+  <p>報告上只寫「良率」，大家想的可能不一樣。投入 10,000 顆，點選不同的算法看看。</p>
+  <div class="split">
+    <div><div class="picks" id="m-pick" role="group" aria-label="選擇良率的算法"></div><p id="m-t" aria-live="polite" style="min-height:5.2em"></p></div>
+    <div class="res" aria-live="polite"><p id="m-f"></p><div class="big" id="m-n"></div><p id="m-w"></p></div>
+  </div>
+  <p>只看 98%，會以為沒有問題。這個專案要看的是<strong>重測比例</strong>，也就是第一次測試沒通過、需要再測一次的比例。</p>
+  <div class="drill"><h3>練習：這樣寫問題陳述，可以嗎？</h3><div id="p-q"></div></div>
+</div></section>
+
+<section id="voc"><div class="in">
+  <h2>聽顧客的聲音：客戶和下一站</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>誰</th><th>說了什麼（VOC）</th><th>可以量測的要求（CTQ）</th></tr></thead><tbody>
+    <tr><th scope="row">IC 設計公司</th><td>「交貨常常比約定的晚。」</td><td>收到晶片後，5 天內完成測試</td></tr>
+    <tr><th scope="row">IC 設計公司</th><td>「重測才合格的，可以相信嗎？」</td><td>重測比例 5% 以下</td></tr>
+    <tr><th scope="row">IC 設計公司</th><td>「不要讓壞的晶片流出來。」</td><td>每 100 萬顆，流出的不良品在 10 顆以下</td></tr>
+    <tr><th scope="row">廠內生產管理</th><td>「測試機不夠用。」</td><td>每月重測時間 25 小時以下</td></tr>
+  </tbody></table></div>
+  <p>四項互相有關：重測減少，機台就有空，交期也會變快。但是「不能流出不良品」永遠優先，不能為了減少重測而少測。</p>
+</div></section>
+
+<section id="sipoc" class="soft"><div class="in">
+  <h2>SIPOC：測試結果由五種東西決定</h2>
+  <ul class="rows pair">
+    <li><b>S 供應者</b>封裝部門、測試座廠商、IC 設計公司</li>
+    <li><b>I 輸入</b>封裝好的晶片、測試座、測試程式與規格</li>
+    <li class="hot"><b>P 流程</b>進料 → 第一次測試 → 重測 → 外觀檢查 → 包裝出貨</li>
+    <li><b>O 輸出</b>合格的晶片、測試數據、不良品</li>
+    <li><b>C 顧客</b>IC 設計公司、廠內生產管理</li>
+  </ul>
+  <p>注意：<strong>IC 設計公司同時是供應者和顧客</strong>。測試程式和規格由它提供，合格的晶片也交給它。這在代工產業很常見。</p>
+</div></section>
+
+<section id="scope"><div class="in">
+  <h2>縮小範圍：哪個產品、哪一群機台？</h2>
+  <p>下表是 11 月的重測比例。數字下面是「重測／測試」的數量，單位是千顆。點格子選擇，可以複選。</p>
+  <div class="split">
+    <table class="map" id="c-map"></table>
+    <div><div class="verdict" id="c-r" style="margin-top:0" aria-live="polite"></div><button class="btn" id="c-x">清除選擇</button></div>
+  </div>
+  <p>PMIC 在 A 群和 C 群都只有 4%，其他產品在 B 群也只有 3% 到 4%。所以<strong>不能只說「B 群機台不好」，也不能只說「PMIC 不好測」</strong>。兩個碰在一起才嚴重，這是分析階段的重要線索。</p>
+</div></section>
+
+<section id="goal" class="soft"><div class="in">
+  <h2>訂目標：同樣的產品，別的機台做得到</h2>
+  <p>團隊的目標是：<strong>「隔年 5 月底以前，把 PMIC 在 B 群測試機的重測比例，從 12% 降到 5% 以下。」</strong></p>
+  <div class="calc">
+    <div><label for="g-r">如果重測比例降到<output id="g-o"></output></label><input type="range" id="g-r" min="0" max="12" step="0.5" value="5"><p id="g-t" aria-live="polite"></p><p class="note">假設每月測試 40 萬顆，每顆測試 4 秒，一次測一顆。</p></div>
+    <div class="res" aria-live="polite"><p>每月省下測試機時間</p><div class="big" id="g-n"></div><p id="g-m"></p></div>
+  </div>
+  <div class="panel"><h3>什麼不能變差？</h3><p>想讓重測變少，有很多危險的捷徑：刪掉測試項目、放寬判定標準，或第一次沒過就直接丟掉。所以要同時看：<strong>流出的不良品不增加、測試項目和規格不改、最終良率不低於 98%</strong>。</p></div>
+</div></section>
+
+<section id="gate"><div class="in">
+  <h2>你來當審查主管：可以進入量測階段嗎？</h2>
+  <p>四個小組來做關卡審查。看看他們的準備，決定放行還是退回。</p>
+  <div id="g-q"></div>
+</div></section>
+
+
+<section id="work"><div class="in">
+  <h2>動手做：封裝測試廠的專案章程</h2>
+  <div class="intro"><p>這是本案例的示範（虛構資料），<strong>其中有兩格故意沒寫好</strong>。看每一欄的提醒，試著改到全部通過。也可以換成空白表，寫別的題目，例如「換線時間太長」或「外觀檢查常誤判」。內容存在這台電腦的瀏覽器裡。</p></div>
+  <div class="verdict" id="w-sum" aria-live="polite"></div>
+  <div class="row"><button class="btn" id="b-undo">復原</button><button class="btn" id="b-blank">換成空白表</button><button class="btn" id="b-demo">載入示範</button><button class="btn" id="b-csv">下載 CSV</button><button class="btn" id="b-print">列印</button></div>
+  <div class="rep" id="rep"></div>
+  <p class="note">提醒只檢查有沒有數字、日期和常見用語，不能判斷內容對不對。人員請寫職稱，不必寫姓名。</p>
+</div></section>
+
+<section id="trap" class="soft"><div class="in">
+  <h2>封裝測試廠做 Define 常見的錯誤</h2>
+  <ul class="gap">
+    <li><h3>只報最終良率</h3>98% 很好看，卻看不到有 1,000 顆是重測才合格的。首次良率和重測比例也要一起看。</li>
+    <li><h3>把機台和產品分開看</h3>只看機台平均或產品平均，會把集中在某個組合的問題稀釋掉。</li>
+    <li><h3>每個班別的算法不同</h3>有人把重測兩次算成兩顆，有人只算一顆。先統一算法，數字才能比較。</li>
+    <li><h3>改了測試條件，沒有通知客戶</h3>測試程式和規格屬於 IC 設計公司。任何改變都要先得到同意。</li>
+    <li><h3>沒有找現場作業員</h3>哪一台常卡料、什麼時候會多重測，他們最清楚。</li>
+  </ul>
+</div></section>
+
+<section id="quiz"><div class="in" style="max-width:900px"><h2>測驗：六題確認學會了</h2><div id="qs"></div><p id="q-score" aria-live="polite" style="font-weight:900;font-size:22px"></p><button class="btn" id="q-reset">重新作答</button></div></section>
+</main>
+
+<footer><div class="in"><p><a href="../../../index.html">回到品質實戰筆記</a></p>
+<p>案例與數字皆為教學用虛構資料，不能當作產品規格或測試標準。正式使用請以客戶要求和公司規定為準。</p>
+<p>其他案例：<a href="../index.html">案例一：披薩外送</a>、<a href="../IC設計/index.html">案例二：IC 設計公司</a>。相關單元：<a href="../../../8D/封裝測試/index.html">8D 的封裝測試案例</a>、<a href="../../../FMEA/封裝測試/index.html">FMEA 的封裝測試案例</a>、<a href="../../../MSA/index.html">MSA</a>。</p></div></footer>
+
+<script src="../../共用/dmaic.js"></script>
+<script>
+{
+/* ── 六件事 ── */
+steps([
+ ['問題陳述','哪個產品、哪些機台、多嚴重？','整理 11 月數據：PMIC 在 B 群測試機測了 40 萬顆，其中 4.8 萬顆要重測，占 12%。','有數字、沒有猜原因的問題陳述'],
+ ['顧客聲音','誰在意？要求是多少？','問 IC 設計公司和廠內生產管理，把「太慢」和「不放心」變成重測比例 5% 以下。','CTQ 和統一的計算方法'],
+ ['SIPOC','從哪裡開始，到哪裡結束？','畫出進料到出貨的五大步驟，確認測試座、測試程式各由誰提供。','流程圖和相關單位名單'],
+ ['範圍','先處理哪一塊？','只做 PMIC 在 B 群測試機的最終測試，不處理其他產品和晶圓測試。','包含和不包含的清單'],
+ ['目標','從多少到多少？何時完成？','參考 A 群和 C 群的 4%，訂出隔年 5 月底以前從 12% 降到 5% 以下。','目標、預估效益和不能變差的指標'],
+ ['專案章程','主管同意往下走嗎？','由測試廠長擔任支持者，同意讓工程師使用機台做實驗，並通知 IC 設計公司。','核准的專案章程']
+],'封測廠怎麼做');
+
+const K=['8D','DMAIC','直接處理'];
+ask($('#w-q'),[
+ ['客戶昨天通知：收到一批混入不良品的晶片。',K,0,'要先保護客戶、隔離產品，再找原因。這是 8D 擅長的。'],
+ ['PMIC 的重測比例連續半年都在 12% 左右，試過幾種方法都沒有改善。',K,1,'長期存在、原因不明，而且有大量數據，適合用 DMAIC。'],
+ ['測試座的使用次數已經到了規定上限。',K,2,'規定很清楚，照規定更換並記錄就好，不必成立專案。']
+]);
+
+/* ── 良率算法 ── */
+const M=[
+ ['首次測試良率','第一次就合格的比例，英文是 First Pass Yield（FPY）。最能看出測試過程順不順。','8,800 ÷ 10,000','88%','有 1,200 顆需要再測一次。'],
+ ['最終良率','重測之後，全部合格的比例。最能看出有多少晶片可以出貨。','（8,800 + 1,000）÷ 10,000','98%','看不出有 1,000 顆是重測才合格的。'],
+ ['重測救回比例','重測的晶片中，有多少變成合格。比例很高時，要懷疑第一次測試的結果可不可靠。','1,000 ÷ 1,200','83%','大部分被判不合格的晶片，再測一次就合格。']
+];
+$('#m-pick').innerHTML=M.map((m,i)=>`<button class="btn" data-i="${i}">${m[0]}</button>`).join('');
+const met=i=>{press('#m-pick button',b=>+b.dataset.i===i);$('#m-t').textContent=M[i][1];$('#m-f').textContent=M[i][2];$('#m-n').textContent=M[i][3];$('#m-w').textContent=M[i][4]};
+$('#m-pick').onclick=e=>{const b=e.target.closest('button');if(b)met(+b.dataset.i)};
+met(1);
+
+const J=['可以，寫得清楚','不行，混進原因','不行，混進解法','不行，太模糊'];
+ask($('#p-q'),[
+ ['「測試座太髒，讓 PMIC 的重測比例升到 12%。」',J,1,'髒污是常見的原因，但是還沒有證據。先寫看得到的事實。'],
+ ['「11 月，PMIC 在 B 群測試機測試 40 萬顆，其中 4.8 萬顆需要重測，占 12%，多用約 53 小時的機台時間。」',J,0,'時間、產品、機台、數量和影響都有，沒有猜測。4.8 萬顆乘以 4 秒，大約是 53 小時。'],
+ ['「B 群測試機應該全部換成新型的測試座。」',J,2,'先決定要買什麼，就會忽略其他可能。解法留到改善階段。'],
+ ['「最近良率不太好，常常要重測。」',J,3,'「良率」是哪一種？「常常」是多少？產品和機台也沒有說。']
+]);
+
+/* ── 縮小範圍：[測試（千顆）, 重測（千顆）] ── */
+const SH=['PMIC','車窗晶片','藍牙晶片'],TM=['A 群','B 群','C 群'];
+const C=[[200,8],[400,48],[200,8],[300,9],[200,6],[100,4],[200,6],[100,4],[300,12]];
+const all=C.reduce((a,c)=>[a[0]+c[0],a[1]+c[1]],[0,0]);let pick=new Set();
+$('#c-map').innerHTML=`<thead><tr><td></td>${TM.map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${SH.map((s,r)=>`<tr><th scope="row">${s}</th>${TM.map((t,k)=>{const i=r*3+k,c=C[i];return `<td><button data-i="${i}" aria-label="${s}在${t}測試機，${c[0]} 千顆中重測 ${c[1]} 千顆"><b>${c[1]/c[0]*100}%</b>${c[1]} / ${c[0]}</button></td>`}).join('')}</tr>`).join('')}</tbody>`;
+const sco=()=>{press('#c-map button',b=>pick.has(+b.dataset.i));const n=pick.size;let o=0,l=0;pick.forEach(i=>{o+=C[i][0];l+=C[i][1]});const one=n===1&&pick.has(1);
+ const h=!n?'還沒有選擇':one?'好選擇：小範圍，大影響':n===9?'太大了，等於沒有縮小':!pick.has(1)?'漏掉最嚴重的地方了':n<=3?'可以，但是可能太多':'範圍偏大，半年很難做完';
+ $('#c-r').innerHTML=`<b>${h}</b>${n?`選了 ${n} 格，占全部測試量的 ${Math.round(o/all[0]*100)}%，包含 ${l} 千顆重測，占全部重測的 ${Math.round(l/all[1]*100)}%。${one?'一個產品、一群機台，就占了將近一半的重測。':''}`:'比比看哪一格的重測數量最多、比例最高。'}`};
+$('#c-map').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;pick.has(i)?pick.delete(i):pick.add(i);sco()};
+$('#c-x').onclick=()=>{pick=new Set();sco()};
+sco();
+
+/* ── 目標試算 ── */
+const goal=()=>{const v=+$('#g-r').value,n=Math.round((12-v)*4000);$('#g-o').textContent=v+'%';$('#g-n').textContent=Math.round(n*4/3600)+' 小時';$('#g-m').textContent=`每月少重測 ${n.toLocaleString('en-US')} 顆`;
+ $('#g-t').textContent=v>=12?'和現在一樣，沒有改善。':v>7?'有進步，但是還是比 A 群和 C 群差很多。':v>=4?'接近 A 群和 C 群的 4%，有挑戰，也有根據。':v>=2?'比目前最好的機台群還低，要先有證據才能承諾。':'每 100 顆中本來就約有 2 顆是真的不良品，一定會第一次沒過。目標低於 2%，就得靠放水才做得到。'};
+$('#g-r').oninput=goal;goal();
+
+/* ── 關卡審查 ── */
+const G=['放行','退回修改'];
+ask($('#g-q'),[
+ ['第一組：問題、目標和範圍都有數字。支持者是測試廠長，IC 設計公司也同意提供測試程式的說明。',G,0,'該準備的都有了，數據和人力也有著落，可以開始量測。'],
+ ['第二組：目標是「重測比例降到 5% 以下」，沒有寫不能變差的指標。',G,1,'只看重測比例，有人可能會刪掉測試項目來達標。要補上「流出的不良品不增加」。'],
+ ['第三組：章程寫得很完整，但是生產主管說「機台很忙，不能借給你們做實驗」。',G,1,'沒有機台就收集不到數據。要請支持者先協調好時間，再往下走。'],
+ ['第四組：內容都完整。他們還不知道原因，只列了三個想查的方向，並註明「待驗證」。',G,0,'Define 階段本來就不必知道原因。標示清楚是待驗證的猜測，就沒有問題。']
+]);
+
+charter('qm-dmaic-define-osat-v1','DMAIC專案章程_封裝測試.csv',{
+ name:'降低 PMIC 在 B 群測試機的重測比例',
+ why:'每月多用約 53 小時的測試機，也讓 IC 設計公司的交期變慢。',
+ prob:'B 群測試機的 PMIC 重測太多，建議全部換成新的測試座。',
+ ctq:'IC 設計公司和廠內生產管理。測試要又快又準。',
+ scope:'從晶片放進測試座，到重測完成並分類。只做 PMIC 在 B 群測試機的最終測試。',
+ out:'車窗晶片、藍牙晶片、A 群和 C 群測試機，以及晶圓測試。',
+ goal:'隔年 5 月底以前，重測比例從 12% 降到 5% 以下。',
+ guard:'流出的不良品不增加、測試項目和規格不改、最終良率不低於 98%。',
+ team:'支持者：測試廠長。負責人：測試工程師。流程負責人：測試生產主管。成員：設備、品保、現場作業員、IC 設計公司窗口。',
+ plan:'D：12 月底。M：隔年 1 月底。A：隔年 3 月初。I：隔年 4 月底。C：隔年 5 月底。'
+});
+
+exam([
+ ['投入 10,000 顆，第一次合格 8,800 顆，重測後再合格 1,000 顆。首次測試良率是多少？',['88%','98%','83%'],0,'首次測試良率只看第一次：8,800 ÷ 10,000 = 88%。98% 是最終良率。'],
+ ['最終良率已經有 98%，為什麼還要改善？',['因為一定要做到 100%','其實不需要改善','重測占用機台、拖慢交期，也讓人懷疑測試結果'],2,'最終良率把重測藏起來了。要換一個指標，才看得到浪費。'],
+ ['PMIC 在 B 群重測 12%，在 A 群和 C 群都是 4%。Define 階段可以下什麼結論？',['B 群的測試座壞了','先把範圍訂在「PMIC 在 B 群」','PMIC 的設計有問題'],1,'數據只告訴我們問題集中在哪裡，還沒有說明為什麼。'],
+ ['下面哪一種做法是「假改善」？',['刪掉最容易沒過的測試項目','統一重測比例的計算方法','請現場作業員加入團隊'],0,'重測會變少，但是不良品可能流到客戶手上。'],
+ ['在這個 SIPOC 裡，IC 設計公司的角色是什麼？',['只是顧客','只是供應者','同時是供應者和顧客'],2,'它提供測試程式和規格，也收到合格的晶片。'],
+ ['為什麼目標不訂在 0%？',['因為主管不會同意','因為有些晶片真的不良，本來就會測不過','因為 0% 不好計算'],1,'每 10,000 顆約有 200 顆是真的不良品。測試本來就要把它們擋下來。']
+]);
+}
+</script>
+<!-- 瀏覽人次統計（GoatCounter，不使用 cookie） -->
+<script data-goatcounter="https://brianyehquality-class.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
