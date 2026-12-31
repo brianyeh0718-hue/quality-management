@@ -18,18 +18,16 @@ const ask=(box,Q,done)=>{const a={};box.innerHTML=Q.map((q,i)=>`<fieldset><legen
  const turn=i=>{at=i;fs.forEach((f,j)=>f.hidden=j!==i);prev.disabled=!i;next.disabled=i===fs.length-1;nav.querySelector('span').textContent=`第 ${i+1} / ${fs.length} 題，已作答 ${Object.keys(a).length} 題`};
  nav.onclick=e=>{const b=e.target.closest('button');if(b)turn(at+ +b.dataset.go)};turn(0)};
 
-/* 找碴。D：[文件名稱, [[文字, 問題編號（0 表示沒問題）, 解說]…]]；HINT 依問題編號排列 */
-const finder=(D,HINT)=>{const N=HINT.length;
-let hit;
-const fno=()=>$('#f-no').textContent=`已找到 ${hit.size} / ${N} 個`;
-const freset=()=>{hit=new Set();$('#docs').innerHTML=D.map((d,i)=>`<div class="doc"><h3>${d[0]}</h3>${d[1].map((l,j)=>`<button data-i="${i}" data-j="${j}">${l[0]}</button>`).join('')}</div>`).join('');$('#f-fb').textContent='點任何一行，看它有沒有問題。';$('#f-hint').disabled=false;fno()};
-$('#docs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=D[b.dataset.i][1][b.dataset.j],k=l[1];
- if(k){if(!hit.has(k)){hit.add(k);b.classList.add('hit');b.prepend('✗ ')}$('#f-fb').textContent='找到了！'+l[2]+(hit.size===N?' 全部都找到了，退回修改後再審查一次。':'');$('#f-hint').disabled=hit.size===N}
- else{b.classList.add('ok');$('#f-fb').textContent='這一行沒有問題。'+l[2]}fno()};
-$('#f-hint').onclick=()=>{const k=HINT.map((_,i)=>i+1).find(x=>!hit.has(x));if(k)$('#f-fb').textContent='提示：'+HINT[k-1]};
-$('#f-reset').onclick=freset;
-freset();
-};
+/* 找碴。D：[段落名稱, [[句子, 問題編號（0 表示沒問題）, 解說]…]]；HINT 與 LINK（對應教學段落的 id）依問題編號排列 */
+const finder=(D,HINT,LINK)=>{const N=HINT.length;let hit;
+ const count=()=>{$('#f-no').textContent=`已找到 ${hit.size} / ${N} 句`;$('#f-hint').disabled=hit.size===N};
+ const reset=()=>{hit=new Set();$('#f-fb').textContent='';
+  $('#docs').innerHTML=`<h3>${$('#docs').dataset.title}</h3>`+D.map((d,i)=>{const L=d[1].map((l,j)=>`<li><p>${l[0]}</p><button class="btn" data-i="${i}" data-j="${j}" aria-label="這句有問題：${l[0]}">有問題</button><p class="ans" aria-live="polite"></p></li>`);return `<div class="part"><b>${d[0]}</b><ul>${(i%2?L.reverse():L).join('')}</ul></div>`}).join('');count()};
+ $('#docs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=D[b.dataset.i][1][b.dataset.j],k=l[1],r=b.closest('li');b.disabled=true;r.className=k?'hit':'ok';
+  r.querySelector('.ans').innerHTML=(k?'<b>找到了，這句有問題。</b>':'<b>這句沒有問題。</b>')+l[2]+(k?` <a class="in-text" href="#${LINK[k-1]}">複習：${$('#'+LINK[k-1]+' h2').textContent}</a>`:'');
+  if(k)hit.add(k);count();$('#f-fb').textContent=hit.size===N?`${N} 句都找到了。這份報告要退回修改，改好再審查一次。`:''};
+ $('#f-hint').onclick=()=>{const k=HINT.map((_,i)=>i+1).find(x=>!hit.has(x));if(k)$('#f-fb').textContent='提示：'+HINT[k-1]};
+ $('#f-reset').onclick=reset;reset()};
 
 /* ── 專案章程：[欄位, 名稱, 說明, 檢查（回傳提醒文字，空字串表示通過）] ── */
 const num=v=>(v.match(/\d+(\.\d+)?/g)||[]).length, date=v=>/[月週周日季]|學期|\d\/\d/.test(v);
@@ -94,9 +92,10 @@ const picks=(s,names,fn,first=0)=>{$(s).innerHTML=names.map((n,i)=>`<button clas
 const bars=(s,R,max)=>$(s).innerHTML=R.map(r=>`<div class="${r[3]?'hot':''}"><dt>${r[0]}</dt><dd><i style="width:${r[1]/max*100}%"></i></dd><dd>${r[2]}</dd></div>`).join('');
 /* 勾選表格列。R：[[各欄文字…], 是否應該選, 解說] */
 const marker=(id,R,done)=>{const t=$('#'+id),H=[...t.tHead.rows[0].cells].map(c=>c.textContent),go=$('#'+id+'-go'),fb=$('#'+id+'-fb');let on;
- const reset=()=>{on=new Set();fb.textContent='';go.disabled=false;t.tBodies[0].innerHTML=R.map((r,i)=>`<tr>${r[0].map((c,j)=>j?`<td data-l="${H[j]}">${c}</td>`:`<th scope="row" data-l="${H[j]}">${c}</th>`).join('')}<td data-l="${H[r[0].length]}"><button class="btn" data-i="${i}" aria-pressed="false">選取</button></td></tr>`).join('')};
+ const reset=()=>{on=new Set();fb.textContent='';fb.className='fb';go.disabled=false;t.tBodies[0].innerHTML=R.map((r,i)=>`<tr>${r[0].map((c,j)=>j?`<td data-l="${H[j]}">${c}</td>`:`<th scope="row" data-l="${H[j]}">${c}</th>`).join('')}<td data-l="${H[r[0].length]}"><button class="btn" data-i="${i}" aria-pressed="false">選取</button></td></tr>`).join('')};
  t.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i;on.has(i)?on.delete(i):on.add(i);b.setAttribute('aria-pressed',on.has(i));b.textContent=on.has(i)?'已選':'選取'};
- go.onclick=()=>{let ok=0;R.forEach((r,i)=>{const right=on.has(i)===!!r[1];if(right)ok++;const b=t.querySelector(`[data-i="${i}"]`);b.disabled=true;b.insertAdjacentHTML('afterend',`<p class="mk${right?'':' bad'}">${right?'✓':'✗'} ${r[2]}</p>`)});go.disabled=true;fb.textContent=`${R.length} 列中判斷正確 ${ok} 列。`+done};
+ go.onclick=()=>{let ok=0;R.forEach((r,i)=>{const right=on.has(i)===!!r[1];if(right)ok++;const b=t.querySelector(`[data-i="${i}"]`),w=right?(r[1]?'✓ 選對了':'✓ 答對了，這列不用選'):(r[1]?'✗ 漏選了，這列要選':'✗ 選錯了，這列不該選');b.closest('tr').className=right?'right':'wrong';b.outerHTML=`<b class="mk-tag">${w}</b><p class="mk">${r[2]}</p>`});
+  const bad=R.length-ok;go.disabled=true;fb.className='fb '+(bad?'wrong':'right');fb.innerHTML=`<b>${bad?`✗ 答對 ${ok} 列，答錯 ${bad} 列`:`✓ 全部答對，共 ${ok} 列`}</b>${bad?'看看上面紅色的列，按「重新選擇」可以再試一次。<br>':''}${done}`};
  $('#'+id+'-reset').onclick=reset;reset()};
 /* 數據收集計畫的欄位 */
 const PLAN=[
@@ -111,3 +110,18 @@ const PLAN=[
  ['upd','章程要更新什麼','新的事實和原本寫的一樣嗎？',v=>'']
 ];
 const PLANDONE='可以帶著可信的基準，進入分析階段（Analyze）。';
+
+/* ══ Analyze 階段加入 ══ */
+/* 原因驗證表的欄位 */
+const CAUSE=[
+ ['prob','要解釋的問題','什麼問題？線索集中在哪裡？',v=>num(v)?'':'還沒有數字。把 Measure 的結果寫進來。'],
+ ['list','可能的原因','團隊想到哪些？',v=>v.split(/[、，,。;；\n]/).filter(x=>x.trim()).length<3?'至少列出三個。只想到一個，容易太早下結論。':''],
+ ['hyp','可驗證的假設','如果是真的，應該會看到什麼？',v=>/如果|若|假如/.test(v)?'':'還不能驗證。試試「如果……，那麼應該會看到……」。'],
+ ['data','用什麼數據比較','比較哪幾組？結果如何？',v=>num(v)?'':'還沒有數字。'],
+ ['out','排除了什麼','哪些原因沒有證據？為什麼？',v=>num(v)||/因為|（|\(|沒有|無法/.test(v)?'':'還沒寫為什麼可以排除。補上數據或理由。'],
+ ['mix','怎麼排除其他影響','還有什麼會同時改變？怎麼分開看？',v=>''],
+ ['root','根本原因','有證據，而且可以動手改',v=>/不小心|不用心|不認真|粗心|疏忽|偷懶|態度|忘記/.test(v)?'這是在責怪人。流程或規定缺了什麼？':/應該要|需要買|購買|建議/.test(v)?'好像寫了解法。這裡只寫原因。':''],
+ ['conf','怎麼確認','改變原因，結果有跟著變嗎？',v=>/同意|經驗|覺得|應該沒/.test(v)&&!num(v)?'同意或經驗不是證據。寫出實驗或數據。':num(v)?'':'還沒有結果的數字。'],
+ ['size','影響有多大','處理它，大約能改善多少？',v=>num(v)?'':'還沒有估計的數字。']
+];
+const CAUSEDONE='可以帶著確認過的原因，進入改善階段（Improve）。';

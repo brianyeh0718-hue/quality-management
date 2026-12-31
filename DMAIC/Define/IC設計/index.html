@@ -16,9 +16,9 @@
 </style>
 </head>
 <body>
-<nav aria-label="單元導覽"><div class="in"><a href="../../../index.html">品質實戰筆記</a><a href="#what">案例背景</a><a href="#problem">問題陳述</a><a href="#voc">顧客聲音</a><a href="#sipoc">SIPOC</a><a href="#scope">範圍</a><a href="#goal">目標</a><a href="#find">找碴</a><a href="#work">動手做</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+<nav aria-label="單元導覽"><div class="in"><a href="../../../index.html">品質實戰筆記</a><a href="#what">案例背景</a><a href="#problem">問題陳述</a><a href="#voc">顧客聲音</a><a href="#sipoc">SIPOC</a><a href="#scope">範圍</a><a href="#goal">目標</a><a href="#find">找錯</a><a href="#work">動手做</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
 <div class="switch" role="navigation" aria-label="切換階段與案例"><div class="in">
-  <p class="st"><a class="all" href="../../index.html">DMAIC 階段總覽</a><a href="../../Define/IC設計/index.html" aria-current="true">D 定義</a><a href="../../Measure/IC設計/index.html">M 量測</a></p>
+  <p class="st"><a class="all" href="../../index.html">DMAIC 階段總覽</a><a href="../../Define/IC設計/index.html" aria-current="true">D 定義</a><a href="../../Measure/IC設計/index.html">M 量測</a><a href="../../Analyze/IC設計/index.html">A 分析</a></p>
   <p class="cs">案例：<a href="../index.html">披薩外送</a><a href="../IC設計/index.html" aria-current="page">IC 設計公司</a><a href="../封裝測試/index.html">封裝測試廠</a></p>
 </div></div>
 
@@ -118,10 +118,11 @@
 </div></section>
 
 <section id="find"><div class="in">
-  <h2>你來當審查主管：找出 5 個問題</h2>
-  <p>下面是另一組人寫的章程。點出有問題的那一行。</p>
+  <h2>練習：這份專案章程，哪 5 句話有問題？</h2>
+  <p>另一組 IC 設計團隊交來一份專案章程。裡面有 5 句話，犯了這一頁教過的錯。</p>
+  <p>請逐句讀，覺得不對就按旁邊的<strong>「有問題」</strong>。答案和理由會直接出現在那句話下面。</p>
+  <div class="sheet" id="docs" data-title="新一代 PMIC 待機電流專案章程"></div>
   <p id="f-no" style="font-weight:900;font-size:19px" aria-live="polite"></p>
-  <div class="docs" id="docs"></div>
   <p class="fb" id="f-fb" aria-live="polite"></p>
   <div class="row"><button class="btn" id="f-hint">給我提示</button><button class="btn" id="f-reset">重新開始</button></div>
 </div></section>
@@ -219,7 +220,7 @@ finder([
  ['目標',[['隔年 3 月底以前，淘汰比例從 4.8% 降到 1.5% 以下',0,'有現況、目標和期限。'],['做法：把判定上限調整為 1.3 µA',3,'這是放寬標準，不是改善。手錶會更耗電，也違反和客戶的約定。']]],
  ['團隊',[['支持者：營運主管。負責人：產品工程師',0,'有人給資源，也有人帶領。'],['成員：全部都是電路設計工程師',4,'少了測試、品保、晶圓廠和封測廠的窗口。只有設計的人，很容易只看設計。']]],
  ['時程',[['D 10 月、M 11 月、A 12 月',0,'前三個階段的時間都有安排。'],['10 月同時修改電路，準備重新投片',5,'還在定義問題就開始執行解法。如果原因不在電路，時間和費用就白花了。']]]
-],['有沒有還沒證實就怪別人的句子？','CTQ 的量測條件，每個地方都一樣嗎？','目標裡，有沒有只讓數字變好看的做法？','流程經過好幾家公司，團隊成員夠完整嗎？','時程裡，有沒有太早出現的解法？']);
+],['有沒有還沒證實就怪別人的句子？','CTQ 的量測條件，每個地方都一樣嗎？','目標裡，有沒有只讓數字變好看的做法？','流程經過好幾家公司，團隊成員夠完整嗎？','時程裡，有沒有太早出現的解法？'],['problem','voc','goal','what','problem']);
 
 charter('qm-dmaic-define-ic-v1','DMAIC專案章程_IC設計.csv',{
  name:'降低新一代 PMIC 的待機電流淘汰比例',

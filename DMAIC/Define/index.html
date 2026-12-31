@@ -25,12 +25,26 @@
 @media(max-width:820px){.say{font-size:19px}}
 @media(max-width:600px){.map th{padding:4px;font-size:15px}.map button{font-size:14px}.map button b{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.scene svg{transition:none}}
+.stmt{margin:28px 0 0;padding:28px var(--pad);background:var(--soft);border-radius:14px;font-size:clamp(20px,2vw,24px);line-height:2;font-weight:700}
+.stmt.good{border-left:6px solid #1f8a72}.stmt mark{background:none;color:var(--red);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+.ctq .yes b{color:light-dark(#176b58,#74d3b8)}.ctq li{grid-template-columns:minmax(0,17em) minmax(0,1fr)!important}
+.soft .stmt{background:var(--card)}#voc .rows+.drill{margin-top:clamp(48px,5vw,68px)}
+@media(max-width:820px){.ctq li{grid-template-columns:minmax(0,1fr)!important}}
+#i-item{font-size:clamp(22px,2.4vw,28px);font-weight:900;line-height:1.5;margin:6px 0 20px;max-width:none}#i-item mark{background:none;color:var(--red)}
+#i-pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+#i-pick button{display:flex;flex-direction:column;gap:4px;text-align:left;min-height:190px;padding:18px 16px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);opacity:1}
+#i-pick button:not(:disabled){cursor:pointer}#i-pick button:not(:disabled):hover{border-color:var(--ink)}
+#i-pick b{font-size:19px}#i-pick small{font-size:15px;color:var(--dim)}#i-pick .here{border-color:#1f8a72;box-shadow:0 0 0 2px #1f8a72}
+#i-pick span{display:grid;gap:8px;margin-top:12px}#i-pick i{font-style:normal;font-size:15px;line-height:1.5;padding:7px 10px;border-radius:8px;background:var(--soft)}
+#sipoc .rows .keep{display:block;content:""}
+@media(max-width:820px){#i-pick{grid-template-columns:minmax(0,1fr)}#i-pick button{min-height:0}#i-pick span:empty{display:none}}
+#sipoc .in>h3,#voc .in>h3,#problem .in>h3{margin-top:clamp(48px,5vw,68px)}#problem h3+.rows{margin-top:24px}#problem .stmt+.three{margin-top:28px}
 </style>
 </head>
 <body>
-<nav aria-label="單元導覽"><div class="in"><a href="../../index.html">品質實戰筆記</a><a href="#what">認識 DMAIC</a><a href="#define">六件事</a><a href="#problem">問題陳述</a><a href="#voc">顧客聲音</a><a href="#sipoc">SIPOC</a><a href="#scope">範圍</a><a href="#goal">目標</a><a href="#charter">專案章程</a><a href="#find">找碴</a><a href="#work">動手做</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+<nav aria-label="單元導覽"><div class="in"><a href="../../index.html">品質實戰筆記</a><a href="#what">認識 DMAIC</a><a href="#define">六件事</a><a href="#problem">問題陳述</a><a href="#voc">顧客聲音</a><a href="#sipoc">SIPOC</a><a href="#scope">範圍</a><a href="#goal">目標</a><a href="#charter">專案章程</a><a href="#find">找錯</a><a href="#work">動手做</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
 <div class="switch" role="navigation" aria-label="切換階段與案例"><div class="in">
-  <p class="st"><a class="all" href="../index.html">DMAIC 階段總覽</a><a href="../Define/index.html" aria-current="true">D 定義</a><a href="../Measure/index.html">M 量測</a></p>
+  <p class="st"><a class="all" href="../index.html">DMAIC 階段總覽</a><a href="../Define/index.html" aria-current="true">D 定義</a><a href="../Measure/index.html">M 量測</a><a href="../Analyze/index.html">A 分析</a></p>
   <p class="cs">案例：<a href="index.html" aria-current="page">披薩外送</a><a href="IC設計/index.html">IC 設計公司</a><a href="封裝測試/index.html">封裝測試廠</a></p>
 </div></div>
 
@@ -100,22 +114,36 @@
 
 <section id="problem"><div class="in">
   <h2>問題陳述：只寫事實，不寫猜測</h2>
-  <p>好的問題陳述像新聞報導，看完就知道發生什麼事。寫完後檢查有沒有混進這三種東西：</p>
+  <p>問題陳述像新聞報導，只說<strong>發生了什麼事</strong>：什麼時候、在哪裡、什麼問題、有多嚴重。</p>
+  <h3>先記住：不可以寫這三種東西</h3>
+  <ul class="rows pair">
+    <li><b>✗ 不可以寫原因</b><span>現在還沒有證據，寫了就是猜測。原因留到分析階段。</span></li>
+    <li><b>✗ 不可以寫解法</b><span>還不知道原因，就不知道什麼方法有效。解法留到改善階段。</span></li>
+    <li><b>✗ 不可以責怪人</b><span>被責怪的人會防備，不願意說實話。只寫發生的結果，不寫人的態度。</span></li>
+  </ul>
+  <h3>再看例子：這段話哪裡不適合？</h3>
+  <blockquote class="stmt">河堤店晚餐外送常遲到，<mark>因為外送員太少</mark>，<mark>店員也不用心</mark>，所以<mark>要多買兩台機車</mark>。</blockquote>
   <div class="three">
-    <div><h3>原因</h3>「因為外送員太少」是猜測。寫進去以後，大家就不會再找其他原因。原因留到分析階段。</div>
-    <div><h3>解法</h3>「需要多買兩台機車」是答案，不是問題。解法留到改善階段。</div>
-    <div><h3>責怪</h3>「店員不用心」會讓人防備，不願意說實話。要寫流程的結果，不要寫人的態度。</div>
+    <div><h3>「因為外送員太少」</h3><p><strong>這是原因。</strong></p><p>還沒查過，只是猜測。寫進去以後，大家就不會再找其他原因。</p></div>
+    <div><h3>「店員也不用心」</h3><p><strong>這是責怪。</strong></p><p>「不用心」是對人的評價，不是發生的事實。</p></div>
+    <div><h3>「要多買兩台機車」</h3><p><strong>這是解法。</strong></p><p>這是在說要做什麼，沒有說發生什麼問題。</p></div>
   </div>
+  <h3>把三種東西拿掉，再補上數字</h3>
+  <blockquote class="stmt good">11 月平日晚餐時段，河堤店 600 張外送單中，有 150 張超過 30 分鐘才送到。</blockquote>
   <div class="drill"><h3>練習：這樣寫可以嗎？</h3><div id="p-q"></div></div>
 </div></section>
 
 <section id="voc" class="soft"><div class="in">
   <h2>把顧客的話，變成量得出來的要求</h2>
-  <p>顧客說的話叫做<strong>顧客聲音</strong>（VOC，Voice of the Customer），可以從客訴、評論、訪談和現場觀察收集。其中對顧客最重要、又能量測的項目，叫做<strong>關鍵品質特性</strong>（CTQ，Critical to Quality）。</p>
+  <p>顧客說的話叫做<strong>顧客聲音</strong>（VOC，Voice of the Customer），可以從客訴、評論、訪談和現場觀察收集。</p>
+  <p>但是「好慢」、「冷掉了」只是感受，每個人的標準不同。要先換成大家都量得出來的要求，才能改善。</p>
+  <h3>什麼是 CTQ？</h3>
+  <blockquote class="stmt">CTQ 就是：顧客很在意，而且可以用數字檢查的要求。</blockquote>
+  <p>CTQ 是 Critical to Quality 的縮寫，中文叫做<strong>關鍵品質特性</strong>。從顧客的話換成 CTQ，要走三步：</p>
   <div class="scroll"><table class="stack"><thead><tr><th>客人說的話（VOC）</th><th>真正在意什麼</th><th>可以量測的要求（CTQ）</th></tr></thead><tbody>
     <tr><th scope="row">「等到肚子好餓！」</th><td>準時</td><td>從送出訂單到拿到披薩，30 分鐘以內</td></tr>
     <tr><th scope="row">「披薩都冷掉了。」</th><td>熱度</td><td>客人拿到時，披薩溫度在 60°C 以上</td></tr>
-    <tr><th scope="row">「我說過不要洋蔥。」</th><td>正確</td><td>餐點和訂單內容完全相同</td></tr>
+    <tr><th scope="row">「我說過不要洋蔥。」</th><td>正確</td><td>每 100 張訂單，送錯不超過 1 張</td></tr>
     <tr><th scope="row">「不知道還要等多久。」</th><td>安心</td><td>披薩離店後，2 分鐘內通知客人</td></tr>
   </tbody></table></div>
   <p>這次客訴最多的是「準時」，所以專案先處理第一項。</p>
@@ -126,7 +154,21 @@
       <div><b>從什麼時候開始算？</b><div class="picks" id="t-a" role="group" aria-label="起點"></div><b>算到什麼時候？</b><div class="picks" id="t-b" role="group" aria-label="終點"></div><div class="verdict" id="t-r" aria-live="polite"></div></div>
     </div>
   </div>
-  <div class="drill"><h3>練習：哪一個是好的 CTQ？</h3><div id="v-q"></div></div>
+  <h3>怎樣才算好的 CTQ？</h3>
+  <p>三個條件都要符合：</p>
+  <ul class="rows pair">
+    <li><b>1 顧客在意</b><span>回應的是顧客說的那件事，不是別的事。</span></li>
+    <li><b>2 量得出來</b><span>有數字，也說清楚量什麼。不同的人來量，結果都一樣。</span></li>
+    <li><b>3 是要求，不是解法</b><span>只說要達到什麼結果，不說要用什麼方法。</span></li>
+  </ul>
+  <h3>看例子：客人說「等到肚子好餓！」</h3>
+  <ul class="rows pair ctq">
+    <li><b>✗ 送餐要快一點</b><span><strong>量不出來。</strong>多快才算快？每個人想的都不一樣。</span></li>
+    <li><b>✗ 多請兩位外送員</b><span><strong>這是解法。</strong>沒有說客人應該多久拿到披薩。</span></li>
+    <li><b>✗ 披薩要在 60°C 以上</b><span><strong>不是客人說的事。</strong>有數字，但是客人這句話在意的是時間，不是熱度。</span></li>
+    <li class="yes"><b>✓ 從送出訂單到拿到披薩，30 分鐘以內</b><span><strong>三個條件都符合。</strong>是客人在意的時間，有數字，也沒有指定做法。</span></li>
+  </ul>
+  <div class="drill"><h3>練習：哪一個是好的 CTQ？</h3><p>用上面三個條件，一個一個檢查。</p><div id="v-q"></div></div>
 </div></section>
 
 <section id="sipoc"><div class="in">
@@ -140,10 +182,18 @@
     <li><b>C 顧客 Customer</b>誰收到結果？<br><strong>訂外送的客人</strong></li>
   </ul>
   <p><strong>不用照字母順序寫。</strong>先寫 P（4 到 7 個大步驟），再寫 O 和 C，最後寫 I 和 S，會比較好想。</p>
-  <div class="drill"><h3>練習：洗衣店的 SIPOC</h3>
-  <p id="i-no" class="note" style="margin:0" aria-live="polite"></p>
-  <p id="i-item" style="font-size:28px;font-weight:900;line-height:1.35;margin:4px 0"></p>
-  <div class="picks" id="i-pick"></div>
+  <h3>怎麼分是哪一種？先看它是動作、東西，還是人</h3>
+  <ul class="rows pair">
+    <li><b>是動作</b><span>放進 <strong>P 流程</strong>。例如「烘烤」。</span></li>
+    <li><b>是東西</b><span>開始做之前就需要的，是 <strong>I 輸入</strong>，例如「披薩盒」。<br class="keep">做完之後才有的，是 <strong>O 輸出</strong>，例如「烤好的披薩」。</span></li>
+    <li><b>是人或公司</b><span>提供東西的，是 <strong>S 供應者</strong>，例如「包材廠商」。<br class="keep">收到成果的，是 <strong>C 顧客</strong>，例如「訂外送的客人」。</span></li>
+  </ul>
+  <div class="drill"><h3>練習：幫洗衣店填好 SIPOC</h3>
+  <p>換一家店試試看。客人把髒襯衫送到洗衣店，店員洗好、燙平，再交還給客人。</p>
+  <p>下面一次出現一個項目，請按它應該放進的<strong>那一格</strong>。八題做完，洗衣店的 SIPOC 就填好了。</p>
+  <p id="i-no" class="note" aria-live="polite"></p>
+  <p id="i-item" aria-live="polite"></p>
+  <div id="i-pick" role="group" aria-label="SIPOC 的五格"></div>
   <p class="fb" id="i-fb" aria-live="polite"></p>
   <button class="btn main" id="i-next">下一題</button></div>
 </div></section>
@@ -194,10 +244,11 @@
 </div></section>
 
 <section id="find"><div class="in">
-  <h2>你來當審查主管：找出 5 個問題</h2>
-  <p>每個階段結束時都有<strong>關卡審查</strong>（Tollgate Review），通過才往下走。這份章程還不能過關，點出有問題的那一行。</p>
+  <h2>練習：這份專案章程，哪 5 句話有問題？</h2>
+  <p>披薩店的另一組人交來一份專案章程。裡面有 5 句話，犯了這一頁教過的錯。每個階段結束時，主管都會這樣檢查一次，通過才能往下走，這叫<strong>關卡審查</strong>（Tollgate Review）。</p>
+  <p>請逐句讀，覺得不對就按旁邊的<strong>「有問題」</strong>。答案和理由會直接出現在那句話下面。</p>
+  <div class="sheet" id="docs" data-title="披薩店的專案章程"></div>
   <p id="f-no" style="font-weight:900;font-size:19px" aria-live="polite"></p>
-  <div class="docs" id="docs"></div>
   <p class="fb" id="f-fb" aria-live="polite"></p>
   <div class="row"><button class="btn" id="f-hint">給我提示</button><button class="btn" id="f-reset">重新開始</button></div>
 </div></section>
@@ -252,12 +303,13 @@ const sig=()=>{const v=+$('#s-r').value;$('#s-o').textContent=v+' σ';$('#s-n').
 $('#s-r').oninput=sig;sig();
 
 /* ── 問題陳述 ── */
-const J=['可以，寫得清楚','不行，混進原因','不行，混進解法','不行，太模糊'];
+const J=['可以，只寫了事實','不行，寫了原因','不行，寫了解法','不行，責怪了人','不行，太模糊'];
 ask($('#p-q'),[
- ['「最近外送常常很慢，客人都不開心。」',J,3,'多慢？多常？哪家店？每個人的想像都不同，要補上數字、地點和時間。'],
+ ['「最近外送常常很慢，客人都不開心。」',J,4,'多慢？多常？哪家店？每個人的想像都不同，要補上數字、地點和時間。'],
  ['「因為外送員不夠，河堤店 11 月平日晚餐有 25% 的訂單遲到。」',J,1,'數字很好，但「外送員不夠」還沒有證據。也可能是烤爐太小，或接單太慢。'],
  ['「河堤店需要第二台烤爐，才能趕上晚餐的訂單。」',J,2,'這是在提議買設備。要先說明發生什麼問題，才知道烤爐是不是正確的答案。'],
- ['「11 月平日晚餐時段，河堤店 600 張外送單中有 150 張超過 30 分鐘才送到，退款約 3 萬元。」',J,0,'時間、地點、問題、嚴重程度和影響都有，而且全部是事實。']
+ ['「11 月平日晚餐，河堤店有 150 張外送單遲到，都是外送員太懶散。」',J,3,'前半句是事實，後半句在評價人的態度。刪掉後半句就可以了。'],
+ ['「11 月平日晚餐，河堤店有 25% 的外送單超過 30 分鐘才送到，退款約 3 萬元。」',J,0,'時間、地點、問題、嚴重程度和影響都有，而且全部是事實。']
 ]);
 
 /* ── 操作型定義 ── */
@@ -273,21 +325,23 @@ $('#t-b').onclick=e=>{const b=e.target.closest('button');if(b){tb=+b.dataset.i;t
 tim();
 
 ask($('#v-q'),[
- ['客人說：「客服電話都打不通。」',['客服態度要更好','電話在 20 秒內有人接聽','增加三位客服人員'],1,'「20 秒內接聽」量得出來，也對應客人在意的事。增加人手是解法，態度好則是另一件事。'],
- ['學生說：「營養午餐的湯都不熱。」',['湯送到教室時，溫度在 65°C 以上','湯要讓大家滿意','廚房要換新的保溫桶'],0,'說明了量什麼、在哪裡量、多少才合格。換保溫桶是解法。'],
- ['網購客人說：「收到的東西是壞的。」',['包裝要小心一點','使用更厚的紙箱','每 1,000 件包裹，破損不超過 2 件'],2,'有數字才能知道有沒有改善。「小心一點」沒有辦法量測。']
+ ['客人說：「客服電話都打不通。」',['客服態度要更好','電話在 20 秒內有人接聽','增加三位客服人員'],1,'「20 秒內接聽」量得出來，也對應客人在意的事。「增加客服人員」是解法；「態度更好」量不出來，也不是客人說的事。'],
+ ['學生說：「營養午餐的湯都不熱。」',['湯送到教室時，溫度在 65°C 以上','湯要讓大家滿意','廚房要換新的保溫桶'],0,'說明了量什麼、在哪裡量、多少才合格。「讓大家滿意」量不出來；「換保溫桶」是解法。'],
+ ['網購客人說：「收到的東西是壞的。」',['包裝要小心一點','使用更厚的紙箱','每 1,000 件包裹，破損不超過 2 件'],2,'有數字才能知道有沒有改善。「小心一點」量不出來；「更厚的紙箱」是解法。']
 ]);
 
-/* ── SIPOC 練習 ── */
-const IP=['S 供應者','I 輸入','P 流程','O 輸出','C 顧客'];
-const IQ=[['沾到咖啡的襯衫',1,'這是流程開始時收到、要被處理的東西。'],['分類、清洗、烘乾、熨燙',2,'這些是動作，也就是流程的大步驟。'],['賣洗衣精的廠商',0,'它提供流程需要的材料。'],['乾淨平整的襯衫',3,'這是流程做完後的成果。'],['等著穿襯衫上班的人',4,'他收到並使用流程的成果。'],['洗衣精和衣架',1,'這是流程需要用到的材料。提供的廠商才是供應者。'],['寫著取件時間的收據',3,'這也是流程產出、要交給客人的東西。'],['提供用電的電力公司',0,'它提供能源。電力是輸入，電力公司是供應者。']];
+/* ── SIPOC 練習：[項目, 正確的格子, 解說]，作答後放進正確的格子 ── */
+const IP=[['S 供應者','誰提供東西？'],['I 輸入','開始前需要什麼？'],['P 流程','做哪些動作？'],['O 輸出','做完後產出什麼？'],['C 顧客','誰收到成果？']];
+const IQ=[['沾到咖啡的襯衫',1,'它是東西，而且洗之前就要有，所以是輸入。'],['分類、清洗、烘乾、熨燙',2,'這些都是動作，所以是流程。'],['賣洗衣精的廠商',0,'它是公司，而且提供洗衣店需要的東西，所以是供應者。'],['乾淨平整的襯衫',3,'它是東西，而且洗完之後才有，所以是輸出。'],['等著穿襯衫上班的人',4,'他是人，而且收到洗好的襯衫，所以是顧客。'],['洗衣精和衣架',1,'它們是東西，而且開始前就需要，所以是輸入。賣洗衣精的廠商才是供應者。'],['寫著取件時間的收據',3,'它是東西，由洗衣店產出，再交給客人，所以是輸出。'],['提供用電的電力公司',0,'它是公司，而且提供電力，所以是供應者。電力本身才是輸入。']];
 let ii=0,ic=0,idn=false;
+$('#i-pick').innerHTML=IP.map((p,i)=>`<button data-n="${i}"><b>${p[0]}</b><small>${p[1]}</small><span></span></button>`).join('');
+const cells=$$('#i-pick button');
 const ino=()=>$('#i-no').textContent=`第 ${ii+1} / ${IQ.length} 題，目前答對 ${ic} 題`;
-$('#i-pick').innerHTML=IP.map((p,i)=>`<button class="btn" data-n="${i}">${p}</button>`).join('');
-const idraw=()=>{idn=false;ino();$('#i-item').textContent=IQ[ii][0];$('#i-fb').textContent='';$('#i-next').disabled=true;$('#i-next').textContent=ii===IQ.length-1?'看結果':'下一題';$$('#i-pick button').forEach(b=>{b.disabled=false;b.classList.remove('main')})};
-$('#i-pick').onclick=e=>{const b=e.target.closest('button');if(!b||idn)return;idn=true;const k=IQ[ii][1],ok=+b.dataset.n===k;if(ok)ic++;$('#i-fb').textContent=(ok?'答對了。':`不對，是「${IP[k]}」。`)+IQ[ii][2];$$('#i-pick button').forEach(x=>{x.disabled=+x.dataset.n!==k;x.classList.toggle('main',+x.dataset.n===k)});ino();$('#i-next').disabled=false};
-$('#i-next').onclick=()=>{if(ii<0){ii=ic=0;idraw();return}if(ii<IQ.length-1){ii++;idraw();return}
- $('#i-no').textContent='練習完成';$('#i-item').textContent=`答對 ${ic} / ${IQ.length} 題`;$('#i-fb').textContent=ic===IQ.length?'全部正確！':'分辨的方法：東西是輸入或輸出，人和公司是供應者或顧客，動作是流程。';$$('#i-pick button').forEach(b=>{b.disabled=true;b.classList.remove('main')});$('#i-next').textContent='再做一次';ii=-1};
+const idraw=()=>{idn=false;ino();$('#i-item').innerHTML=`<mark>「${IQ[ii][0]}」</mark>要放進哪一格？`;$('#i-fb').textContent='';$('#i-next').disabled=true;$('#i-next').textContent=ii===IQ.length-1?'看結果':'下一題';cells.forEach(b=>{b.disabled=false;b.className=''})};
+$('#i-pick').onclick=e=>{const b=e.target.closest('button');if(!b||idn)return;idn=true;const [name,k,why]=IQ[ii],ok=+b.dataset.n===k;if(ok)ic++;
+ $('#i-fb').textContent=(ok?'答對了。':`應該放進「${IP[k][0]}」。`)+why;cells.forEach((x,i)=>{x.disabled=true;x.className=i===k?'here':''});cells[k].querySelector('span').insertAdjacentHTML('beforeend',`<i>${name}</i>`);ino();$('#i-next').disabled=false};
+$('#i-next').onclick=()=>{if(ii<0){ii=ic=0;cells.forEach(b=>b.querySelector('span').innerHTML='');idraw();return}if(ii<IQ.length-1){ii++;idraw();return}
+ $('#i-no').textContent='練習完成';$('#i-item').textContent=`答對 ${ic} / ${IQ.length} 題，洗衣店的 SIPOC 填好了`;$('#i-fb').textContent=ic===IQ.length?'全部正確！':'再複習一次：動作是流程；東西是輸入或輸出；人和公司是供應者或顧客。';cells.forEach(b=>b.className='');$('#i-next').textContent='再做一次';ii=-1};
 idraw();
 
 /* ── 縮小範圍：[訂單, 遲到] ── */
@@ -318,7 +372,7 @@ const D=[
  ['時程',[['每週三開會檢查進度',0,'有固定的追蹤方式。'],['第一週先買兩台新機車',5,'還沒找到原因就先花錢。解法要等到改善階段，先試行有效再投入。']]]
 ];
 const HINT=['問題陳述裡，有沒有還沒證實的猜測？','看看 CTQ，你要怎麼量「快」？','比較問題發生的地方和專案的範圍。','目標有數字和期限嗎？','時程裡，有沒有太早出現的解法？'];
-finder(D,HINT);
+finder(D,HINT,['problem','voc','scope','goal','problem']);
 
 /* ── 專案章程的示範內容 ── */
 charter('qm-dmaic-define-v1','DMAIC專案章程.csv',{

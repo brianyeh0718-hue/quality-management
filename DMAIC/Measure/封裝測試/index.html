@@ -20,7 +20,7 @@
 <body>
 <nav aria-label="單元導覽"><div class="in"><a href="../../../index.html">品質實戰筆記</a><a href="#what">案例背景</a><a href="#clean">清理數據</a><a href="#msa">量得準嗎</a><a href="#strata">分組看</a><a href="#base">基準與直通率</a><a href="#gate">關卡審查</a><a href="#work">動手做</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
 <div class="switch" role="navigation" aria-label="切換階段與案例"><div class="in">
-  <p class="st"><a class="all" href="../../index.html">DMAIC 階段總覽</a><a href="../../Define/封裝測試/index.html">D 定義</a><a href="../../Measure/封裝測試/index.html" aria-current="true">M 量測</a></p>
+  <p class="st"><a class="all" href="../../index.html">DMAIC 階段總覽</a><a href="../../Define/封裝測試/index.html">D 定義</a><a href="../../Measure/封裝測試/index.html" aria-current="true">M 量測</a><a href="../../Analyze/封裝測試/index.html">A 分析</a></p>
   <p class="cs">案例：<a href="../index.html">披薩外送</a><a href="../IC設計/index.html">IC 設計公司</a><a href="../封裝測試/index.html" aria-current="page">封裝測試廠</a></p>
 </div></div>
 
@@ -108,9 +108,9 @@
 </div></section>
 
 <section id="gate" class="soft"><div class="in">
-  <h2>你來當審查主管：可以進入分析階段嗎？</h2>
-  <p>四個小組來做關卡審查。看看他們的數據，決定放行還是退回。</p>
-  <div class="drill"><h3>放行，還是退回？</h3><div id="gate-q"></div></div>
+  <h2>你來當審查主管：可以進入分析階段（Analyze）嗎？</h2>
+  <p>四個小組來做關卡審查。看看他們的數據，決定同意進入下一階段，還是退回修改。</p>
+  <div class="drill"><h3>同意進入下一階段，還是退回修改？</h3><div id="gate-q"></div></div>
 </div></section>
 
 
@@ -139,7 +139,7 @@
 
 <footer><div class="in"><p><a href="../../../index.html">回到品質實戰筆記</a></p>
 <p>案例與數字皆為教學用虛構資料，不能當作產品規格或測試標準。正式使用請以客戶要求和公司規定為準。</p>
-<p>其他案例：<a href="../index.html">案例一：披薩外送</a>、<a href="../IC設計/index.html">案例二：IC 設計公司</a>。上一階段：<a href="../../../DMAIC/Define/封裝測試/index.html">Define 的封裝測試案例</a>。相關單元：<a href="../../../MSA/index.html">MSA</a>、<a href="../../../Control%20Plan/index.html">Control Plan</a>。</p></div></footer>
+<p>其他案例：<a href="../index.html">案例一：披薩外送</a>、<a href="../IC設計/index.html">案例二：IC 設計公司</a>。上一階段：<a href="../../../DMAIC/Define/封裝測試/index.html">Define 的封裝測試案例</a>。下一階段：<a href="../../Analyze/封裝測試/index.html">Analyze 的封裝測試案例</a>。相關單元：<a href="../../../MSA/index.html">MSA</a>、<a href="../../../Control%20Plan/index.html">Control Plan</a>。</p></div></footer>
 
 <script src="../../共用/dmaic.js"></script>
 <script>
@@ -184,7 +184,7 @@ const Y0=[88.2,97,99],ry=()=>{const v=Y0.map((_,i)=>+$('#y-'+i).value);v.forEach
  $('#y-t').textContent=v.every((x,i)=>x===Y0[i])?'這是現況。每 100 顆約有 15 顆，至少在某一站要重來一次。':`和現況的 84.7% 相比，${Math.abs(r-84.7)<.05?'幾乎沒有改變':(r>84.7?'增加 ':'減少 ')+Math.abs(r-84.7).toFixed(1)+' 個百分點'}。`};
 Y0.forEach((_,i)=>$('#y-'+i).oninput=ry);$('#y-x').onclick=()=>{Y0.forEach((v,i)=>$('#y-'+i).value=v);ry()};ry();
 
-const G=['放行','退回修改'];
+const G=['同意進入下一階段','退回修改'];
 ask($('#gate-q'),[
  ['第一組：清理後的基準是 11.8%，排除的批號和理由都有紀錄，也完成重複測試。',G,0,'數據可信，別人也能檢查，可以進入分析階段。'],
  ['第二組：把重測比例超過 20% 的批號都刪掉，理由是「太不正常」。',G,1,'這是挑數據。異常的批號可能藏著最重要的線索，除非查明它不屬於這次的問題，否則要保留。'],

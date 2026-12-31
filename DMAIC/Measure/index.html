@@ -19,9 +19,9 @@
 </style>
 </head>
 <body>
-<nav aria-label="單元導覽"><div class="in"><a href="../../index.html">品質實戰筆記</a><a href="#what">六件事</a><a href="#map">拆流程</a><a href="#type">數據類型</a><a href="#plan">收集計畫</a><a href="#msa">量得準嗎</a><a href="#chart">看圖</a><a href="#base">基準</a><a href="#find">找碴</a><a href="#work">動手做</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+<nav aria-label="單元導覽"><div class="in"><a href="../../index.html">品質實戰筆記</a><a href="#what">六件事</a><a href="#map">拆流程</a><a href="#type">數據類型</a><a href="#plan">收集計畫</a><a href="#msa">量得準嗎</a><a href="#chart">看圖</a><a href="#base">基準</a><a href="#find">找錯</a><a href="#work">動手做</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
 <div class="switch" role="navigation" aria-label="切換階段與案例"><div class="in">
-  <p class="st"><a class="all" href="../index.html">DMAIC 階段總覽</a><a href="../Define/index.html">D 定義</a><a href="../Measure/index.html" aria-current="true">M 量測</a></p>
+  <p class="st"><a class="all" href="../index.html">DMAIC 階段總覽</a><a href="../Define/index.html">D 定義</a><a href="../Measure/index.html" aria-current="true">M 量測</a><a href="../Analyze/index.html">A 分析</a></p>
   <p class="cs">案例：<a href="index.html" aria-current="page">披薩外送</a><a href="IC設計/index.html">IC 設計公司</a><a href="封裝測試/index.html">封裝測試廠</a></p>
 </div></div>
 
@@ -142,10 +142,11 @@
 </div></section>
 
 <section id="find" class="soft"><div class="in">
-  <h2>你來當審查主管：找出 5 個問題</h2>
-  <p>另一組的收集計畫還不能過關。點出有問題的那一行。</p>
+  <h2>練習：這份收集計畫，哪 5 句話有問題？</h2>
+  <p>披薩店的另一組人交來一份數據收集計畫。裡面有 5 句話，犯了這一頁教過的錯。</p>
+  <p>請逐句讀，覺得不對就按旁邊的<strong>「有問題」</strong>。答案和理由會直接出現在那句話下面。</p>
+  <div class="sheet" id="docs" data-title="外送時間的數據收集計畫"></div>
   <p id="f-no" style="font-weight:900;font-size:19px" aria-live="polite"></p>
-  <div class="docs" id="docs"></div>
   <p class="fb" id="f-fb" aria-live="polite"></p>
   <div class="row"><button class="btn" id="f-hint">給我提示</button><button class="btn" id="f-reset">重新開始</button></div>
 </div></section>
@@ -177,7 +178,7 @@
 
 <footer><div class="in"><p><a href="../../index.html">回到品質實戰筆記</a></p>
 <p>案例與數字皆為教學用虛構資料，不能當作產品規格或測試標準。正式使用請以客戶要求和公司規定為準。</p>
-<p>其他案例：<a href="IC設計/index.html">案例二：IC 設計公司</a>、<a href="封裝測試/index.html">案例三：封裝測試廠</a>。上一階段：<a href="../Define/index.html">Define 定義</a>。</p>
+<p>其他案例：<a href="IC設計/index.html">案例二：IC 設計公司</a>、<a href="封裝測試/index.html">案例三：封裝測試廠</a>。上一階段：<a href="../Define/index.html">Define 定義</a>。下一階段：<a href="../Analyze/index.html">Analyze 分析</a>。</p>
 <p>參考資料：<a href="https://www.isixsigma.com/methodology/six-sigma-dmaic/">iSixSigma：DMAIC 各階段</a>；<a href="https://pressbooks.ulib.csuohio.edu/applyingleansixsigmaoe/chapter/chapter-6-the-dmaic-methodology/">克里夫蘭州立大學：DMAIC 方法</a>；<a href="https://en.wikipedia.org/wiki/Defects_per_million_opportunities">維基百科 DPMO 條目</a>。相關單元：<a href="../../MSA/index.html">MSA</a>、<a href="../../SPC/index.html">SPC</a>。</p></div></footer>
 
 <script src="../共用/dmaic.js"></script>
@@ -244,7 +245,7 @@ finder([
  ['分層資料',[['日期和星期',0,'可以看出哪一天比較嚴重。'],['外送員代號和距離先不記，之後再回想',4,'事後很難補。收集的時候就要一起記下來。']]],
  ['量測檢查',[['規定按鍵時機，並讓外送員練習一次',0,'先讓大家做法一致，很好。'],['系統是新買的，不需要抽查',5,'新系統也可能被用錯。要和碼錶實測比較，才知道準不準。']]],
  ['基準',[['用這四週的結果當作改善前的基準',0,'之後可以用同樣方法比較。'],['算出 DPMO 和標準差水準',0,'方便和其他流程比較。']]]
-],['有沒有把可以量的東西，變成只能勾選？','每個外送員按鍵的時機一樣嗎？','收到的訂單能代表全部嗎？','有沒有現在不記，之後就補不回來的資料？','有沒有還沒檢查就相信的數字？']);
+],['有沒有把可以量的東西，變成只能勾選？','每個外送員按鍵的時機一樣嗎？','收到的訂單能代表全部嗎？','有沒有現在不記，之後就補不回來的資料？','有沒有還沒檢查就相信的數字？'],['type','plan','plan','plan','msa']);
 
 charter('qm-dmaic-measure-v1','DMAIC數據收集計畫.csv',{
  q:'河堤店平日晚餐的外送，從送出訂單到拿到披薩要多久？有多少超過 30 分鐘？',

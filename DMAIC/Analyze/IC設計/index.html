@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DMAIC Analyze 案例：IC 設計公司</title>
+<meta name="description" content="用晶圓邊緣待機電流過高的案例，學 IC 設計公司怎麼做 DMAIC 的 Analyze 階段。">
+<link rel="icon" href="../../../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../../共用/base.css">
+<link rel="stylesheet" href="../../共用/dmaic.css">
+<style>
+:root{--hero:#8bd3dd}
+.bars div{grid-template-columns:9em minmax(0,1fr) 4em}
+@media(max-width:600px){.bars div{grid-template-columns:minmax(0,1fr) auto}}
+</style>
+</head>
+<body>
+<nav aria-label="單元導覽"><div class="in"><a href="../../../index.html">品質實戰筆記</a><a href="#what">線索</a><a href="#rule">刪嫌疑</a><a href="#corr">散布圖</a><a href="#model">迴歸</a><a href="#fa">故障分析</a><a href="#proof">確認</a><a href="#find">找錯</a><a href="#work">動手做</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
+<div class="switch" role="navigation" aria-label="切換階段與案例"><div class="in">
+  <p class="st"><a class="all" href="../../index.html">DMAIC 階段總覽</a><a href="../../Define/IC設計/index.html">D 定義</a><a href="../../Measure/IC設計/index.html">M 量測</a><a href="../../Analyze/IC設計/index.html" aria-current="true">A 分析</a></p>
+  <p class="cs">案例：<a href="../index.html">披薩外送</a><a href="../IC設計/index.html" aria-current="page">IC 設計公司</a><a href="../封裝測試/index.html">封裝測試廠</a></p>
+</div></div>
+
+<header class="hero case"><div class="in">
+  <div class="top">
+    <div>
+      <h1>IC 設計 Analyze：<br>為什麼偏偏是邊緣？</h1>
+      <p>晶圓邊緣的淘汰比例是 7.9%，中間只有 1.2%。團隊發現，邊緣的電晶體做得比較短，待機電流也比較高。這就是原因嗎？</p>
+    </div>
+    <svg viewBox="0 0 420 230" role="img" aria-label="散布圖。閘極長度越短，待機電流越高。邊緣的點集中在左上方，中間的點集中在右下方。">
+      <rect width="420" height="230" rx="12" fill="#e9f8f9"/><path d="M48 20V196H404" fill="none" stroke="#0c2e29" stroke-width="3"/><circle cx="290" cy="128" r="6" fill="#1f6f5c"/><circle cx="292" cy="142" r="6" fill="#1f6f5c"/><circle cx="347" cy="155" r="6" fill="#1f6f5c"/><circle cx="257" cy="122" r="6" fill="#1f6f5c"/><circle cx="322" cy="140" r="6" fill="#1f6f5c"/><circle cx="257" cy="122" r="6" fill="#1f6f5c"/><circle cx="361" cy="160" r="6" fill="#1f6f5c"/><circle cx="333" cy="130" r="6" fill="#1f6f5c"/><circle cx="368" cy="138" r="6" fill="#1f6f5c"/><circle cx="310" cy="140" r="6" fill="#1f6f5c"/><circle cx="339" cy="155" r="6" fill="#1f6f5c"/><circle cx="318" cy="135" r="6" fill="#1f6f5c"/><circle cx="304" cy="132" r="6" fill="#1f6f5c"/><circle cx="331" cy="160" r="6" fill="#1f6f5c"/><circle cx="288" cy="140" r="6" fill="#1f6f5c"/><circle cx="316" cy="130" r="6" fill="#1f6f5c"/><circle cx="347" cy="152" r="6" fill="#1f6f5c"/><circle cx="329" cy="150" r="6" fill="#1f6f5c"/><circle cx="314" cy="140" r="6" fill="#1f6f5c"/><circle cx="394" cy="162" r="6" fill="#1f6f5c"/><circle cx="329" cy="145" r="6" fill="#1f6f5c"/><circle cx="308" cy="165" r="6" fill="#1f6f5c"/><circle cx="331" cy="125" r="6" fill="#1f6f5c"/><circle cx="310" cy="138" r="6" fill="#1f6f5c"/><circle cx="314" cy="152" r="6" fill="#1f6f5c"/><circle cx="316" cy="130" r="6" fill="#1f6f5c"/><circle cx="388" cy="158" r="6" fill="#1f6f5c"/><circle cx="326" cy="145" r="6" fill="#1f6f5c"/><circle cx="169" cy="92" r="6" fill="#c41e34"/><circle cx="185" cy="80" r="6" fill="#c41e34"/><circle cx="228" cy="113" r="6" fill="#c41e34"/><circle cx="154" cy="83" r="6" fill="#c41e34"/><circle cx="142" cy="70" r="6" fill="#c41e34"/><circle cx="244" cy="138" r="6" fill="#c41e34"/><circle cx="115" cy="98" r="6" fill="#c41e34"/><circle cx="150" cy="90" r="6" fill="#c41e34"/><circle cx="185" cy="130" r="6" fill="#c41e34"/><circle cx="238" cy="125" r="6" fill="#c41e34"/><circle cx="132" cy="80" r="6" fill="#c41e34"/><circle cx="83" cy="70" r="6" fill="#c41e34"/>
+      <g font-size="15" font-weight="700" fill="#0c2e29"><text x="226" y="219" text-anchor="middle">閘極長度：短 → 長</text><text transform="translate(30 108) rotate(-90)" text-anchor="middle">待機電流 →</text><text x="205" y="52" fill="#c41e34">邊緣</text><text x="352" y="94" fill="#1f6f5c">中間</text></g>
+    </svg>
+  </div>
+  <div class="picks" id="h-pick" role="group" aria-label="選擇 Analyze 的六件事"></div>
+  <dl class="line" id="h-line" aria-live="polite"></dl>
+</div></header>
+
+<main>
+<section id="what"><div class="in">
+  <h2>從線索出發，不從責任出發</h2>
+  <p>在 <a class="in-text" href="../../../DMAIC/Measure/IC設計/index.html">Measure 階段</a>，團隊統一了兩家封測廠的量法，確認真正的淘汰比例是 3.2%，而且集中在晶圓邊緣。</p>
+  <p>看到邊緣，很容易就說「是晶圓廠的問題」。但是 IC 設計公司還有另一個線索：<strong>上一代產品在同一條產線生產，淘汰比例只有 1.2%</strong>。</p>
+  <div class="three">
+    <div><h3>哪裡有，哪裡沒有</h3>邊緣高，中間低。</div>
+    <div><h3>什麼時候有</h3>每一批都有，不是某一批突然發生。</div>
+    <div><h3>哪個產品有</h3>新一代有，同產線的上一代不明顯。</div>
+  </div>
+  <p>把「有」和「沒有」放在一起比較，叫做<strong>是／不是分析</strong>（Is / Is Not）。真正的原因，必須能同時解釋兩邊。</p>
+  <p class="note">還不熟悉 Analyze 的六件事，可以先看<a class="in-text" href="../index.html#what">案例一：披薩外送</a>。</p>
+</div></section>
+
+<section id="rule" class="soft"><div class="in">
+  <h2>第一步：讓線索幫你刪掉嫌疑</h2>
+  <p>好的原因要能解釋<strong>全部</strong>的線索。只要有一項說不通，就先放到後面。</p>
+  <div class="panel"><h3>哪些假設還值得查？</h3>
+    <p>對照三個線索，選出<strong>應該留下來繼續查</strong>的假設。</p>
+    <div class="scroll"><table class="stack pick-table" id="hy"><thead><tr><th>假設</th><th>集中在邊緣？</th><th>每一批都有？</th><th>上一代不明顯？</th><th>你的判斷</th></tr></thead><tbody></tbody></table></div>
+    <div class="row"><button class="btn main" id="hy-go">檢查答案</button><button class="btn" id="hy-reset">重新選擇</button></div>
+    <p class="fb" id="hy-fb" aria-live="polite"></p>
+  </div>
+  <p>留下來的兩項，一個在晶圓廠，一個在設計公司。它們很可能<strong>要同時存在</strong>，問題才會出現。</p>
+</div></section>
+
+<section id="corr"><div class="in">
+  <h2>第二步：哪一個製程參數和電流有關？</h2>
+  <p>晶圓廠在每片晶圓上，都會量測幾個測試用的小電路，叫做<strong>晶圓允收測試</strong>（WAT，Wafer Acceptance Test）。團隊把這些數據和待機電流放在一起，畫成<strong>散布圖</strong>。</p>
+  <div class="panel"><h3>換一個參數看看</h3>
+    <div class="picks" id="c-pick" role="group" aria-label="選擇製程參數"></div>
+    <svg id="c-svg" viewBox="0 0 640 300" role="img" style="display:block;width:100%;margin-top:32px;color:var(--ink)"></svg>
+    <div class="verdict" id="c-r" aria-live="polite"></div>
+  </div>
+  <p><strong>相關係數</strong>（r）在 −1 到 1 之間。越接近 −1 或 1，兩者越像一條直線；接近 0，就看不出直線關係。</p>
+</div></section>
+
+<section id="model" class="soft"><div class="in">
+  <h2>第三步：算算看，解釋得了多少？</h2>
+  <p>閘極（Gate）是電晶體的開關。太短的時候，就算關起來也容易漏電。團隊用數據畫出一條線，估計長度改變時，待機電流會變多少。這叫做<strong>迴歸分析</strong>（Regression）。</p>
+  <div class="panel"><h3>拉拉看：閘極變短會怎樣？</h3>
+    <div class="calc">
+      <div><label for="l-l">閘極長度<output id="l-o"></output></label><input type="range" id="l-l" min="170" max="184" step="1" value="180"><p id="l-t" aria-live="polite"></p><p class="note">算法：平均電流 = 0.58 + 0.0208 ×（180 − 長度）。標準差用 0.184 µA，假設接近常態分布。只適用在這個範圍，不能一直往外推。</p></div>
+      <div class="res" aria-live="polite"><p>預估淘汰比例</p><div class="big" id="l-n"></div><p id="l-w"></p></div>
+    </div>
+  </div>
+  <p>中間平均是 180 奈米，邊緣是 172 奈米。算出來大約是 1.1% 和 8.4%，和實際的 1.2%、7.9% 很接近，表示長度可以解釋大部分的差別。</p>
+</div></section>
+
+<section id="fa"><div class="in">
+  <h2>第四步：打開晶片，看漏電在哪裡</h2>
+  <p>統計只能告訴我們「有關係」。要知道<strong>怎麼發生的</strong>，需要<strong>故障分析</strong>（FA，Failure Analysis）。</p>
+  <ol class="flow">
+    <li><b>找位置</b>用微光顯微鏡，看哪裡漏電發光</li>
+    <li class="hot"><b>對照電路</b>亮點在待機時也不關的電路</li>
+    <li><b>量尺寸</b>用電子顯微鏡，確認那裡的閘極較短</li>
+    <li><b>模擬</b>把長度縮短，算出的電流也變高</li>
+  </ol>
+  <p>團隊再比較兩代產品的設計，發現新一代為了省面積，把這個電路改用<strong>最短的電晶體</strong>。上一代用的比較長，所以同樣差 8 奈米，影響小很多。</p>
+  <div class="two">
+    <div><h3>晶圓廠這邊</h3>邊緣的閘極短了 8 奈米，但是仍在雙方約定的規格內。晶圓廠沒有違反規定。</div>
+    <div><h3>設計公司這邊</h3>待機電路用了最短的電晶體，模擬時沒有檢查「邊緣最短」加上「待機電流」的狀況。</div>
+  </div>
+</div></section>
+
+<section id="proof" class="soft"><div class="in">
+  <h2>第五步：故意做短，確認它真的是原因</h2>
+  <p>團隊請晶圓廠做一批<strong>分批實驗</strong>（Split Lot）：同一批晶圓分成三組，只改閘極長度，其他條件都一樣，再比較<strong>晶圓中間</strong>的晶片。</p>
+  <div class="panel"><h3>晶圓中間的淘汰比例</h3>
+    <div class="picks" id="s-pick" role="group" aria-label="晶圓中間的淘汰比例"></div>
+    <dl class="bars" id="s-bars"></dl>
+    <div class="verdict" id="s-r" aria-live="polite"></div>
+  </div>
+  <p>中間的晶片原本很少被淘汰，把長度做短之後，就和邊緣一樣高。這證明關鍵是<strong>長度</strong>，不是「邊緣」這個位置。</p>
+  <div class="drill"><h3>練習：這些結論可以寫進報告嗎？</h3><div id="v-q"></div></div>
+</div></section>
+
+<section id="find"><div class="in">
+  <h2>練習：這份分析報告，哪 5 句話有問題？</h2>
+  <p>另一組 IC 設計團隊交來一份分析報告。裡面有 5 句話，犯了這一頁教過的錯。</p>
+  <p>請逐句讀，覺得不對就按旁邊的<strong>「有問題」</strong>。答案和理由會直接出現在那句話下面。</p>
+  <div class="sheet" id="docs" data-title="待機電流原因分析報告"></div>
+  <p id="f-no" style="font-weight:900;font-size:19px" aria-live="polite"></p>
+  <p class="fb" id="f-fb" aria-live="polite"></p>
+  <div class="row"><button class="btn" id="f-hint">給我提示</button><button class="btn" id="f-reset">重新開始</button></div>
+</div></section>
+
+
+<section id="work"><div class="in">
+  <h2>動手做：IC 設計公司的原因驗證表</h2>
+  <div class="intro"><p>這是本案例的示範（虛構資料），<strong>其中有兩格故意沒寫好</strong>。看每一欄的提醒，試著改到全部通過。也可以換成空白表，寫別的題目。內容存在這台電腦的瀏覽器裡。</p></div>
+  <div class="verdict" id="w-sum" aria-live="polite"></div>
+  <div class="row"><button class="btn" id="b-undo">復原</button><button class="btn" id="b-blank">換成空白表</button><button class="btn" id="b-demo">載入示範</button><button class="btn" id="b-csv">下載 CSV</button><button class="btn" id="b-print">列印</button></div>
+  <div class="rep" id="rep"></div>
+  <p class="note">提醒只檢查有沒有數字和常見用語，不能判斷內容對不對。人員請寫職稱，不必寫姓名。</p>
+</div></section>
+
+<section id="trap" class="soft"><div class="in">
+  <h2>IC 設計公司做 Analyze 常見的錯誤</h2>
+  <ul class="gap">
+    <li><h3>看到邊緣，就說是晶圓廠的錯</h3>同一條產線的上一代產品沒事。設計和製程要一起看。</li>
+    <li><h3>只看統計，不看晶片</h3>相關係數很高，也要知道漏電在哪裡、怎麼發生。故障分析可以補上這一段。</li>
+    <li><h3>只看晶片，不看統計</h3>一顆晶片的照片很有說服力，但是不一定代表大多數。兩種證據要對得上。</li>
+    <li><h3>一次比較太多參數</h3>總會有幾個剛好看起來有關。先用工程知識挑選，再用新數據驗證。</li>
+    <li><h3>模擬沒有包含真實的差異</h3>只模擬平均值，看不到邊緣會發生什麼。設計檢查要包含最差的狀況。</li>
+  </ul>
+</div></section>
+
+<section id="quiz"><div class="in" style="max-width:900px"><h2>測驗：六題確認學會了</h2><div id="qs"></div><p id="q-score" aria-live="polite" style="font-weight:900;font-size:22px"></p><button class="btn" id="q-reset">重新作答</button></div></section>
+</main>
+
+<footer><div class="in"><p><a href="../../../index.html">回到品質實戰筆記</a></p>
+<p>案例與數字皆為教學用虛構資料，不能當作產品規格或測試標準。正式使用請以客戶要求和公司規定為準。</p>
+<p>其他案例：<a href="../index.html">案例一：披薩外送</a>、<a href="../封裝測試/index.html">案例三：封裝測試廠</a>。上一階段：<a href="../../../DMAIC/Measure/IC設計/index.html">Measure 的 IC 設計案例</a>。相關單元：<a href="../../../DOE/index.html">DOE</a>、<a href="../../../FMEA/IC設計/index.html">FMEA 的 IC 設計案例</a>。</p></div></footer>
+
+<script src="../../共用/dmaic.js"></script>
+<script>
+{
+const PTS=[[178.2,0.65],[178.3,0.59],[181.0,0.54],[176.6,0.67],[179.8,0.6],[176.6,0.67],[181.7,0.52],[180.3,0.64],[182.0,0.61],[179.2,0.6],[180.6,0.54],[179.6,0.62],[178.9,0.63],[180.2,0.52],[178.1,0.6],[179.5,0.64],[181.0,0.55],[180.1,0.56],[179.4,0.6],[183.3,0.51],[180.1,0.58],[179.1,0.5],[180.2,0.66],[179.2,0.61],[179.4,0.55],[179.5,0.64],[183.0,0.53],[180.0,0.58],[172.3,0.79],[173.1,0.84],[175.2,0.71],[171.6,0.83],[171.0,0.88],[176.0,0.61],[169.7,0.77],[171.4,0.8],[173.1,0.64],[175.7,0.66],[170.5,0.84],[168.1,0.88]];
+steps([
+ ['列出可能原因','有哪些可能？','從晶圓製造、封裝、測試和電路設計四方面，各列出可能的原因。','可能原因清單'],
+ ['寫成假設','如果是真的，應該看到什麼？','每個假設都要能解釋：集中在邊緣、每批都有、上一代不明顯。','留下兩個假設'],
+ ['用數據比較','哪個參數和電流有關？','把晶圓允收測試的參數和待機電流畫成散布圖，閘極長度的關係最明顯。','散布圖和相關係數'],
+ ['排除其他可能','是長度，還是邊緣的其他差別？','氧化層厚度和金屬電阻看不出明顯關係，先放到後面。','排除的項目和理由'],
+ ['追問為什麼','為什麼這一代特別敏感？','故障分析找到漏電的電路，發現新設計用了最短的電晶體。','漏電位置和設計差異'],
+ ['確認原因','改變長度，結果會跟著變嗎？','做分批實驗，把晶圓中間的閘極故意做短，淘汰比例升到 8.1%。','有證據的根本原因']
+],'IC 設計公司怎麼做');
+
+marker('hy',[
+ ['某一批晶圓做壞了','不一定','✗ 每批都有','不一定',0,'每一批都有，所以不是某一批的偶發問題。'],
+ ['邊緣的製程尺寸和中間不同','✓','✓','單獨看說不通',1,'能解釋位置和批次。但是還要搭配別的條件，才能解釋上一代為什麼沒事。'],
+ ['測試機接觸不良','✗ 測試時已切開','不一定','不一定',0,'封裝後才做最終測試，測試機分不出晶片原本在邊緣還是中間。'],
+ ['新設計的待機電路太敏感','單獨看說不通','✓','✓',1,'能解釋為什麼只有新一代。和製程尺寸一起看，三個線索就都說得通。'],
+ ['客戶使用方式不對','✗ 還沒出貨','✗ 還沒出貨','不一定',0,'問題在出貨前就量到了，和客戶使用無關。']
+].map(r=>[r.slice(0,4),r[4],r[5]]),'留下「邊緣尺寸不同」和「電路太敏感」。先刪掉說不通的，才不會什麼都查。');
+
+/* ── 散布圖：前 28 點在中間，後 12 點在邊緣 ── */
+const CP=[['閘極長度','奈米',p=>p[0],'關係很明顯','越短，電流越高。邊緣的點也剛好集中在比較短的那一邊。'],
+ ['氧化層厚度','奈米',(p,i)=>+(4+((i*37)%19-9)*.011).toFixed(3),'看不出明顯關係','點散得到處都是，邊緣和中間也混在一起。先放到後面。'],
+ ['金屬電阻','毫歐姆',(p,i)=>+(62+((i*23)%17-8)*.5).toFixed(1),'看不出明顯關係','電阻高低和待機電流沒有明顯關係，也先放到後面。']];
+const corr=(x,y)=>{const n=x.length,a=x.reduce((s,v)=>s+v)/n,b=y.reduce((s,v)=>s+v)/n;let p=0,q=0,r=0;x.forEach((v,i)=>{p+=(v-a)*(y[i]-b);q+=(v-a)**2;r+=(y[i]-b)**2});return p/Math.sqrt(q*r)};
+picks('#c-pick',CP.map(c=>c[0]),i=>{const c=CP[i],x=PTS.map(c[2]),y=PTS.map(p=>p[1]),lo=Math.min(...x),hi=Math.max(...x),r=corr(x,y);
+ $('#c-svg').innerHTML='<path d="M60 14V244H626" fill="none" stroke="currentColor" stroke-width="2"/>'+x.map((v,j)=>`<circle cx="${(80+(v-lo)/(hi-lo)*525).toFixed(0)}" cy="${(236-(y[j]-.4)*400).toFixed(0)}" r="7" fill="${j>27?'#c41e34':'#1f8a72'}" stroke="var(--bg)"/>`).join('')
+ +`<g font-size="16" fill="currentColor"><text x="80" y="266">${lo}</text><text x="605" y="266" text-anchor="end">${hi}</text><text x="342" y="290" text-anchor="middle" font-weight="700">${c[0]}（${c[1]}）</text><text transform="translate(28 130) rotate(-90)" text-anchor="middle" font-weight="700">待機電流（µA）</text></g><g font-size="16" font-weight="700" fill="currentColor"><circle cx="470" cy="20" r="7" fill="#c41e34"/><text x="484" y="26">邊緣</text><circle cx="550" cy="20" r="7" fill="#1f8a72"/><text x="564" y="26">中間</text></g>`;
+ $('#c-svg').setAttribute('aria-label',`${c[0]}和待機電流的散布圖，相關係數 ${r.toFixed(2)}`);
+ $('#c-r').innerHTML=`<b>${c[3]}（r = ${r.toFixed(2).replace('-','−')}）</b>${c[4]}`});
+
+/* ── 迴歸 ── */
+const lk=()=>{const L=+$('#l-l').value,m=.58+(180-L)*.0208,f=(1-cdf((1-m)/.184))*100;$('#l-o').textContent=L+' 奈米';$('#l-n').textContent=f.toFixed(1)+'%';$('#l-w').textContent=`平均電流約 ${m.toFixed(2)} µA`;
+ $('#l-t').textContent=L===180?'這是晶圓中間的平均長度。':L===172?'這是晶圓邊緣的平均長度，只短了不到 5%。':f<=1.5?'在 1.5% 以下，符合專案目標。':'超過 1.5%，不符合專案目標。'};
+$('#l-l').oninput=lk;lk();
+
+/* ── 分批實驗 ── */
+const SP=[['照平常做',1.2,'和原本一樣','這一組是對照組。沒有它，就不知道這批晶圓本來的狀況。'],['故意做短 8 奈米',8.1,'中間也變得和邊緣一樣','位置沒有變，只改長度，淘汰比例就升高。'],['故意做長 4 奈米',.4,'淘汰變得更少','往另一個方向改，結果也往另一個方向走，證據更完整。']];
+picks('#s-pick',SP.map(s=>s[0]),i=>{bars('#s-bars',SP.map((s,j)=>[s[0],s[1],s[1].toFixed(1)+'%',j===i]),9);$('#s-r').innerHTML=`<b>${SP[i][2]}</b>${SP[i][3]}`});
+
+const YN=['可以','證據還不夠','不可以，說錯了'];
+ask($('#v-q'),[
+ ['「在相同條件下，閘極越短，待機電流越高。」',YN,0,'散布圖、故障分析和分批實驗都支持。'],
+ ['「晶圓廠違反規格，應該負全部責任。」',YN,2,'邊緣的尺寸仍在規格內。設計的敏感度也是原因的一部分。'],
+ ['「加長電晶體以後，就一定能達到 1.5% 的目標。」',YN,1,'方向合理，但是還沒試過，也不知道面積和速度會不會受影響。這要在 Improve 階段確認。']
+]);
+
+finder([
+ ['線索整理',[['列出有問題和沒問題的位置、批次和產品',0,'同時看兩邊，才能刪掉說不通的假設。'],['上一代產品沒有問題，所以不用放進來比較',1,'沒有問題的那一邊，正是最好的線索。要一起比較。']]],
+ ['相關分析',[['畫出散布圖，再計算相關係數',0,'先看圖，才不會被單一數字騙了。'],['比較 60 個參數，挑出最高的一個，直接當成原因',2,'一次比很多個，總會有幾個剛好看起來有關。要用新的數據再驗證。']]],
+ ['故障分析',[['選了淘汰和合格的晶片一起比較',0,'有對照，才知道差別在哪裡。'],['只分析 1 顆晶片，就代表全部',3,'一顆可能是特例。要多看幾顆，並確認和統計結果一致。']]],
+ ['實驗',[['保留一組照平常條件做的晶圓',0,'有對照組，才能比較。'],['同時改變閘極長度和氧化層厚度',4,'兩個一起改，就分不出是誰造成的。要分開改，或事先做好實驗設計。']]],
+ ['結論',[['同時寫出製程差異和設計敏感度',0,'完整說明兩個條件，之後才有不同的改法可以選。'],['根本原因：設計工程師經驗不足',5,'這是在責怪人。要寫流程缺了什麼，例如設計檢查沒有包含這個狀況。']]]
+],['沒有問題的產品，能不能提供線索？','比較很多項目時，會不會有剛好看起來有關的？','一顆晶片可以代表全部嗎？','實驗一次改了幾個條件？','結論是在說流程，還是在說人？'],['what','corr','fa','proof','fa']);
+
+charter('qm-dmaic-analyze-ic-v1','DMAIC原因驗證表_IC設計.csv',{
+ prob:'新一代 PMIC 待機電流淘汰比例 3.2%。晶圓邊緣 7.9%，中間 1.2%。',
+ list:'閘極長度、氧化層厚度、金屬電阻、測試接觸不良、待機電路太敏感。',
+ hyp:'可能和製程有關。',
+ data:'比較 40 個位置的製程參數和待機電流，閘極長度的關係最明顯。',
+ out:'某一批做壞（每批都有）、測試接觸不良（無法解釋邊緣）、氧化層厚度（看不出關係）。',
+ mix:'把晶圓中間的閘極故意做短，排除「邊緣」本身的其他差別。',
+ root:'設計工程師不小心用了太短的電晶體。',
+ conf:'分批實驗：中間正常 1.2%，做短 8 奈米變成 8.1%，做長 4 奈米變成 0.4%。',
+ size:'如果邊緣能和中間一樣，整體淘汰比例大約可以從 3.2% 降到 1.2%。'
+},CAUSE,CAUSEDONE,'原因有證據了');
+
+exam([
+ ['為什麼要把「沒有問題」的上一代產品也放進來比較？',['讓報告比較長','真正的原因要能解釋為什麼它沒事','為了證明新設計很差'],1,'有和沒有的差別，就是縮小範圍的線索。'],
+ ['閘極長度和待機電流的相關係數接近 −0.9。這表示什麼？',['長度越短，電流通常越高','兩者沒有關係','長度一定是唯一的原因'],0,'負號表示方向相反。相關很強，但還要用其他證據確認因果。'],
+ ['分批實驗為什麼要保留一組照平常做的晶圓？',['比較省錢','剛好有剩','作為對照，才知道改變帶來多少差別'],2,'沒有對照組，就分不出是實驗條件，還是這批晶圓本來就不同。'],
+ ['一次比較 60 個製程參數，有 3 個的 p 值小於 5%。該怎麼想？',['三個都是原因','光靠運氣就可能出現約 3 個，要再驗證','數據一定有錯'],1,'60 × 5% = 3。比較越多項，越容易碰到巧合。'],
+ ['邊緣的尺寸在規格內，但是新產品仍然被淘汰。根本原因怎麼寫比較好？',['晶圓廠做錯了','運氣不好','製程的正常差異，加上待機電路對它太敏感'],2,'寫出兩個條件，改善時就能選擇從設計、製程或規格著手。'],
+ ['確認原因之後，下一步是什麼？',['在 Improve 階段比較不同改法的效果、成本和副作用','要求晶圓廠賠償','把規格放寬，讓數字變好看'],0,'例如加長電晶體會占用更多面積，要一起評估。']
+]);
+}
+</script>
+<!-- 瀏覽人次統計（GoatCounter，不使用 cookie） -->
+<script data-goatcounter="https://brianyehquality-class.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

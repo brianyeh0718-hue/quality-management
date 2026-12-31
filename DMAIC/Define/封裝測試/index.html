@@ -21,7 +21,7 @@
 <body>
 <nav aria-label="單元導覽"><div class="in"><a href="../../../index.html">品質實戰筆記</a><a href="#what">案例背景</a><a href="#metric">良率算法</a><a href="#voc">顧客聲音</a><a href="#sipoc">SIPOC</a><a href="#scope">範圍</a><a href="#goal">目標</a><a href="#gate">關卡審查</a><a href="#work">動手做</a><a href="#trap">常見錯誤</a><a href="#quiz">測驗</a></div></nav>
 <div class="switch" role="navigation" aria-label="切換階段與案例"><div class="in">
-  <p class="st"><a class="all" href="../../index.html">DMAIC 階段總覽</a><a href="../../Define/封裝測試/index.html" aria-current="true">D 定義</a><a href="../../Measure/封裝測試/index.html">M 量測</a></p>
+  <p class="st"><a class="all" href="../../index.html">DMAIC 階段總覽</a><a href="../../Define/封裝測試/index.html" aria-current="true">D 定義</a><a href="../../Measure/封裝測試/index.html">M 量測</a><a href="../../Analyze/封裝測試/index.html">A 分析</a></p>
   <p class="cs">案例：<a href="../index.html">披薩外送</a><a href="../IC設計/index.html">IC 設計公司</a><a href="../封裝測試/index.html" aria-current="page">封裝測試廠</a></p>
 </div></div>
 
@@ -118,8 +118,8 @@
 </div></section>
 
 <section id="gate"><div class="in">
-  <h2>你來當審查主管：可以進入量測階段嗎？</h2>
-  <p>四個小組來做關卡審查。看看他們的準備，決定放行還是退回。</p>
+  <h2>你來當審查主管：可以進入量測階段（Measure）嗎？</h2>
+  <p>四個小組來做關卡審查。看看他們的準備，決定同意進入下一階段，還是退回修改。</p>
   <div id="g-q"></div>
 </div></section>
 
@@ -208,7 +208,7 @@ const goal=()=>{const v=+$('#g-r').value,n=Math.round((12-v)*4000);$('#g-o').tex
 $('#g-r').oninput=goal;goal();
 
 /* ── 關卡審查 ── */
-const G=['放行','退回修改'];
+const G=['同意進入下一階段','退回修改'];
 ask($('#g-q'),[
  ['第一組：問題、目標和範圍都有數字。支持者是測試廠長，IC 設計公司也同意提供測試程式的說明。',G,0,'該準備的都有了，數據和人力也有著落，可以開始量測。'],
  ['第二組：目標是「重測比例降到 5% 以下」，沒有寫不能變差的指標。',G,1,'只看重測比例，有人可能會刪掉測試項目來達標。要補上「流出的不良品不增加」。'],
